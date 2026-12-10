@@ -1,8 +1,8 @@
 class EnjinDwiCartaToto {
     constructor() {
         this.MIRROR_MAP = {
-            '0':'5', '1':'6', '2':'7', '3':'8', '4':'9',
-            '5':'0', '6':'1', '7':'2', '8':'3', '9':'4'
+            '0': '5', '1': '6', '2': '7', '3': '8', '4': '9',
+            '5': '0', '6': '1', '7': '2', '8': '3', '9': '4'
         };
         this.GD_MAIN_MATRIX = [
             [5, 8, 2],
@@ -59,7 +59,61 @@ class EnjinDwiCartaToto {
         return new Date(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate(), 12, 0, 0);
     }
 
-    // Paksi Dinamik berubah setiap hari & berbeza antara GD dan Toto
+    // FORMULA TARIKH UTAMA + SEKUNDER (UNTUK PENGUKUHAN 2D & PENAPIS KUNCI)
+    kiraKunciTarikhUtamaSekunder(tarikhInput) {
+        let tarikhObj = this.parseTarikh(tarikhInput);
+        let hari = tarikhObj.getDate();
+        let bulan = tarikhObj.getMonth() + 1;
+
+        // Tarikh semalam untuk Kunci Sekunder
+        let tarikhSemalam = new Date(tarikhObj.getFullYear(), tarikhObj.getMonth(), tarikhObj.getDate() - 1, 12, 0, 0);
+        let hariSemalam = tarikhSemalam.getDate();
+        let bulanSemalam = tarikhSemalam.getMonth() + 1;
+
+        // Kunci Utama: |bulan - hari| dan (bulan + hari) beserta bayangan +5
+        let u1 = Math.abs(bulan - hari) % 10;
+        let u2 = (bulan + hari) % 10;
+        let utama = [...new Set([u1, (u1 + 5) % 10, u2, (u2 + 5) % 10])];
+
+        // Kunci Sekunder: (hariSemalam + bulanSemalam) dan |hariSemalam - bulanSemalam| beserta bayangan +5
+        let s1 = (hariSemalam + bulanSemalam) % 10;
+        let s2 = Math.abs(hariSemalam - bulanSemalam) % 10;
+        let sekunder = [...new Set([s1, (s1 + 5) % 10, s2, (s2 + 5) % 10])];
+
+        let semuaKunci = [...new Set([...utama, ...sekunder])];
+
+        // Jana senarai 2D silang (Utama x Sekunder + pasangan dalaman Utama & Sekunder)
+        let set2DTarikh = new Map();
+        const tambah2D = (dA, dB, skor) => {
+            if (dA === dB) return;
+            let kombo = this.sortCombo(`${dA}${dB}`);
+            if (!set2DTarikh.has(kombo) || set2DTarikh.get(kombo) < skor) {
+                set2DTarikh.set(kombo, skor);
+            }
+        };
+
+        // Silangan Utama + Sekunder (keutamaan tertinggi)
+        utama.forEach(u => {
+            sekunder.forEach(s => {
+                tambah2D(u, s, 10);
+            });
+        });
+
+        // Pasangan teras Utama (u1 + u2) & Sekunder (s1 + s2)
+        tambah2D(u1, u2, 9);
+        tambah2D((u1 + 5) % 10, (u2 + 5) % 10, 8.5);
+        tambah2D(s1, s2, 8);
+        tambah2D((s1 + 5) % 10, (s2 + 5) % 10, 7.5);
+
+        return {
+            utama,
+            sekunder,
+            semuaKunci,
+            pasangan2DTarikh: set2DTarikh
+        };
+    }
+
+    // Paksi Dinamik berubah setiap hari & berbeza antara GD dan Toto (Grid Lo Shu)
     binaMatriksTarikh(tarikhInput, operatorMode = "GDLOTTO") {
         let tarikhObj = this.parseTarikh(tarikhInput);
         let hari = tarikhObj.getDate();
@@ -78,13 +132,23 @@ class EnjinDwiCartaToto {
         ];
     }
 
+    // Kesan digit ke-10 yang hilang dalam Matriks Tarikh 3x3
+    dapatkanDigitHilangTarikh(m3x3Tarikh) {
+        let ada = new Set();
+        m3x3Tarikh.forEach(r => r.forEach(v => ada.add(v)));
+        for (let d = 0; d <= 9; d++) {
+            if (!ada.has(d)) return d;
+        }
+        return (m3x3Tarikh[1][1] + 9) % 10;
+    }
+
     ekstrak3DMatriksTarikh(carta) {
         let senarai3D = [];
         let tambah = (a, b, c) => {
             senarai3D.push(this.sortCombo(`${a}${b}${c}`));
         };
 
-        // Melintang & Menegak
+        // 1. Melintang & Menegak (6 garisan)
         tambah(carta[0][0], carta[0][1], carta[0][2]);
         tambah(carta[1][0], carta[1][1], carta[1][2]);
         tambah(carta[2][0], carta[2][1], carta[2][2]);
@@ -92,11 +156,21 @@ class EnjinDwiCartaToto {
         tambah(carta[0][1], carta[1][1], carta[2][1]);
         tambah(carta[0][2], carta[1][2], carta[2][2]);
 
-        // Pepenjuru & Tarikan V
+        // 2. Pepenjuru & Tarikan V (4 garisan)
         tambah(carta[0][0], carta[1][1], carta[2][2]);
         tambah(carta[0][2], carta[1][1], carta[2][0]);
         tambah(carta[0][0], carta[1][1], carta[0][2]);
         tambah(carta[2][0], carta[1][1], carta[2][2]);
+
+        // 3. Penjuru L-Kecil Bersebelahan Paksi Tengah (8 laluan tambahan)
+        tambah(carta[0][1], carta[1][1], carta[1][2]);
+        tambah(carta[1][2], carta[1][1], carta[2][1]);
+        tambah(carta[2][1], carta[1][1], carta[1][0]);
+        tambah(carta[1][0], carta[1][1], carta[0][1]);
+        tambah(carta[0][0], carta[0][1], carta[1][0]);
+        tambah(carta[0][2], carta[0][1], carta[1][2]);
+        tambah(carta[2][0], carta[2][1], carta[1][0]);
+        tambah(carta[2][2], carta[2][1], carta[1][2]);
 
         return [...new Set(senarai3D)].filter(x => x.length === 3);
     }
@@ -257,6 +331,7 @@ class EnjinDwiCartaToto {
         };
     }
 
+    // Offset +7 supaya 1970-01-01 = Xin (7) & 2024-01-01 = Jia (0)
     dapatkanElemenBazi(tarikhStr) {
         const d = this.parseTarikh(tarikhStr);
         const utcHari = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
@@ -275,7 +350,7 @@ class EnjinDwiCartaToto {
             { batang: "Gui", elemen: "Air", digit: [1, 6] }
         ];
 
-        const idx = ((daysSinceEpoch + 6) % 10 + 10) % 10;
+        const idx = ((daysSinceEpoch + 7) % 10 + 10) % 10;
         return senaraiBatang[idx];
     }
 
@@ -359,7 +434,8 @@ class EnjinDwiCartaToto {
         };
     }
 
-    kesanNomborKunciLock(m4x4, m3x3, m3x3Bayangan, operatorMode = "TOTO", dataJawa = null, dataBazi = null, senaraiObjekSkor = []) {
+    // Pemarkahan bersatu: Carta + Jawa + BaZi + Kunci Tarikh Utama & Sekunder + Digit Hilang Podium
+    kesanNomborKunciLock(m4x4, m3x3, m3x3Bayangan, operatorMode = "TOTO", dataJawa = null, dataBazi = null, senaraiObjekSkor = [], dataTarikhKunci = null, senaraiPodium = [], gdKeyTeranjak = []) {
         let set4x4 = new Set();
         m4x4.forEach(row => row.forEach(val => set4x4.add(val)));
 
@@ -377,32 +453,52 @@ class EnjinDwiCartaToto {
             if (!set3x3.has(d)) hilang3x3.push(d);
         }
 
-        let gabunganHilang = [...new Set([...hilang4x4, ...hilang3x3])];
-        if (gabunganHilang.length === 0) {
-            gabunganHilang = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => !setBayangan.has(d));
+        // Semak digit hilang terus daripada Podium terkini jika ada
+        let hilangPodium = [];
+        if (senaraiPodium && senaraiPodium.length > 0 && senaraiPodium[0] !== '0000') {
+            let gabungPodium = senaraiPodium.join('');
+            for (let d = 0; d <= 9; d++) {
+                if (!gabungPodium.includes(d.toString())) {
+                    hilangPodium.push(d);
+                }
+            }
         }
 
-        let skorKunci = gabunganHilang.map(digit => {
+        let calonDigit = hilangPodium.length > 0
+            ? hilangPodium
+            : [...new Set([...hilang4x4, ...hilang3x3])];
+
+        if (calonDigit.length === 0) {
+            calonDigit = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => !setBayangan.has(d));
+        }
+
+        let skorKunci = calonDigit.map(digit => {
             let skor = 0;
-            if (hilang4x4.includes(digit)) skor += 3.5;
+            if (hilangPodium.includes(digit)) skor += 5.0;
+            if (hilang4x4.includes(digit)) skor += 3.0;
             if (hilang3x3.includes(digit)) skor += 2.0;
             if (setBayangan.has(digit)) skor += 2.5;
 
-            if (dataJawa) {
-                if (digit === dataJawa.digitJawa1 || digit === dataJawa.digitJawa2) skor += 4.0;
-                if (digit === dataJawa.paksiTengah || digit === dataJawa.bayanganTengah) skor += 3.5;
-            }
-            if (dataBazi && dataBazi.digit.includes(digit)) {
-                skor += 4.0;
+            if (dataTarikhKunci) {
+                if (dataTarikhKunci.utama.includes(digit)) skor += 4.5;
+                if (dataTarikhKunci.sekunder.includes(digit)) skor += 3.5;
             }
 
-            if (operatorMode === "GDLOTTO" && this.GD_KEY_NUMBERS.includes(digit)) {
+            if (dataJawa) {
+                if (digit === dataJawa.digitJawa1 || digit === dataJawa.digitJawa2) skor += 3.0;
+                if (digit === dataJawa.paksiTengah || digit === dataJawa.bayanganTengah) skor += 2.5;
+            }
+            if (dataBazi && dataBazi.digit.includes(digit)) {
+                skor += 3.0;
+            }
+
+            if (operatorMode === "GDLOTTO" && gdKeyTeranjak.includes(digit)) {
                 skor += 1.5;
             }
 
             let objTraj = senaraiObjekSkor.find(item => item.digitSasaran === digit.toString());
             if (objTraj) {
-                skor += (objTraj.markahAkhir * 0.5);
+                skor += (objTraj.markahAkhir * 0.4);
             }
 
             return { digit, skor };
@@ -423,11 +519,10 @@ class EnjinDwiCartaToto {
         };
     }
 
-    // Kekalkan pemberat lama Toto 0.70 / 0.35 (GD kekal 0.65 / 0.55)
+    // Pemberat terkini Toto 0.70 (lebih tinggi daripada 0.35 & 0.30)
     kiraTrajektori(sejarahCabutan, operatorMode = "TOTO") {
-        // Had automatik: GD maks 21 nombor (7 draw), Toto maks 12 nombor (4 draw)
         let hadMaks = operatorMode === "GDLOTTO" ? 21 : 12;
-        let sejarahHad = sejarahCabutan.slice(0, hadMaks);
+        let sejarahHad = (sejarahCabutan || []).slice(0, hadMaks);
 
         let senaraiSkor = [];
         let panjang = sejarahHad.length;
@@ -438,7 +533,7 @@ class EnjinDwiCartaToto {
         let str5 = sejarahHad.slice(0, p5).join('');
         let strSemua = sejarahHad.join('');
 
-        let beratTerkini = operatorMode === "GDLOTTO" ? 0.65 : 0.15;
+        let beratTerkini = operatorMode === "GDLOTTO" ? 0.65 : 0.70;
         let beratSederhana = operatorMode === "GDLOTTO" ? 0.55 : 0.35;
         let beratKeseluruhan = 0.30;
 
@@ -517,17 +612,46 @@ class EnjinDwiCartaToto {
         return { raw4D, bridge4D, sub3D };
     }
 
-    janaSenarai2DUnjuranVektor(m4x4, m3x3, m3x3Bayangan, senaraiObjekSkor, statusCermin, senaraiVektorGD = [], dataJawa = null, dataBazi = null, operatorMode = "TOTO") {
-        if (operatorMode === "GDLOTTO" && Array.isArray(senaraiVektorGD) && senaraiVektorGD.length > 0) {
+    // 2D DIKUKUHKAN DENGAN FORMULA TARIKH UTAMA + SEKUNDER
+    janaSenarai2DUnjuranVektor(m4x4, m3x3, m3x3Bayangan, senaraiObjekSkor, statusCermin, senaraiVektorGD = [], dataJawa = null, dataBazi = null, operatorMode = "TOTO", dataTarikhKunci = null) {
+        let petaTarikh2D = (dataTarikhKunci && dataTarikhKunci.pasangan2DTarikh) ? dataTarikhKunci.pasangan2DTarikh : new Map();
+
+        if (operatorMode === "GDLOTTO") {
             let petaGD = new Map();
-            senaraiVektorGD.forEach((v, idx) => {
-                let skorAsas = 99 - (idx * 2);
-                if (!petaGD.has(v.pasanganAsal)) petaGD.set(v.pasanganAsal, skorAsas);
-                if (!petaGD.has(v.pasanganBayang)) petaGD.set(v.pasanganBayang, skorAsas - 1);
+
+            // 1. Pasangan Vektor GD + Bonus pengesahan Kunci Tarikh Utama & Sekunder
+            if (Array.isArray(senaraiVektorGD)) {
+                senaraiVektorGD.forEach((v, idx) => {
+                    let skorAsas = 95 - (idx * 2);
+                    let kAsal = this.sortCombo(v.pasanganAsal);
+                    let kBayang = this.sortCombo(v.pasanganBayang);
+
+                    let bonusAsal = petaTarikh2D.has(kAsal) ? 8 : 0;
+                    let bonusBayang = petaTarikh2D.has(kBayang) ? 8 : 0;
+
+                    if (kAsal.length === 2 && kAsal[0] !== kAsal[1]) {
+                        petaGD.set(kAsal, Math.max(petaGD.get(kAsal) || 0, skorAsas + bonusAsal));
+                    }
+                    if (kBayang.length === 2 && kBayang[0] !== kBayang[1]) {
+                        petaGD.set(kBayang, Math.max(petaGD.get(kBayang) || 0, (skorAsas - 1) + bonusBayang));
+                    }
+                });
+            }
+
+            // 2. Masukkan pasangan terkuat daripada silangan Kunci Tarikh Utama x Sekunder
+            petaTarikh2D.forEach((skorTarikh, kombo) => {
+                let skorScaled = 82 + skorTarikh;
+                if (!petaGD.has(kombo)) {
+                    petaGD.set(kombo, skorScaled);
+                } else {
+                    petaGD.set(kombo, petaGD.get(kombo) + 3);
+                }
             });
+
             return Array.from(petaGD.entries())
                 .map(([kombo, skor]) => ({ kombo, skor, jarak: 1.0 }))
-                .sort((a, b) => b.skor - a.skor);
+                .sort((a, b) => b.skor - a.skor)
+                .slice(0, 12);
         }
 
         let petaSkor = {};
@@ -553,6 +677,11 @@ class EnjinDwiCartaToto {
             dataBazi.digit.forEach(d => { kiraanCarta[d.toString()] += 1.5; });
             kiraanCarta[dataJawa.paksiTengah.toString()] += 1.5;
             kiraanCarta[dataJawa.bayanganTengah.toString()] += 1.5;
+        }
+
+        if (dataTarikhKunci) {
+            dataTarikhKunci.utama.forEach(d => { kiraanCarta[d.toString()] += 1.8; });
+            dataTarikhKunci.sekunder.forEach(d => { kiraanCarta[d.toString()] += 1.4; });
         }
 
         let senaraiCalon2D = [];
@@ -587,9 +716,12 @@ class EnjinDwiCartaToto {
                     skorVektorSpatial = 0.2;
                 }
 
+                let bonusTarikh2D = petaTarikh2D.has(kombo) ? (petaTarikh2D.get(kombo) * 0.65) : 0;
+
                 let skorResonansAkhir = (skorVektorSpatial * 2.0) +
                                        (kiraanCarta[s1] * kiraanCarta[s2] * 0.3) +
-                                       (petaSkor[s1] || 0) + (petaSkor[s2] || 0);
+                                       (petaSkor[s1] || 0) + (petaSkor[s2] || 0) +
+                                       bonusTarikh2D;
 
                 senaraiCalon2D.push({ kombo: kombo, skor: skorResonansAkhir, jarak: minJarakEuclidean });
             }
@@ -601,7 +733,8 @@ class EnjinDwiCartaToto {
                 let m = this.MIRROR_MAP[s];
                 if (m && parseInt(s) < parseInt(m)) {
                     let kombo = this.sortCombo(s + m);
-                    let skorBonus = (kiraanCarta[s] + kiraanCarta[m]) * 1.5;
+                    let bonusTarikh = petaTarikh2D.has(kombo) ? 4.0 : 0;
+                    let skorBonus = ((kiraanCarta[s] + kiraanCarta[m]) * 1.5) + bonusTarikh;
                     senaraiCalon2D.push({ kombo: kombo, skor: skorBonus, jarak: 1.0 });
                 }
             }
@@ -620,7 +753,7 @@ class EnjinDwiCartaToto {
             .slice(0, 12);
     }
 
-    janaSenarai3DTriangulasi(m4x4, m3x3Bayangan, m3x3, objek2D, kunciLock, senaraiObjekSkor, missingDigits, tarikhObj, senaraiVektorGD = [], dataJawa = null, dataBazi = null, operatorMode = "TOTO", m3x3Tarikh = null) {
+    janaSenarai3DTriangulasi(m4x4, m3x3Bayangan, m3x3, objek2D, kunciLock, senaraiObjekSkor, missingDigits, tarikhObj, senaraiVektorGD = [], dataJawa = null, dataBazi = null, operatorMode = "TOTO", m3x3Tarikh = null, dataTarikhKunci = null) {
         let petaSkor = {};
         senaraiObjekSkor.forEach(item => { petaSkor[item.digitSasaran] = item.markahAkhir; });
 
@@ -628,37 +761,83 @@ class EnjinDwiCartaToto {
         let hari = tarikhObj.getDay();
         let isRabu = (hari === 3);
         let isHujungMinggu = (hari === 0 || hari === 6);
+        let top2DSet = new Set((objek2D || []).slice(0, 6).map(x => x.kombo));
 
-        if (operatorMode === "GDLOTTO" && Array.isArray(senaraiVektorGD) && senaraiVektorGD.length > 0) {
-            senaraiVektorGD.forEach((v, idx) => {
-                let vAsal = v.pasanganAsal;
-                let vBayang = v.pasanganBayang;
-                let skorPodium = 100 - (idx * 3);
+        if (operatorMode === "GDLOTTO") {
+            // 1. Laluan Vektor Koordinat GD + Digit Hilang
+            if (Array.isArray(senaraiVektorGD) && senaraiVektorGD.length > 0) {
+                senaraiVektorGD.forEach((v, idx) => {
+                    let vAsal = v.pasanganAsal;
+                    let vBayang = v.pasanganBayang;
+                    let skorPodium = 90 - (idx * 3);
 
-                missingDigits.forEach((mDigit, mIdx) => {
-                    let mStr = mDigit.toString();
-                    let kBayang = this.sortCombo(vBayang + mStr);
-                    let kAsal = this.sortCombo(vAsal + mStr);
+                    missingDigits.forEach((mDigit, mIdx) => {
+                        let mStr = mDigit.toString();
+                        let kBayang = this.sortCombo(vBayang + mStr);
+                        let kAsal = this.sortCombo(vAsal + mStr);
 
-                    if (kBayang.length === 3) {
-                        set3D.set(kBayang, (set3D.get(kBayang) || 0) + skorPodium - mIdx);
-                    }
-                    if (kAsal.length === 3) {
-                        set3D.set(kAsal, (set3D.get(kAsal) || 0) + (skorPodium - 5) - mIdx);
-                    }
+                        if (kBayang.length === 3) {
+                            set3D.set(kBayang, (set3D.get(kBayang) || 0) + skorPodium - mIdx);
+                        }
+                        if (kAsal.length === 3) {
+                            set3D.set(kAsal, (set3D.get(kAsal) || 0) + (skorPodium - 5) - mIdx);
+                        }
+                    });
+
+                    let silang = [
+                        this.sortCombo(vBayang + vAsal[0]),
+                        this.sortCombo(vBayang + vAsal[1]),
+                        this.sortCombo(vAsal + vBayang[0]),
+                        this.sortCombo(vAsal + vBayang[1])
+                    ];
+                    silang.forEach(k3d => {
+                        if (k3d.length === 3) {
+                            set3D.set(k3d, (set3D.get(k3d) || 0) + (skorPodium - 12));
+                        }
+                    });
                 });
+            }
 
-                let silang = [
-                    this.sortCombo(vBayang + vAsal[0]),
-                    this.sortCombo(vBayang + vAsal[1]),
-                    this.sortCombo(vAsal + vBayang[0]),
-                    this.sortCombo(vAsal + vBayang[1])
-                ];
-                silang.forEach(k3d => {
-                    if (k3d.length === 3) {
-                        set3D.set(k3d, (set3D.get(k3d) || 0) + (skorPodium - 15));
-                    }
+            // 2. Laluan 4 Carta (Bayangan +5, Matriks Tarikh, 4x4) supaya GD & carta selari
+            let rantaianBayangan = this.janaLaluanRantaianGrid(m3x3Bayangan);
+            rantaianBayangan.forEach(c3d => {
+                set3D.set(c3d, (set3D.get(c3d) || 0) + 18);
+            });
+
+            if (m3x3Tarikh) {
+                let garisTarikh = this.ekstrak3DMatriksTarikh(m3x3Tarikh);
+                garisTarikh.forEach(c3d => {
+                    set3D.set(c3d, (set3D.get(c3d) || 0) + 20);
                 });
+            }
+
+            let cornerData = this.ekstraksiCornerLock4x4(m4x4);
+            cornerData.sub3D.forEach(c3d => {
+                if (c3d.length === 3) {
+                    set3D.set(c3d, (set3D.get(c3d) || 0) + 14);
+                }
+            });
+
+            // 3. Bonus jika 3D mengandungi pasangan 2D Utama/Sekunder & Digit Hilang
+            let missingStrList = missingDigits.map(String);
+            let kunciTarikhStrList = dataTarikhKunci ? dataTarikhKunci.semuaKunci.map(String) : [];
+
+            set3D.forEach((skor, kombo) => {
+                let bonus = 0;
+                let unik = [...new Set(kombo.split(''))];
+
+                let bilHilang = unik.filter(d => missingStrList.includes(d)).length;
+                let bilKunciTarikh = unik.filter(d => kunciTarikhStrList.includes(d)).length;
+                bonus += (bilHilang * 7) + (bilKunciTarikh * 5);
+
+                let p1 = this.sortCombo(kombo[0] + kombo[1]);
+                let p2 = this.sortCombo(kombo[1] + kombo[2]);
+                let p3 = this.sortCombo(kombo[0] + kombo[2]);
+                if (top2DSet.has(p1) || top2DSet.has(p2) || top2DSet.has(p3)) {
+                    bonus += 10;
+                }
+
+                set3D.set(kombo, skor + bonus);
             });
         } else {
             // MOD TOTO: Utamakan laluan Bayangan (+5), Matriks Tarikh Baru & Digit Hilang
@@ -733,7 +912,7 @@ class EnjinDwiCartaToto {
             }
         }
 
-        let pekaliTrajektori = operatorMode === "GDLOTTO" ? 0.5 : 0.20;
+        let pekaliTrajektori = operatorMode === "GDLOTTO" ? 0.5 : 0.25;
         let hasilSusunan = [];
         set3D.forEach((skorAsas, kombo) => {
             let d1 = kombo[0], d2 = kombo[1], d3 = kombo[2];
@@ -749,6 +928,7 @@ class EnjinDwiCartaToto {
         let tarikhObj = this.parseTarikh(tarikhInput);
         let dataJawa = this.dapatkanKalendarJawa(tarikhObj);
         let dataBazi = this.dapatkanElemenBazi(tarikhObj);
+        let dataTarikhKunci = this.kiraKunciTarikhUtamaSekunder(tarikhObj);
 
         let senaraiPodium = [];
         if (nombor4D && /^\d{4}$/.test(nombor4D.trim())) {
@@ -773,33 +953,25 @@ class EnjinDwiCartaToto {
             : this.binaMatrix3x3LebahNaga(tarikhObj);
         let m3x3Bayangan = this.binaMatrixBayangan3x3(m3x3);
         let m3x3Tarikh = this.binaMatriksTarikh(tarikhInput, operatorMode);
+        let digitHilangTarikh = this.dapatkanDigitHilangTarikh(m3x3Tarikh);
+
+        // Anjakkan GD_KEY_NUMBERS selari dengan anjakan matriks GD harian
+        let anjakanGD = dataJawa.digitJawa1;
+        let gdKeyTeranjak = this.GD_KEY_NUMBERS.map(k => (k + anjakanGD) % 10);
 
         let dataKunci = this.kesanNomborKunciLock(
-            m4x4, m3x3, m3x3Bayangan, operatorMode, dataJawa, dataBazi, senaraiObjekSkor
+            m4x4, m3x3, m3x3Bayangan, operatorMode, dataJawa, dataBazi, senaraiObjekSkor, dataTarikhKunci, senaraiPodium, gdKeyTeranjak
         );
         let missingDigits = dataKunci.digitHilang;
         let kunciLock = dataKunci.kunciLock;
 
-        if (senaraiPodium.length > 0) {
-            let gabungPodium = senaraiPodium.join('');
-            let cariHilang = [];
-            for (let i = 0; i <= 9; i++) {
-                if (!gabungPodium.includes(i.toString())) {
-                    cariHilang.push(i);
-                }
-            }
-            if (cariHilang.length > 0) {
-                missingDigits = cariHilang.slice(0, 5);
-            }
-        }
-
         let objek2D = this.janaSenarai2DUnjuranVektor(
-            m4x4, m3x3, m3x3Bayangan, senaraiObjekSkor, statusCermin, senaraiVektorGD, dataJawa, dataBazi, operatorMode
+            m4x4, m3x3, m3x3Bayangan, senaraiObjekSkor, statusCermin, senaraiVektorGD, dataJawa, dataBazi, operatorMode, dataTarikhKunci
         );
         let list2DText = objek2D.map(item => item.kombo);
 
         let objek3D = this.janaSenarai3DTriangulasi(
-            m4x4, m3x3Bayangan, m3x3, objek2D, kunciLock, senaraiObjekSkor, missingDigits, tarikhObj, senaraiVektorGD, dataJawa, dataBazi, operatorMode, m3x3Tarikh
+            m4x4, m3x3Bayangan, m3x3, objek2D, kunciLock, senaraiObjekSkor, missingDigits, tarikhObj, senaraiVektorGD, dataJawa, dataBazi, operatorMode, m3x3Tarikh, dataTarikhKunci
         );
 
         let list3DTarikh = this.ekstrak3DMatriksTarikh(m3x3Tarikh);
@@ -808,8 +980,7 @@ class EnjinDwiCartaToto {
         let list3DText = [];
 
         if (operatorMode === "GDLOTTO") {
-            // Kekalkan logik GD Lotto asal 100%
-            list3DText = semua3DText.slice(0, 24);
+            list3DText = semua3DText.slice(0, 30);
             list3DText.forEach(k3d => {
                 if (list3DTarikh.includes(k3d)) {
                     hasil3DHot.push(k3d);
@@ -817,7 +988,6 @@ class EnjinDwiCartaToto {
             });
             hasil3DHot = [...new Set(hasil3DHot)].slice(0, 6);
         } else {
-            // Hot Match Toto: WAJIB wujud dalam Matriks Tarikh Baru + bawa Digit Hilang
             list3DText = semua3DText.slice(0, 36);
             let missingStrList = missingDigits.map(String);
 
@@ -855,67 +1025,87 @@ class EnjinDwiCartaToto {
 
         let list4D = [];
         let hariIdx = tarikhObj.getDay();
-        let isRabu = hariIdx === 3;
-        let isHujungMinggu = (hariIdx === 0 || hariIdx === 6);
 
         if (operatorMode === "GDLOTTO") {
-            // Kekalkan logik 4D GD Lotto asal 100%
-            let senaraiPengikat4D = [...missingDigits.map(String)];
-            this.GD_KEY_NUMBERS.forEach(k => {
-                if (!senaraiPengikat4D.includes(k.toString())) {
-                    senaraiPengikat4D.push(k.toString());
-                }
-            });
+            // Sistem pemarkahan berstruktur supaya binaan Jawa/BaZi/Bayangan & Solid 3D tidak terpotong
+            let calonSkorGD = new Map();
+            let tambahCalonGD = (nombor4D, bonusSumber = 0) => {
+                let bersih = this.sortCombo(nombor4D);
+                if (bersih.length !== 4) return;
+                let sediaAda = calonSkorGD.get(bersih) || 0;
+                if (bonusSumber > sediaAda) calonSkorGD.set(bersih, bonusSumber);
+            };
+
+            let senaraiPengikat4D = [...new Set([
+                ...missingDigits.map(String),
+                ...dataTarikhKunci.semuaKunci.map(String),
+                digitHilangTarikh.toString(),
+                ...gdKeyTeranjak.map(String)
+            ])];
 
             let target3DSource = hasil3DHot.length > 0 ? hasil3DHot : hasil3DNormal;
-            target3DSource.slice(0, 4).forEach(t3d => {
-                senaraiPengikat4D.slice(0, 3).forEach(kDigit => {
-                    list4D.push(this.sortCombo(t3d + kDigit));
+            target3DSource.slice(0, 5).forEach((t3d, tIdx) => {
+                senaraiPengikat4D.slice(0, 4).forEach((kDigit, kIdx) => {
+                    tambahCalonGD(t3d + kDigit, 15 - tIdx - kIdx);
                 });
             });
 
-            let setJawaBazi = this.sortCombo(
-                `${dataBazi.digit[0]}${dataBazi.digit[1]}${dataJawa.digitJawa1}${lockDigitDominan}`
-            );
-            list4D.push(setJawaBazi);
+            // Gabungan Jawa + BaZi + Lock Dominan
+            let setJawaBazi = `${dataBazi.digit[0]}${dataBazi.digit[1]}${dataJawa.digitJawa1}${lockDigitDominan}`;
+            tambahCalonGD(setJawaBazi, 14);
 
+            // Baris Matriks Bayangan (+5) + Lock Dominan / Digit Hilang Tarikh
             for (let r = 0; r < 3; r++) {
                 let barisBayangStr = m3x3Bayangan[r].join('');
-                list4D.push(this.sortCombo(barisBayangStr + lockDigitDominan));
+                tambahCalonGD(barisBayangStr + lockDigitDominan, 13 - r);
+                tambahCalonGD(barisBayangStr + digitHilangTarikh.toString(), 12 - r);
             }
 
+            // Corner Lock & Bridge 4x4
             let cornerData = this.ekstraksiCornerLock4x4(m4x4);
             if (cornerData.bridge4D && cornerData.bridge4D.length === 4) {
-                list4D.push(cornerData.bridge4D);
+                tambahCalonGD(cornerData.bridge4D, 12);
             }
-            let ekorBaris1 = `${m4x4[0][1]}${m4x4[0][2]}${m4x4[0][3]}`;
-            list4D.push(this.sortCombo(ekorBaris1 + m3x3Bayangan[0][0].toString()));
-
-            if (cornerData.raw4D.length === 4) {
-                list4D.push(cornerData.raw4D);
+            if (cornerData.raw4D && cornerData.raw4D.length === 4) {
+                tambahCalonGD(cornerData.raw4D, 11);
             }
 
-            let sumber4DGabung = [...hasil3DHot, ...hasil3DNormal];
-            sumber4DGabung.slice(0, 5).forEach(t3d => {
-                list4D.push(this.sortCombo(t3d + lockDigitDominan));
-
-                if (isRabu && missingDigits.length > 0) {
-                    list4D.push(this.sortCombo(t3d + missingDigits[0].toString()));
-                    if (missingDigits.length > 1) {
-                        list4D.push(this.sortCombo(t3d + missingDigits[1].toString()));
-                    }
-                } else if (isHujungMinggu) {
-                    let terasRaw = m3x3[1][1].toString();
-                    list4D.push(this.sortCombo(t3d + terasRaw));
-                    if (missingDigits.length > 0) {
-                        list4D.push(this.sortCombo(t3d + missingDigits[0].toString()));
-                    }
-                } else {
-                    if (missingDigits.length > 0) {
-                        list4D.push(this.sortCombo(t3d + missingDigits[0].toString()));
-                    }
-                }
+            // Sumber Solid 3D + Semua Digit Hilang Podium & Lock Dominan
+            hasil3DNormal.slice(0, 5).forEach((t3d, idx) => {
+                tambahCalonGD(t3d + lockDigitDominan, 11.5 - idx);
+                missingDigits.slice(0, 3).forEach((mDigit, mIdx) => {
+                    tambahCalonGD(t3d + mDigit.toString(), 11 - idx - (mIdx * 0.25));
+                });
+                tambahCalonGD(t3d + digitHilangTarikh.toString(), 10 - idx);
             });
+
+            let missingStrList = missingDigits.map(String);
+            let semuaKunciStr = dataTarikhKunci.semuaKunci.map(String);
+
+            let susunGD4D = Array.from(calonSkorGD.entries()).map(([nombor, skorSumber]) => {
+                let unikDigit = [...new Set(nombor.split(''))];
+                let bilHilang = unikDigit.filter(d => missingStrList.includes(d)).length;
+                let bilKunciTarikh = unikDigit.filter(d => semuaKunciStr.includes(d)).length;
+                let adaTwin = unikDigit.length < 4;
+
+                // Seimbangkan pemberat Digit Hilang Podium (+7.5) & Kunci Tarikh unik (+4.0)
+                let skorAkhir = skorSumber + (bilHilang * 7.5) + (bilKunciTarikh * 4.0);
+
+                // Penalti jika wujud 3 atau 4 digit sama (elak triple/quadruple mendominasi)
+                let kiraDigit = {};
+                nombor.split('').forEach(d => { kiraDigit[d] = (kiraDigit[d] || 0) + 1; });
+                if (Object.values(kiraDigit).some(v => v >= 3)) {
+                    skorAkhir -= 15;
+                }
+
+                // Sedikit kelebihan untuk 4 digit unik (24-way iBox) berbanding kembar
+                if (!adaTwin) skorAkhir += 2.0;
+
+                return { nombor, skorAkhir };
+            });
+
+            susunGD4D.sort((a, b) => b.skorAkhir - a.skorAkhir);
+            list4D = susunGD4D.map(item => item.nombor);
         } else {
             // Bina 4D Toto daripada Bayangan (+5), Baris 2 4x4 (Jawa+Bazi), Matriks Tarikh & Digit Hilang
             let calonSkor = new Map();
@@ -934,7 +1124,6 @@ class EnjinDwiCartaToto {
                 tambahCalon(barisBayangStr + lockDigitDominan, 5);
             }
 
-            // Baris 2 Matriks 4x4 (Jawa + Bazi, cth: 2-9-1-6 -> 1269)
             if (m4x4 && m4x4[1] && m4x4[1].length === 4) {
                 tambahCalon(m4x4[1].join(''), 14);
             }
@@ -997,6 +1186,7 @@ class EnjinDwiCartaToto {
             matrix3x3: m3x3,
             matrixBayangan: m3x3Bayangan,
             matrixTarikh: m3x3Tarikh,
+            kunciTarikh: dataTarikhKunci,
             missing: missingDigits,
             kunciLock: kunciLock,
             hasil2D: list2DText,
@@ -1021,18 +1211,8 @@ let globalResult = null;
 // SISTEM PENANDA WARNA 3D INTERAKTIF PADA 4 CARTA (TANPA UBAH INDEX.HTML)
 // =========================================================================
 const PALET_WARNA_3D = [
-    '#e63946', // Merah Terang
-    '#2563eb', // Biru Diraja
-    '#16a34a', // Hijau Zamrud
-    '#ea580c', // Oren Pekat
-    '#9333ea', // Ungu
-    '#0891b2', // Sian / Teal
-    '#db2777', // Magenta
-    '#65a30d', // Hijau Limau
-    '#b45309', // Tembaga
-    '#4f46e5', // Indigo
-    '#0f766e', // Teal Gelap
-    '#c026d3'  // Fuchsia
+    '#e63946', '#2563eb', '#16a34a', '#ea580c', '#9333ea', '#0891b2',
+    '#db2777', '#65a30d', '#b45309', '#4f46e5', '#0f766e', '#c026d3'
 ];
 const WARNA_3D_MANUAL = '#111827';
 
@@ -1189,6 +1369,13 @@ function binaPanelKawalanWarna3D(listHot, listNormal) {
         }).join('');
     };
 
+    const infoTarikhHtml = (globalResult && globalResult.kunciTarikh)
+        ? `<div style="margin-top:6px;font-size:12px;color:#0f172a;background:#e2e8f0;padding:4px 8px;border-radius:6px;">
+             <strong>Kunci Tarikh Utama:</strong> ${globalResult.kunciTarikh.utama.join(', ')} &nbsp;|&nbsp;
+             <strong>Kunci Tarikh Sekunder:</strong> ${globalResult.kunciTarikh.sekunder.join(', ')}
+           </div>`
+        : '';
+
     panel.innerHTML = `
         <div class="panel-warna-header">
             <div class="panel-warna-tajuk">🎨 Penanda Warna 3D Dalam Carta (Klik 3D Untuk Nilai)</div>
@@ -1199,6 +1386,7 @@ function binaPanelKawalanWarna3D(listHot, listNormal) {
                 <button type="button" class="btn-warna-kecil" onclick="uji3DManual()">Nyalakan</button>
             </div>
         </div>
+        ${infoTarikhHtml}
         <div class="baris-chip-3d">
             <span class="label-baris-chip">🔥 Hot 3D:</span>
             ${binaChips(listHot)}
@@ -1262,7 +1450,6 @@ function kemaskiniWarnaCarta() {
 
     const adaAktif = senaraiAktif.length > 0;
 
-    // 1. Kemaskini semua petak dalam 4 carta (Matriks 4x4, Teras 3x3, Bayangan +5, Matriks Tarikh Baru)
     const semuaPetak = document.querySelectorAll(
         '#matrixTable4x4 td, #matrixGrid3x3 .cell-3x3, #matrixGrid3x3Bayangan .cell-3x3, #matrixGrid3x3Tarikh .cell-3x3'
     );
@@ -1294,7 +1481,6 @@ function kemaskiniWarnaCarta() {
             petak.style.opacity = '1';
             petak.classList.add('cell-3d-aktif');
         } else {
-            // Jika 2 atau lebih 3D berkongsi angka yang sama -> belang warna jelas
             const langkah = 100 / padanan.length;
             const hentian = padanan.map((item, idx) =>
                 `${item.warna} ${(idx * langkah).toFixed(1)}%, ${item.warna} ${((idx + 1) * langkah).toFixed(1)}%`
@@ -1308,7 +1494,6 @@ function kemaskiniWarnaCarta() {
         }
     });
 
-    // 2. Segerakkan gaya aktif pada kotak 3D di panel atas & kotak senarai asal
     const semuaTag = document.querySelectorAll('.tag-3d-warna, .chip-3d-pantas');
     semuaTag.forEach(tag => {
         const k = tag.dataset.kombo;
@@ -1318,7 +1503,6 @@ function kemaskiniWarnaCarta() {
         tag.classList.toggle('tag-3d-malap', adaAktif && !aktif);
     });
 
-    // 3. Kemaskini teks status
     const elStatus = document.getElementById('status-warna-3d');
     if (elStatus) {
         if (!adaAktif) {
@@ -1405,7 +1589,7 @@ function tunjukSenarai3DWarna(idElement, dataArray, isHot = false) {
         div.style.color = '#ffffff';
         div.dataset.kombo = item;
         div.title = `Klik untuk nyalakan 3D ${item} dalam semua carta`;
-        div.innerText = item; // Kekalkan teks bersih supaya fungsi salin() tak terganggu
+        div.innerText = item;
         div.onclick = () => togolWarna3D(item);
         container.appendChild(div);
     });
@@ -1421,10 +1605,8 @@ function janaKeputusan() {
         const elMode = document.getElementById('operatorMode');
         const operatorMode = elMode ? elMode.value : "GDLOTTO";
 
+        // Jangan masukkan nombor contoh statik jika sejarah kosong supaya tidak mencemari Podium
         let historyArray = inputHistory.match(/\b\d{4}\b/g) || [];
-        if (historyArray.length === 0) {
-            historyArray = ["1508", "5241", "6336"];
-        }
 
         globalResult = enjin.jana(inputNum1, inputDate, historyArray, statusCermin, operatorMode);
 
@@ -1448,7 +1630,6 @@ function janaKeputusan() {
         const elPod4d = document.getElementById('pod-4d');
         if (elPod4d) elPod4d.innerText = globalResult.pod.top4D;
 
-        // Sediakan warna unik setiap 3D & bina panel penilai interaktif
         sediakanPetaWarna3D(globalResult.hasil3DHot, globalResult.hasil3DNormal);
 
         tunjukSenarai('out-2d', globalResult.hasil2D);
@@ -1458,7 +1639,6 @@ function janaKeputusan() {
 
         binaPanelKawalanWarna3D(globalResult.hasil3DHot, globalResult.hasil3DNormal);
 
-        // Automatik nyalakan Hot 3D pertama supaya terus nampak warna hidup pada carta
         const pertama3D = (globalResult.hasil3DHot && globalResult.hasil3DHot[0]) ||
                           (globalResult.hasil3DNormal && globalResult.hasil3DNormal[0]);
         if (pertama3D) {
