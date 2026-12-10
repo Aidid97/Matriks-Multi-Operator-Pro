@@ -3,341 +3,514 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enjin Dwi-Carta Multi-Operator Pro</title>
+    <title>Matriks Multi-Operator Pro — EnjinDwiCartaToto</title>
     <style>
+        :root {
+            --primary: #1e4e79;
+            --primary-hover: #163b5c;
+            --secondary: #cdd8c7;
+            --bg: #eef2f5;
+            --card: #ffffff;
+            --border: #d8e0e8;
+            --text: #1f2937;
+            --muted: #64748b;
+            --hot-bg: #fff6f0;
+            --hot-border: #f5b995;
+            --note-bg: #f3f7ff;
+            --note-border: #93c5fd;
+        }
+
+        * { box-sizing: border-box; }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #f4f7f6;
-            color: #2d3748;
             margin: 0;
-            padding: 15px;
+            padding: 16px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.45;
         }
+
         .container {
-            max-width: 720px;
+            max-width: 1120px;
             margin: 0 auto;
-            background: #ffffff;
-            padding: 20px;
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
             border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
         }
-        h1 {
-            text-align: center;
-            color: #1a365d;
-            font-size: 22px;
-            margin-bottom: 5px;
+
+        .form-group {
+            margin-bottom: 14px;
         }
-        .subtitle {
-            text-align: center;
-            color: #718096;
-            font-size: 13px;
-            margin-bottom: 20px;
-        }
-        .input-group {
-            margin-bottom: 15px;
-            padding: 12px;
-            border-radius: 8px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-        }
-        label {
+
+        label.field-label {
             display: block;
             font-weight: 600;
+            font-size: 0.92rem;
             margin-bottom: 6px;
-            font-size: 14px;
-            color: #2d3748;
+            color: #334155;
         }
-        input[type="text"], input[type="date"], select, textarea {
+
+        select, input[type="text"], input[type="date"], textarea {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #cbd5e0;
-            border-radius: 6px;
-            font-size: 15px;
-            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.96rem;
+            background: #f8fafc;
+            color: var(--text);
+            font-family: inherit;
         }
+
         textarea {
+            min-height: 82px;
             resize: vertical;
-            min-height: 60px;
         }
+
         .checkbox-group {
             display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 18px;
-            font-size: 14px;
-            font-weight: 600;
-        }
-        .btn-row {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        button {
-            flex: 1;
-            padding: 12px;
-            border: none;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .btn-generate {
-            background-color: #2b6cb0;
-            color: white;
-        }
-        .btn-generate:hover {
-            background-color: #2c5282;
-        }
-        .btn-reset {
-            background-color: #e2e8f0;
-            color: #4a5568;
-        }
-        .btn-reset:hover {
-            background-color: #cbd5e0;
-        }
-        .charts-wrapper {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-        .chart-card {
+            flex-wrap: wrap;
+            gap: 14px 24px;
+            margin: 14px 0 16px;
+            padding: 10px 14px;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
             border-radius: 8px;
+        }
+
+        .checkbox-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.15s ease, transform 0.08s ease;
+        }
+
+        button:active { transform: scale(0.99); }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: var(--secondary); color: #2d3b2c; }
+        .btn-dark { background: #1e293b; color: #fff; }
+        .btn-copy {
+            background: #e2e8f0;
+            color: #1e293b;
+            padding: 6px 12px;
+            font-size: 0.82rem;
+            border-radius: 6px;
+        }
+
+        /* Grid Carta Matriks */
+        .matrices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .matrix-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
             padding: 12px;
             text-align: center;
         }
-        .chart-title {
-            font-weight: 700;
-            font-size: 13px;
-            margin-bottom: 10px;
-            color: #1a365d;
+
+        .matrix-card.nota-card {
+            background: var(--note-bg);
+            border-color: var(--note-border);
         }
-        table.matrix-4x4 {
-            width: 100%;
-            border-collapse: collapse;
+
+        .matrix-title {
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .matrix-sub {
+            font-size: 0.76rem;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        .grid-4x4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            max-width: 196px;
             margin: 0 auto;
         }
-        table.matrix-4x4 td {
-            border: 1px solid #cbd5e0;
-            padding: 8px;
-            font-weight: 700;
-            font-size: 16px;
-            background: #ffffff;
-        }
+
         .grid-3x3 {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 4px;
-            max-width: 160px;
+            gap: 7px;
+            max-width: 168px;
             margin: 0 auto;
         }
-        .cell-3x3 {
-            background: #ffffff;
-            border: 1px solid #cbd5e0;
-            padding: 10px 0;
-            font-weight: 700;
-            font-size: 16px;
-            border-radius: 4px;
-        }
-        .cell-shadow {
-            background: #edf2f7;
-            color: #2b6cb0;
-        }
-        .cell-lock {
-            background: #fed7d7;
-            color: #c53030;
-            border-color: #fc8181;
-        }
-        /* CSS Tambahan: Untuk Highlight Matriks Tarikh */
-        .cell-date-core {
-            background: #fff3cd;
-            color: #856404;
-            border-color: #ffeeba;
-        }
-        .pod-box {
-            background: #ebf8ff;
-            border: 1px solid #90cdf4;
-            border-radius: 8px;
-            padding: 14px;
-            margin-bottom: 20px;
-        }
-        .pod-box h3 {
-            margin: 0 0 10px 0;
-            font-size: 16px;
-            color: #2b6cb0;
-        }
-        .pod-item {
-            font-size: 14px;
-            margin-bottom: 6px;
-        }
-        .result-section {
-            margin-bottom: 18px;
-            padding: 12px;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-        }
-        /* Kotak Khas Untuk 3D Bertindan (Hot Match) */
-        .hot-match-box {
-            background: #fff5f5;
-            border: 2px solid #fc8181;
-        }
-        .hot-match-header span {
-            color: #c53030;
-            font-weight: 800;
-        }
-        .result-header {
+
+        .cell {
+            aspect-ratio: 1 / 1;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #1e293b;
+            transition: all 0.15s ease;
+        }
+
+        .cell.hl {
+            color: #ffffff;
+            border-color: rgba(0, 0, 0, 0.25);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+            transform: scale(1.04);
+        }
+
+        /* Ringkasan POD */
+        .pod-summary {
+            background: #f0f6fc;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 0.93rem;
+        }
+
+        .pod-summary h3 {
+            margin: 0 0 8px;
+            font-size: 1rem;
+            color: var(--primary);
+        }
+
+        .pod-line {
+            margin: 4px 0;
+        }
+
+        .meta-bar {
+            background: #e2ebe2;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 0.88rem;
+            margin: 12px 0;
+            color: #1e293b;
+        }
+
+        /* Penanda Warna 3D */
+        .highlighter-box {
+            background: #f8faf8;
+            border: 1px solid #d5e0d5;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .hl-title {
+            font-weight: 700;
+            font-size: 0.95rem;
             margin-bottom: 10px;
         }
-        .result-header span {
-            font-weight: 700;
-            font-size: 15px;
-            color: #1a365d;
+
+        .test3d-wrap {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+            margin: 10px 0;
         }
-        .btn-copy {
-            flex: none;
-            padding: 5px 12px;
-            font-size: 12px;
-            background: #edf2f7;
-            color: #2d3748;
-            border-radius: 6px;
-            border: none;
-            cursor: pointer;
-        }
-        .tags-container {
+
+        .chip-row {
             display: flex;
             flex-wrap: wrap;
+            align-items: center;
             gap: 8px;
+            margin: 8px 0;
         }
-        .number-tag {
-            background: #2b6cb0;
-            color: #ffffff;
-            padding: 6px 12px;
-            border-radius: 6px;
+
+        .chip-label {
             font-weight: 700;
-            font-size: 15px;
-            letter-spacing: 1px;
+            font-size: 0.86rem;
+            min-width: 76px;
         }
-        .tag-hot {
-            background: #e53e3e; /* Warna merah untuk matching */
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 12px;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: #fff;
+            background: #3b6ea5;
+            cursor: pointer;
+            border: 2px solid transparent;
+            user-select: none;
+        }
+
+        .chip.active {
+            border-color: #111827;
+            box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .chip.badge-2d {
+            background: #2f6690;
+            cursor: default;
+        }
+
+        .chip.badge-4d {
+            background: #2563a6;
+            cursor: default;
+            min-width: 64px;
+        }
+
+        .section-box {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 14px;
+            background: #ffffff;
+        }
+
+        .section-box.hot-box {
+            background: var(--hot-bg);
+            border-color: var(--hot-border);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .section-header h4 {
+            margin: 0;
+            font-size: 0.96rem;
+        }
+
+        .note-small {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 640px) {
+            .btn-row { grid-template-columns: 1fr; }
+            .matrices-grid { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
 </head>
 <body>
-
 <div class="container">
-    <h1>Enjin Dwi-Carta Multi-Operator</h1>
-    <p class="subtitle">Matriks 4x4 Dinamik (Sejarah & Kalendar), Teras 3x3 & Matriks Bayangan (+5)</p>
+    <!-- BORANG INPUT -->
+    <div class="panel">
+        <div class="form-group">
+            <label class="field-label" for="operatorMode">Pilih Operator Cabutan:</label>
+            <select id="operatorMode">
+                <option value="GDLOTTO">GD Lotto (Vektor Koordinat + Silangan Bayangan +5)</option>
+                <option value="TOTO">Sports Toto (Penapis Nisbah Hari + Trajektori 0.70)</option>
+            </select>
+        </div>
 
-    <div class="input-group" style="background: #e2e8f0;">
-        <label for="operatorMode" style="color: #1a365d;">Pilih Operator Cabutan:</label>
-        <select id="operatorMode">
-            <option value="GDLOTTO">GD Lotto (Vektor Koordinat + Silangan Bayangan +5)</option>
-            <option value="TOTO">Sports Toto (Teras Lebah Naga + Dinamik 4x4)</option>
-        </select>
+        <div class="form-group">
+            <label class="field-label" for="noInduk">Nombor Induk / Dasar 4D (1st Prize Terkini, Contoh: 2324):</label>
+            <input type="text" id="noInduk" maxlength="4" placeholder="Contoh: 2324" value="2324">
+        </div>
+
+        <div class="form-group">
+            <label class="field-label" for="drawDate">Tarikh Cabutan / Ujian Backtest:</label>
+            <input type="date" id="drawDate">
+        </div>
+
+        <div class="form-group">
+            <label class="field-label" for="historyInput">Sejarah Keputusan Lepas (2nd &amp; 3rd Prize di 2 Baris Teratas, boleh susun ke bawah / koma):</label>
+            <textarea id="historyInput" placeholder="4796&#10;2870&#10;8950&#10;9166&#10;3065">4796
+2870
+8950
+9166
+3065</textarea>
+        </div>
+
+        <div class="checkbox-group">
+            <label class="checkbox-item">
+                <input type="checkbox" id="enableCermin" checked>
+                Aktifkan Penapis Cermin &amp; Bayangan (+5)
+            </label>
+            <label class="checkbox-item">
+                <input type="checkbox" id="enableCartaPlusMinus7" checked>
+                Aktifkan Carta Tambahan &plusmn;7 (Buku Nota)
+            </label>
+        </div>
+
+        <div class="btn-row">
+            <button type="button" class="btn-primary" id="btnJana">Jana Carta &amp; Ramalan</button>
+            <button type="button" class="btn-secondary" id="btnReset">Set Semula</button>
+        </div>
     </div>
 
-    <div class="input-group">
-        <label for="num1">Nombor Induk / Dasar 4D (Contoh: 3626):</label>
-        <input type="text" id="num1" maxlength="4" placeholder="Masukkan 4 digit induk...">
-    </div>
+    <!-- OUTPUT CARTA & RINGKASAN -->
+    <div id="outputArea" class="hidden">
+        <div class="panel">
+            <div class="matrices-grid">
+                <div class="matrix-card">
+                    <div class="matrix-title">1. Matriks 4&times;4 (Sejarah)</div>
+                    <div id="grid4x4" class="grid-4x4"></div>
+                    <div id="sub4x4" class="matrix-sub"></div>
+                </div>
 
-    <div class="input-group">
-        <label for="drawDate">Tarikh Cabutan / Ujian Backtest:</label>
-        <input type="date" id="drawDate">
-    </div>
+                <div class="matrix-card">
+                    <div class="matrix-title">2. Teras 3&times;3 Utama</div>
+                    <div id="gridTeras" class="grid-3x3"></div>
+                    <div id="subTeras" class="matrix-sub"></div>
+                </div>
 
-    <div class="input-group">
-        <label for="history">Sejarah Keputusan Lepas (Untuk Pola Panas & Sejuk 4x4):</label>
-        <textarea id="history" placeholder="Contoh: 1711, 6131, 0311, 1871, 9386"></textarea>
-    </div>
+                <div class="matrix-card" id="cardBayangan">
+                    <div class="matrix-title">3. Bayangan (+5)</div>
+                    <div id="gridBayangan" class="grid-3x3"></div>
+                    <div class="matrix-sub">Anjakan +5 mod 10</div>
+                </div>
 
-    <div class="checkbox-group">
-        <input type="checkbox" id="useMirror" checked>
-        <label for="useMirror" style="margin:0;">Aktifkan Penapis Cermin & Bayangan (+5)</label>
-    </div>
+                <div class="matrix-card">
+                    <div class="matrix-title">4. Matriks Tarikh Baru</div>
+                    <div id="gridTarikh" class="grid-3x3"></div>
+                    <div id="subTarikh" class="matrix-sub"></div>
+                </div>
 
-    <div class="btn-row">
-        <button class="btn-generate" onclick="janaKeputusan()">Jana Carta & Ramalan</button>
-        <button class="btn-reset" onclick="resetBorang()">Set Semula</button>
-    </div>
+                <!-- CARTA TAMBAHAN ±7 (BUKU NOTA) -->
+                <div class="matrix-card nota-card hidden" id="cardNotaUtama">
+                    <div class="matrix-title">5. Carta &plusmn;7 (Buku Nota)</div>
+                    <div id="gridNotaUtama" class="grid-3x3"></div>
+                    <div id="subNotaUtama" class="matrix-sub"></div>
+                </div>
 
-    <div id="hasil" style="display: none;">
-        <div class="charts-wrapper">
-            <!-- 1. Matriks 4x4 -->
-            <div class="chart-card">
-                <div class="chart-title">1️⃣ Matriks 4x4 (Sejarah)</div>
-                <table class="matrix-4x4" id="matrixTable4x4"></table>
+                <div class="matrix-card nota-card hidden" id="cardNotaBayangan">
+                    <div class="matrix-title">6. Bayangan &plusmn;7 (+5)</div>
+                    <div id="gridNotaBayangan" class="grid-3x3"></div>
+                    <div id="subNotaBayangan" class="matrix-sub"></div>
+                </div>
             </div>
 
-            <!-- 2. Matriks 3x3 Lama -->
-            <div class="chart-card">
-                <div class="chart-title">2️⃣ Teras 3x3 Utama</div>
-                <div class="grid-3x3" id="matrixGrid3x3"></div>
-            </div>
-
-            <!-- 3. Matriks Bayangan -->
-            <div class="chart-card">
-                <div class="chart-title">3️⃣ Bayangan (+5)</div>
-                <div class="grid-3x3" id="matrixGrid3x3Bayangan"></div>
-            </div>
-
-            <!-- 4. TAMBAHAN BARU: Carta Matriks Tarikh -->
-            <div class="chart-card">
-                <div class="chart-title">4️⃣ Matriks Tarikh Baru</div>
-                <div class="grid-3x3" id="matrixGrid3x3Tarikh"></div>
+            <div class="pod-summary">
+                <h3>Ringkasan Kunci &amp; POD Utama</h3>
+                <div class="pod-line" id="infoKalendar"></div>
+                <div class="pod-line" id="infoHilang"></div>
+                <div class="pod-line" id="infoLock"></div>
+                <div class="pod-line" id="infoPod2D"></div>
+                <div class="pod-line" id="infoPod3D"></div>
+                <div class="pod-line" id="infoPod4D"></div>
             </div>
         </div>
 
-        <div class="pod-box">
-            <h3>🎯 Ringkasan Kunci & POD Utama</h3>
-            <div class="pod-item"><strong>Digit Hilang Utama:</strong> <span id="missing-digits">-</span></div>
-            <div class="pod-item"><strong>Nombor Kunci (Lock Dominan):</strong> <span id="lock-digit" style="color:#c53030; font-weight:bold;">-</span></div>
-            <div class="pod-item"><strong>POD 2D Terkuat:</strong> <span id="pod-2d" style="font-weight:bold;">-</span></div>
-            <div class="pod-item"><strong>POD 3D Terkuat:</strong> <span id="pod-3d" style="font-weight:bold;">-</span></div>
-            <div class="pod-item"><strong>POD 4D Sasaran:</strong> <span id="pod-4d" style="color:#2b6cb0; font-weight:bold;">-</span></div>
-        </div>
+        <!-- PENANDA WARNA 3D INTERAKTIF -->
+        <div class="panel">
+            <div class="highlighter-box">
+                <div class="hl-title">Penanda Warna 3D Dalam Carta (Klik 3D Untuk Nilai)</div>
+                <div class="btn-row">
+                    <button type="button" class="btn-dark" id="btnPaparSemuaHot">Papar Semua Hot 3D</button>
+                    <button type="button" class="btn-secondary" id="btnPadamWarna">Padam Warna</button>
+                </div>
 
-        <!-- TAMBAHAN BARU: Kotak Khas 3D Bertindan -->
-        <div class="result-section hot-match-box">
-            <div class="result-header hot-match-header">
-                <span>🔥 3D BERTINDAN (HOT MATCH!)</span>
-                <button class="btn-copy" onclick="salin('out-3d-hot')">Salin Hot 3D</button>
-            </div>
-            <p style="font-size: 12px; margin-top:0; color:#e53e3e;">*3D yang muncul dalam Carta Lama & Carta Tarikh</p>
-            <div class="tags-container" id="out-3d-hot"></div>
-        </div>
+                <div class="test3d-wrap">
+                    <input type="text" id="uji3DInput" maxlength="3" placeholder="Uji 3D (cth: 156)">
+                    <button type="button" class="btn-dark" id="btnNyalakan">Nyalakan</button>
+                </div>
 
-        <div class="result-section">
-            <div class="result-header">
-                <span>📌 Pilihan 2D Terkuat (Top 12)</span>
-                <button class="btn-copy" onclick="salin('out-2d')">Salin 2D</button>
-            </div>
-            <div class="tags-container" id="out-2d"></div>
-        </div>
+                <div class="meta-bar" id="barKunciTarikh"></div>
 
-        <div class="result-section">
-            <div class="result-header">
-                <span>🔥 Pilihan 3D Solid (Lain-lain)</span>
-                <button class="btn-copy" onclick="salin('out-3d')">Salin 3D</button>
+                <div class="chip-row">
+                    <span class="chip-label">Hot 3D:</span>
+                    <div id="hlHotChips" class="chip-row" style="margin:0;"></div>
+                </div>
+                <div class="chip-row">
+                    <span class="chip-label">Solid 3D:</span>
+                    <div id="hlSolidChips" class="chip-row" style="margin:0;"></div>
+                </div>
+                <div class="note-small" id="statusNyalaan" style="margin-top:8px;">
+                    Sedang menyala dalam carta: Tiada (Petak berbelang = angka bertindih lebih daripada 1 3D)
+                </div>
             </div>
-            <div class="tags-container" id="out-3d"></div>
-        </div>
 
-        <div class="result-section">
-            <div class="result-header">
-                <span>💎 Pilihan 4D Podium (Top 10)</span>
-                <button class="btn-copy" onclick="salin('out-4d')">Salin 4D</button>
+            <!-- 3D HOT MATCH / TERATAS -->
+            <div class="section-box hot-box">
+                <div class="section-header">
+                    <h4>3D TERAS &amp; BERTINDAN (HOT 3D — TOP 6)</h4>
+                    <button type="button" class="btn-copy" data-copy="hot3d">Salin Hot 3D</button>
+                </div>
+                <div class="note-small" id="notaHot3D">
+                    *Gabungan skor tertinggi: Bertindih Carta Lama &amp; Tarikh + Sauh POD 2D + Digit Hilang (+ Bonus Carta &plusmn;7 jika aktif)
+                </div>
+                <div id="listHot3D" class="chip-row"></div>
             </div>
-            <div class="tags-container" id="out-4d"></div>
+
+            <!-- 2D TOP 12 -->
+            <div class="section-box">
+                <div class="section-header">
+                    <h4>Pilihan 2D Terkuat (Top 12)</h4>
+                    <button type="button" class="btn-copy" data-copy="2d">Salin 2D</button>
+                </div>
+                <div id="list2D" class="chip-row"></div>
+            </div>
+
+            <!-- 3D SOLID -->
+            <div class="section-box">
+                <div class="section-header">
+                    <h4>Pilihan 3D Solid (Pelindung — 6 Set)</h4>
+                    <button type="button" class="btn-copy" data-copy="solid3d">Salin 3D</button>
+                </div>
+                <div id="listSolid3D" class="chip-row"></div>
+            </div>
+
+            <!-- 4D TOP 10 -->
+            <div class="section-box">
+                <div class="section-header">
+                    <h4>Pilihan 4D Podium (Top 10)</h4>
+                    <button type="button" class="btn-copy" data-copy="4d">Salin 4D</button>
+                </div>
+                <div class="note-small" id="nota4D"></div>
+                <div id="list4D" class="chip-row"></div>
+            </div>
         </div>
     </div>
 </div>
 
-<script src="toto_analisis.js?v=8.1"></script>
+<!-- Pautan ke Fail JavaScript Berasingan -->
+<script src="script.js"></script>
 </body>
 </html>
