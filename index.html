@@ -74,6 +74,11 @@
             font-family: inherit;
         }
 
+        select:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
         textarea {
             min-height: 82px;
             resize: vertical;
@@ -235,6 +240,16 @@
             color: #713f12;
         }
 
+        .cermin-highlight {
+            background: #f5f3ff;
+            border: 1px solid #c4b5fd;
+            border-radius: 7px;
+            padding: 6px 10px;
+            margin: 6px 0;
+            color: #4c1d95;
+            font-size: 0.89rem;
+        }
+
         .meta-bar {
             background: #e2ebe2;
             border-radius: 8px;
@@ -364,12 +379,26 @@
 <div class="container">
     <!-- BORANG INPUT -->
     <div class="panel">
-        <div class="form-group">
-            <label class="field-label" for="operatorMode">Pilih Operator Cabutan:</label>
-            <select id="operatorMode">
-                <option value="GDLOTTO">GD Lotto (Vektor Koordinat + Silangan Bayangan +5)</option>
-                <option value="TOTO">Sports Toto (Penapis Nisbah Hari + Trajektori 0.70)</option>
-            </select>
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="field-label" for="operatorMode">Pilih Operator Cabutan:</label>
+                <select id="operatorMode">
+                    <option value="GDLOTTO">GD Lotto (Vektor Koordinat + Silangan)</option>
+                    <option value="TOTO">Sports Toto (Penapis Nisbah Hari + Trajektori 0.70)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="field-label" for="mirrorMode">Jenis Formula Pembayang / Cermin:</label>
+                <select id="mirrorMode">
+                    <option value="INDEX_PLUS5">Indeks / Bayangan +5 (0↔5, 1↔6, 2↔7, 3↔8, 4↔9)</option>
+                    <option value="MISTIK_LAMA">Mistik Lama (0↔1, 2↔5, 3↔8, 4↔7, 6↔9)</option>
+                    <option value="MISTIK_BARU">Mistik Baru (0↔8, 1↔7, 2↔6, 3↔9, 4↔5)</option>
+                    <option value="CERMIN_9">Cermin 9 / 9-d (0↔9, 1↔8, 2↔7, 3↔6, 4↔5)</option>
+                    <option value="CERMIN_10_LOSHU">Cermin 10 / Lo Shu (0↔5, 1↔9, 2↔8, 3↔7, 4↔6)</option>
+                    <option value="CERMIN_VISUAL">Cermin Visual / Terbalik (6↔9, 2↔5, 1↔7, 3↔8)</option>
+                </select>
+            </div>
         </div>
 
         <div class="form-grid-2">
@@ -401,7 +430,7 @@
         <div class="checkbox-group">
             <label class="checkbox-item">
                 <input type="checkbox" id="enableCermin" checked>
-                Aktifkan Penapis Cermin &amp; Bayangan (+5)
+                Aktifkan Penapis Cermin &amp; Pembayang
             </label>
             <label class="checkbox-item">
                 <input type="checkbox" id="enableCartaPlusMinus7" checked>
@@ -436,9 +465,9 @@
                 </div>
 
                 <div class="matrix-card" id="cardBayangan">
-                    <div class="matrix-title">3. Bayangan (+5)</div>
+                    <div class="matrix-title" id="titleBayangan">3. Bayangan (Indeks +5)</div>
                     <div id="gridBayangan" class="grid-3x3"></div>
-                    <div class="matrix-sub">Anjakan +5 mod 10</div>
+                    <div id="subBayangan" class="matrix-sub">Anjakan +5 mod 10</div>
                 </div>
 
                 <div class="matrix-card">
@@ -455,7 +484,7 @@
                 </div>
 
                 <div class="matrix-card nota-card hidden" id="cardNotaBayangan">
-                    <div class="matrix-title">6. Bayangan &plusmn;7 (+5)</div>
+                    <div class="matrix-title" id="titleNotaBayangan">6. Bayangan &plusmn;7 (Indeks +5)</div>
                     <div id="gridNotaBayangan" class="grid-3x3"></div>
                     <div id="subNotaBayangan" class="matrix-sub"></div>
                 </div>
@@ -464,6 +493,7 @@
             <div class="pod-summary">
                 <h3>Ringkasan Kunci &amp; POD Utama</h3>
                 <div class="pod-line" id="infoKalendar"></div>
+                <div class="pod-line cermin-highlight hidden" id="infoCermin"></div>
                 <div class="pod-line draw7-highlight hidden" id="infoDraw7"></div>
                 <div class="pod-line" id="infoHilang"></div>
                 <div class="pod-line" id="infoLock"></div>
@@ -509,7 +539,7 @@
                     <button type="button" class="btn-copy" data-copy="hot3d">Salin Hot 3D</button>
                 </div>
                 <div class="note-small" id="notaHot3D">
-                    *Skor seimbang: Teras 3&times;3 + Pair Draw -7 (⚡) + Carta &plusmn;7 (★) + Sauh 2D + Digit Hilang
+                    *Skor seimbang: Teras 3&times;3 + Pair Draw -7 (⚡) + Carta &plusmn;7 (★) + Pembayang Aktif + Sauh 2D + Digit Hilang
                 </div>
                 <div id="listHot3D" class="chip-row"></div>
             </div>
