@@ -45,6 +45,12 @@
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
         }
 
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
         .form-group {
             margin-bottom: 14px;
         }
@@ -76,7 +82,7 @@
         .checkbox-group {
             display: flex;
             flex-wrap: wrap;
-            gap: 14px 24px;
+            gap: 12px 22px;
             margin: 14px 0 16px;
             padding: 10px 14px;
             background: #f8fafc;
@@ -89,7 +95,7 @@
             align-items: center;
             gap: 8px;
             font-weight: 600;
-            font-size: 0.92rem;
+            font-size: 0.91rem;
             cursor: pointer;
             user-select: none;
         }
@@ -220,11 +226,20 @@
             margin: 4px 0;
         }
 
+        .draw7-highlight {
+            background: #fefce8;
+            border: 1px solid #fde047;
+            border-radius: 7px;
+            padding: 7px 10px;
+            margin: 8px 0;
+            color: #713f12;
+        }
+
         .meta-bar {
             background: #e2ebe2;
             border-radius: 8px;
             padding: 9px 12px;
-            font-size: 0.88rem;
+            font-size: 0.87rem;
             margin: 12px 0;
             color: #1e293b;
         }
@@ -291,10 +306,18 @@
             cursor: default;
         }
 
+        .chip.badge-2d.draw-pair {
+            background: #b45309;
+        }
+
         .chip.badge-4d {
             background: #2563a6;
             cursor: default;
-            min-width: 64px;
+            min-width: 66px;
+        }
+
+        .chip.badge-4d.draw-4d {
+            background: #0f5132;
         }
 
         .section-box {
@@ -332,7 +355,7 @@
         .hidden { display: none !important; }
 
         @media (max-width: 640px) {
-            .btn-row { grid-template-columns: 1fr; }
+            .btn-row, .form-grid-2 { grid-template-columns: 1fr; }
             .matrices-grid { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
@@ -349,9 +372,16 @@
             </select>
         </div>
 
-        <div class="form-group">
-            <label class="field-label" for="noInduk">Nombor Induk / Dasar 4D (1st Prize Terkini, Contoh: 2324):</label>
-            <input type="text" id="noInduk" maxlength="4" placeholder="Contoh: 2324" value="2324">
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="field-label" for="noInduk">Nombor Induk / Dasar 4D (1st Prize Terkini, cth: 4667):</label>
+                <input type="text" id="noInduk" maxlength="4" placeholder="Contoh: 4667" value="4667">
+            </div>
+
+            <div class="form-group">
+                <label class="field-label" for="drawNoInput">No. Cabutan / Draw (Pilihan Formula -7, cth: 3652):</label>
+                <input type="text" id="drawNoInput" maxlength="10" placeholder="Contoh: 3652 atau 3652/20" value="3652">
+            </div>
         </div>
 
         <div class="form-group">
@@ -361,11 +391,11 @@
 
         <div class="form-group">
             <label class="field-label" for="historyInput">Sejarah Keputusan Lepas (2nd &amp; 3rd Prize di 2 Baris Teratas, boleh susun ke bawah / koma):</label>
-            <textarea id="historyInput" placeholder="4796&#10;2870&#10;8950&#10;9166&#10;3065">4796
-2870
-8950
-9166
-3065</textarea>
+            <textarea id="historyInput" placeholder="4765&#10;9746&#10;2324&#10;4796&#10;2870">4765
+9746
+2324
+4796
+2870</textarea>
         </div>
 
         <div class="checkbox-group">
@@ -376,6 +406,10 @@
             <label class="checkbox-item">
                 <input type="checkbox" id="enableCartaPlusMinus7" checked>
                 Aktifkan Carta Tambahan &plusmn;7 (Buku Nota)
+            </label>
+            <label class="checkbox-item">
+                <input type="checkbox" id="enableDrawMinus7" checked>
+                Aktifkan Penapis No. Cabutan (-7)
             </label>
         </div>
 
@@ -430,6 +464,7 @@
             <div class="pod-summary">
                 <h3>Ringkasan Kunci &amp; POD Utama</h3>
                 <div class="pod-line" id="infoKalendar"></div>
+                <div class="pod-line draw7-highlight hidden" id="infoDraw7"></div>
                 <div class="pod-line" id="infoHilang"></div>
                 <div class="pod-line" id="infoLock"></div>
                 <div class="pod-line" id="infoPod2D"></div>
@@ -448,7 +483,7 @@
                 </div>
 
                 <div class="test3d-wrap">
-                    <input type="text" id="uji3DInput" maxlength="3" placeholder="Uji 3D (cth: 156)">
+                    <input type="text" id="uji3DInput" maxlength="3" placeholder="Uji 3D (cth: 467)">
                     <button type="button" class="btn-dark" id="btnNyalakan">Nyalakan</button>
                 </div>
 
@@ -474,7 +509,7 @@
                     <button type="button" class="btn-copy" data-copy="hot3d">Salin Hot 3D</button>
                 </div>
                 <div class="note-small" id="notaHot3D">
-                    *Gabungan skor tertinggi: Bertindih Carta Lama &amp; Tarikh + Sauh POD 2D + Digit Hilang (+ Bonus Carta &plusmn;7 jika aktif)
+                    *Skor seimbang: Teras 3&times;3 + Pair Draw -7 (⚡) + Carta &plusmn;7 (★) + Sauh 2D + Digit Hilang
                 </div>
                 <div id="listHot3D" class="chip-row"></div>
             </div>
@@ -510,7 +545,6 @@
     </div>
 </div>
 
-<!-- Pautan ke Fail JavaScript Berasingan -->
 <script src="toto_analisis.js"></script>
 </body>
 </html>
