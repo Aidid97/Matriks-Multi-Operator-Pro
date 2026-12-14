@@ -79,7 +79,7 @@ class EnjinDwiCartaToto {
         ];
     }
 
-    // BAHARU v3.4: Tentukan Mod Hari Automatik (Solo GD: Isnin, Selasa, Khamis, Jumaat vs Multi-Operator: Rabu, Sabtu, Ahad)
+    // Tentukan Mod Hari Automatik (Solo GD: Isnin, Selasa, Khamis, Jumaat vs Multi-Operator: Rabu, Sabtu, Ahad)
     tentukanModHari(tarikhObj, operatorMode = "GDLOTTO") {
         const hariIdx = tarikhObj.getDay(); // 0=Ahad, 1=Isnin, 2=Selasa, 3=Rabu, 4=Khamis, 5=Jumaat, 6=Sabtu
         const namaHari = this.HARI_JAWA[hariIdx].nama;
@@ -96,7 +96,7 @@ class EnjinDwiCartaToto {
         };
     }
 
-    // BAHARU v3.4: Analisis 1D Paksi Tarikh (Lo Shu, Cermin 9, Mistik Baru, Mistik Lama vs Zon Jarang +5)
+    // Analisis 1D Paksi Tarikh (Lo Shu, Cermin 9, Mistik Baru, Mistik Lama vs Zon Jarang +5)
     analisisPaksi1D(matriksTarikh) {
         const p = matriksTarikh.pusat;
         const hilangTarikh = this.indeksPlus5(p);
@@ -124,7 +124,7 @@ class EnjinDwiCartaToto {
         };
     }
 
-    // BAHARU v3.4: Pengimbas 4 Kotak 2x2 Dalam Matriks Tarikh Baru (cth: 2834 & 9462 pada 14/12)
+    // Pengimbas 4 Kotak 2x2 Dalam Matriks Tarikh Baru
     ekstrakKotakTarikh(grid) {
         const kotak4D = [];
         const setKotakTarikh = new Set();
@@ -237,7 +237,7 @@ class EnjinDwiCartaToto {
         return setUlang;
     }
 
-    // BAHARU v3.4: Saringan Slot Pintar (Slot Wajib Draw -7 + Kuota Hilang Tarikh + Had Monopoli Digit)
+    // Saringan Slot Pintar (Slot Wajib Draw -7 + Kuota Hilang Tarikh + Had Monopoli Digit)
     tapisSlotPintar(senaraiSusun, sasaranBil, opsi = {}) {
         const {
             hadBiasa = 4,
@@ -272,7 +272,7 @@ class EnjinDwiCartaToto {
             if (adaHT(item)) bilHilangTarikh++;
         };
 
-        // 1. Kunci dahulu slot wajib (cth: Pair Tindihan Draw -7 dalam Matriks Tarikh)
+        // 1. Kunci dahulu slot wajib (Pair Tindihan Draw -7 dalam Matriks Tarikh)
         slotWajibList.forEach(item => {
             if (hasil.length < sasaranBil) masukkanItem(item);
         });
@@ -476,7 +476,7 @@ class EnjinDwiCartaToto {
         };
     }
 
-    // 7. Formula No. Cabutan (-7)
+    // 7. Formula No. Cabutan (-7) — Auto-kunci silangan Digit Tindihan × Digit Ulang (cth: 4122 vs 3648 -> 24/42)
     kiraFormulaDrawMinus7(drawNoRaw) {
         if (!drawNoRaw) return null;
         const bahagianAsal = drawNoRaw.toString().trim().split('/')[0];
@@ -520,7 +520,22 @@ class EnjinDwiCartaToto {
         const pairBaris2 = ekstrakPairUnik(barisTolak);
         const setPair2 = new Set(pairBaris2);
 
-        const pairTindihan = pairBaris1.filter(p => setPair2.has(p));
+        let pairTindihan = pairBaris1.filter(p => setPair2.has(p));
+
+        // Jika tiada pair tindihan 2-digit langsung, ambil silangan Digit Tindihan × Digit Ulang (4×2 -> 24/42) & Kepala-Ekor |d-7|
+        if (pairTindihan.length === 0) {
+            const calonGanti = new Set();
+            digitTindihan.forEach(t => {
+                digitUlangDraw.forEach(u => {
+                    if (t !== u) calonGanti.add([t, u].sort().join(''));
+                });
+            });
+            if (calonGanti.size === 0 && barisDigit[0] !== barisDigit[3]) {
+                calonGanti.add([barisDigit[0], barisDigit[3]].sort().join(''));
+            }
+            pairTindihan = Array.from(calonGanti);
+        }
+
         const setTindihan = new Set(pairTindihan);
 
         const pairTeras = [...new Set([...pairBaris2, ...pairBaris1])].filter(p => !setTindihan.has(p));
@@ -667,7 +682,6 @@ class EnjinDwiCartaToto {
             let skor = 10;
             if (kunciUtama.includes(d)) skor += 6;
             if (dataBazi.digit.includes(d)) skor += 4;
-            // Pada hari Solo GD, elak angkat Hilang Tarikh sebagai Lock Dominan
             if (hilangTarikh.includes(d)) skor += isSoloGD ? -2 : 4;
             if (cartaNota && cartaNota.hilangUtama.includes(d)) skor += 3;
             if (st >= 3) skor += Math.min((st - 1) * 2.5, 9.0);
@@ -721,7 +735,7 @@ class EnjinDwiCartaToto {
         return [baris1, baris2, baris3, baris4];
     }
 
-    // 14B. DIKEMAS KINI v3.4: Imbasan Kotak 2x2 Matriks 4x4 + Baris Panas×Sejuk + Jambatan Induk×Sejuk (cth: 0194)
+    // 14B. Imbasan Kotak 2x2 Matriks 4x4 + Baris Panas×Sejuk + Jambatan Induk×Sejuk
     ekstrakKotak4x4(m4x4) {
         const petaKotak = new Map();
         const setKotakPanasSejuk = new Set();
@@ -760,7 +774,6 @@ class EnjinDwiCartaToto {
         };
 
         if (m4x4 && m4x4.length === 4) {
-            // A. 9 kotak 2x2 bersebelahan
             for (let r = 0; r < 3; r++) {
                 for (let c = 0; c < 3; c++) {
                     const box = [m4x4[r][c], m4x4[r][c + 1], m4x4[r + 1][c], m4x4[r + 1][c + 1]];
@@ -768,14 +781,12 @@ class EnjinDwiCartaToto {
                 }
             }
 
-            // B. Gugusan Panas x Sejuk
             const induk = m4x4[0];
             const panas = m4x4[2];
             const sejuk = m4x4[3];
             daftarKotak([panas[0], panas[2], sejuk[0], sejuk[1]], "PANAS_SEJUK");
             daftarKotak([panas[1], panas[2], sejuk[0], sejuk[1]], "PANAS_SEJUK");
 
-            // C. Jambatan Baris 1 Induk x Baris 4 Sejuk (menangkap pola spt 0-9 x 1-4-9 -> 0149)
             daftarKotak([induk[0], induk[1], sejuk[0], sejuk[2]], "INDUK_SEJUK");
             daftarKotak([induk[0], induk[1], sejuk[0], sejuk[1]], "INDUK_SEJUK");
             daftarKotak([induk[2], induk[3], sejuk[0], sejuk[2]], "INDUK_SEJUK");
@@ -887,7 +898,7 @@ class EnjinDwiCartaToto {
         return laluan.map(arr => arr.join(''));
     }
 
-    // 18. Penjanaan Top 12 2D (hormati Mod Solo GD & Paksi 1D)
+    // 18. Penjanaan Top 12 2D
     jana2D(vektor2D, missing, streakHilang, kunciUtama, kunciSekunder, trajektori, matriksTarikh, paksi1D, modHari, cartaNota = null, enableCermin = true, drawMinus7 = null, heatPairsMap = null) {
         const peta = new Map();
         const setHilangTarikh = new Set((matriksTarikh?.hilang || []).map(Number));
@@ -910,7 +921,6 @@ class EnjinDwiCartaToto {
             missing.forEach(h2 => { if (h !== h2) tambah(h, h2, 9.0); });
         });
 
-        // Suntikan Pasangan 1D Aktif Paksi Tarikh (Lo Shu / Cermin 9 / Mistik)
         if (paksi1D && paksi1D.digitRakanAktif) {
             paksi1D.digitRakanAktif.forEach(r => {
                 tambah(paksi1D.paksi, r, modHari.isSoloGD ? 7.0 : 4.5);
@@ -958,7 +968,6 @@ class EnjinDwiCartaToto {
             if (kunciUtama.includes(d1) || kunciUtama.includes(d2)) skor += 3.5;
             if (setDrawTindihan.has(nombor)) skor += 6.0;
             else if (setDrawTeras.has(nombor)) skor += 2.5;
-            // Pada Mod Solo GD, kawal sedikit pasangan yang membawa Hilang Tarikh
             if (modHari.isSoloGD && (setHilangTarikh.has(d1) || setHilangTarikh.has(d2))) {
                 skor -= 4.5;
             }
@@ -973,7 +982,7 @@ class EnjinDwiCartaToto {
         return hasil.sort((a, b) => b.skor - a.skor).slice(0, 12);
     }
 
-    // 19. susun3D() v3.4 — Mod Solo GD (Matriks Tarikh Dominan + Kunci Wajib Draw -7 + Siling Kunci Utama + 1D Paksi)
+    // 19. susun3D() — Mod Solo GD + Kunci Wajib Draw -7 + Siling Kunci Utama + 1D Paksi
     susun3D(
         kandidatTeras,
         kandidatBayangan,
@@ -1048,7 +1057,6 @@ class EnjinDwiCartaToto {
             const penuhDalamTarikh = digitUnik.size === 3 && digitArr.every(d => setDigitTarikh.has(d));
             const adaHilangTarikh = digitArr.some(d => setHilangTarikh.has(d));
 
-            // TIADA lagi triple-dipping: Hilang Tarikh tidak dikira dalam bilSumberCarta
             const bilSumberCarta =
                 (dalamTeras ? 1 : 0) +
                 (dalamBayangan ? 1 : 0) +
@@ -1058,8 +1066,7 @@ class EnjinDwiCartaToto {
 
             const adalahLaluanCarta = bilSumberCarta > 0 || penuhDalamTarikh;
 
-            // 1. Pemberat Geometri Mengikut Mod Hari (Solo GD vs Multi-Operator)
-            if (dalamTeras) skor += isSolo ? 2.5 : 2.5;
+            if (dalamTeras) skor += 2.5;
             if (dalamBayangan) skor += isSolo ? 2.0 : 2.5;
             if (dalamTarikh) skor += isSolo ? 5.5 : 3.5;
             if (dalamKotakTarikh) skor += isSolo ? 3.5 : 2.0;
@@ -1075,7 +1082,6 @@ class EnjinDwiCartaToto {
                 if (setDigitBayangan.size > 0 && digitArr.every(d => setDigitBayangan.has(d))) skor += 1.5;
             }
 
-            // 2. Kawalan Hilang Tarikh & Bonus Pasangan 1D Aktif Paksi Tarikh
             if (adaHilangTarikh) {
                 skor += isSolo ? -2.5 : 2.0;
             }
@@ -1084,7 +1090,6 @@ class EnjinDwiCartaToto {
                 if (adaRakan1D) skor += isSolo ? 2.5 : 1.5;
             }
 
-            // 3. Bonus No. Cabutan (-7) — Tinggi bila wujud penuh dalam Matriks Tarikh pada Solo GD
             let padanDrawTindihan = false;
             const drawPairYangPadan = new Set();
             if (drawPairTindihan.length > 0) {
@@ -1105,7 +1110,6 @@ class EnjinDwiCartaToto {
                 if (bilTeras > 0) skor += Math.min(bilTeras, 2) * 2.2;
             }
 
-            // 4. Pemberat Digit Hilang & Kunci Tarikh DENGAN SILING (elak lambakan +12.0!)
             let bilHilang = 0;
             let bilKunciUtama = 0;
             let bonusKunci = 0;
@@ -1127,19 +1131,16 @@ class EnjinDwiCartaToto {
                 }
             });
 
-            // Siling Kunci: maks 6.0 (Solo GD) / 6.5 (Multi-Op)
             skor += Math.min(bonusKunci, isSolo ? 6.0 : 6.5);
             skor += Math.min(bonusStreak, 3.0);
             if (lockStr && digitUnik.has(lockStr)) skor += 2.0;
             if (bilHilang >= 2) skor += 1.5;
             if (bilHilang >= 1 && bilKunciUtama >= 1) skor += 1.0;
 
-            // Bonus Pasangan Bayangan Dalaman (+5)
             if (digitUnik.size === 3 && this.adaPasanganPlus5(norm)) {
                 skor += 2.0;
             }
 
-            // 5. Sauh daripada Top 12 POD 2D (Anti double-dipping Draw -7)
             let padanTop6 = 0;
             for (const p2 of top6_2D) {
                 if (padanDrawTindihan && (drawPairYangPadan.has(p2) || setDrawTindihanNorm.has(p2))) continue;
@@ -1153,7 +1154,6 @@ class EnjinDwiCartaToto {
             if (padanTop6 > 0) skor += 4.5 + Math.min(padanTop6 - 1, 2) * 1.8;
             if (padanBaki > 0) skor += Math.min(padanBaki, 2) * 2.5;
 
-            // 6. Momentum Trajektori sejarah
             if (trajektori && trajektori.skorDigit) {
                 const jumlahTraj = digitArr.reduce((acc, d) => acc + (trajektori.skorDigit[Number(d)] || 0), 0);
                 skor += Math.min(jumlahTraj * 0.85, 6.0);
@@ -1181,7 +1181,6 @@ class EnjinDwiCartaToto {
             }
         };
 
-        // Langkah A: Semua laluan 24-arah, kotak 2x2 Matriks Tarikh, & kotak 4x4 (termasuk Induk x Sejuk)
         kandidatTeras.forEach(c => daftarCalon(c, 1.5));
         (kandidatBayangan || []).forEach(c => daftarCalon(c, 1.5));
         kandidatCartaTarikh.forEach(c => daftarCalon(c, isSolo ? 2.5 : 1.8));
@@ -1189,7 +1188,6 @@ class EnjinDwiCartaToto {
         (kandidatCartaNota || []).forEach(c => daftarCalon(c, isSolo ? 1.5 : 2.0));
         (kandidat4x4_3D || []).forEach(c => daftarCalon(c, 2.2));
 
-        // Langkah B: Jambatan Pair Tarikh + Hilang Tarikh (aktif kuat pada Multi-Op, ringan pada Solo GD)
         if (setHilangTarikh.size > 0 && pairBersebelahanTarikh.length > 0) {
             pairBersebelahanTarikh.forEach(pair => {
                 setHilangTarikh.forEach(ht => {
@@ -1198,7 +1196,6 @@ class EnjinDwiCartaToto {
             });
         }
 
-        // Langkah C: Induk Pembayang
         if (indukBayangan) {
             const dUnik = [...new Set(indukBayangan.split(''))];
             if (dUnik.length === 3) {
@@ -1211,7 +1208,6 @@ class EnjinDwiCartaToto {
             }
         }
 
-        // Langkah D: Sintesis Top 9 2D + Digit Tarikh, Hilang, Kunci Utama
         const pengikatUtama = [...new Set([
             ...setHilang,
             ...setKunciUtama,
@@ -1224,7 +1220,6 @@ class EnjinDwiCartaToto {
             });
         });
 
-        // Langkah E: Sintesis Pair Tindihan No. Cabutan (-7) dengan semua digit Matriks Tarikh (cth: 34 + 0/2/8/1/6)
         if (drawPairTindihan.length > 0) {
             const pengikatDraw = [...new Set([
                 ...setDigitTarikh,
@@ -1242,13 +1237,11 @@ class EnjinDwiCartaToto {
 
         const semuaSusun = Array.from(petaSkor.values()).sort((a, b) => b.skor - a.skor);
 
-        // Kunci Slot Wajib Draw -7 (maks 2 slot Solo GD / 1 slot Multi-Op jika wujud penuh dalam Matriks Tarikh)
         const bilSlotWajibDraw = isSolo ? 2 : 1;
         const slotWajibDraw = semuaSusun
             .filter(x => x.padanDrawTindihan && x.penuhDalamTarikh && x.bilUnik === 3)
             .slice(0, bilSlotWajibDraw);
 
-        // Hot 3D (Top 6): Solo GD -> maks 1 slot Hilang Tarikh (5/6 penuh Tarikh); Multi-Op -> maks 3 slot
         const hasil3DHot = this.tapisSlotPintar(semuaSusun, 6, {
             hadBiasa: 3,
             lockDigit: lockDominan,
@@ -1262,7 +1255,6 @@ class EnjinDwiCartaToto {
         const sudahDipakai = new Set(hasil3DHot.map(x => x.norm));
         const bakiUntukSolid = semuaSusun.filter(x => !sudahDipakai.has(x.norm));
 
-        // Solid 3D (6 Set): 4 pelindung terkuat (maks 1 Hilang Tarikh pada Solo GD) + 2 Pelindung Geometri Tulen (0 Hilang)
         const calonGeometriTulen = bakiUntukSolid
             .filter(x => (x.adalahLaluanCarta || x.padanDrawTindihan) && x.bilHilang === 0 && x.bilUnik === 3 && (!isSolo || x.penuhDalamTarikh))
             .slice(0, 2)
@@ -1287,7 +1279,7 @@ class EnjinDwiCartaToto {
         return { hasil3DHot, hasil3DNormal };
     }
 
-    // 20. susun4D() v3.4 — Kotak 2x2 Tarikh (❖) + Induk×Sejuk (▣) + Kuota Solo GD (maks 2 Hilang Tarikh) + Had Monopoli Ketat
+    // 20. susun4D() — Kotak 2x2 Tarikh (❖) + Induk×Sejuk (▣) + Kuota Solo GD + Had Monopoli Ketat
     susun4D(
         operatorMode, tarikhObj, hasil3DHot, hasil3DNormal, hasil2D,
         missing, streakHilang, lockDominan, kunciUtama, kunciSekunder, jawa, bazi, m4x4,
@@ -1355,7 +1347,6 @@ class EnjinDwiCartaToto {
 
             let skor = bonusAsal;
 
-            // Siling Kunci Utama & Sekunder (maks 7.5)
             let bilHilang = 0;
             let bonusKunci = 0;
             let bonusStreak = 0;
@@ -1377,7 +1368,6 @@ class EnjinDwiCartaToto {
             if (bilHilang >= 2) skor += 1.8;
             skor += 1.5;
 
-            // Bayangan Dalaman (+5, Double +5, & Cermin 9)
             const bilPlus5 = this.kiraPasanganPlus5(norm);
             const punyaPlus5 = bilPlus5 >= 1;
             const punyaCermin9 = this.adaPasanganCermin9(norm);
@@ -1389,13 +1379,11 @@ class EnjinDwiCartaToto {
                 skor += 2.5;
             }
 
-            // Bonus Pasangan 1D Aktif Paksi Tarikh
             if (paksi1D && digitUnik.has(String(paksi1D.paksi))) {
                 const adaRakan1D = paksi1D.digitRakanAktif.some(r => digitUnik.has(String(r)));
                 if (adaRakan1D) skor += isSolo ? 2.5 : 1.5;
             }
 
-            // Mean Sum 17.7 + Keseimbangan 50/50 (2G 2E)
             const jumlahDigit = digitArr.reduce((acc, ch) => acc + Number(ch), 0);
             if (enableHeatTegak) {
                 if (jumlahDigit >= 14 && jumlahDigit <= 22) skor += 3.0;
@@ -1406,7 +1394,6 @@ class EnjinDwiCartaToto {
                 if (bilGanjil === 2) skor += 1.5;
             }
 
-            // Teras & Bayangan 3x3
             const padanTeras = digitArr.filter(ch => setDigitTeras.has(ch)).length;
             if (padanTeras === 4) skor += 2.5;
             else if (padanTeras === 3) skor += 1.2;
@@ -1417,7 +1404,6 @@ class EnjinDwiCartaToto {
                 else if (padanBayangan === 3) skor += 1.0;
             }
 
-            // Matriks Tarikh Baru: Penuh 4/4, Gugusan Rapat, & Kotak 2x2 Tarikh (❖)
             const bilGugusanTarikh = kiraGugusanTarikh(norm);
             const adaHilangTarikh = digitArr.some(ch => setHilangTarikh.has(ch));
             const padanTarikhDigit = digitArr.filter(ch => setDigitTarikh.has(ch)).length;
@@ -1432,13 +1418,11 @@ class EnjinDwiCartaToto {
                 skor += isSolo ? -3.0 : (padanTarikhDigit === 3 ? 2.5 : 0);
             }
 
-            // Kotak 2x2 Matriks 4x4 (Panas×Sejuk & Induk×Sejuk ▣)
             const dariKotak4x4 = setKotakPanasSejuk.has(norm) || setIndukSejuk.has(norm);
             if (setKotakPanasSejuk.has(norm)) skor += 5.5;
             else if (setIndukSejuk.has(norm)) skor += 4.5;
             else if (setKotakSemua.has(norm)) skor += 2.0;
 
-            // Bonus No. Cabutan (-7)
             let padanDrawTindihan = false;
             if (drawPairTindihan.length > 0) {
                 for (const p of drawPairTindihan) {
@@ -1458,7 +1442,6 @@ class EnjinDwiCartaToto {
                 }
             }
 
-            // Padanan 3D Hot & Solid
             hasil3DHot.forEach((h3, i) => {
                 if (h3.norm.split('').every(ch => norm.includes(ch))) {
                     skor += (6 - i) * 1.5 + 4.5;
@@ -1470,7 +1453,6 @@ class EnjinDwiCartaToto {
                 }
             });
 
-            // Carta ±7 Buku Nota (sederhana pada Solo GD supaya tidak kalahkan Matriks Tarikh)
             if (setNotaUtama) {
                 const padanUtama = digitArr.filter(ch => setNotaUtama.has(ch)).length;
                 const padanBayangan = setNotaBayangan
@@ -1494,7 +1476,6 @@ class EnjinDwiCartaToto {
             }
         };
 
-        // 1. Gabung Hot 3D & Solid 3D dengan pengikat utama + Auto-Pelengkap Bayangan Dalaman
         const pengikat4 = [...new Set([
             ...missing,
             ...(isSolo ? [] : (matriksTarikh?.hilang || [])),
@@ -1533,7 +1514,6 @@ class EnjinDwiCartaToto {
             }
         });
 
-        // 2. Kotak 2x2 Matriks Tarikh (❖) & Kotak Matriks 4x4 (▣)
         if (kotakTarikh && kotakTarikh.kotak4D) {
             kotakTarikh.kotak4D.forEach(k => daftar4D(k.nombor, isSolo ? 5.0 : 3.0));
         }
@@ -1543,7 +1523,6 @@ class EnjinDwiCartaToto {
             });
         }
 
-        // 3. Baris 2 Matriks 4x4 (Jawa + BaZi), Bayangan & Induk Pembayang
         const barisJawaBazi = m4x4[1].join('');
         daftar4D(barisJawaBazi, 4.5);
         if (enableCermin) {
@@ -1551,7 +1530,6 @@ class EnjinDwiCartaToto {
             if (indukBayangan) daftar4D(indukBayangan, 4.0);
         }
 
-        // 4. Cantuman silang Top 9 2D
         const top2 = hasil2D.slice(0, 9).map(x => x.nombor);
         for (let i = 0; i < top2.length; i++) {
             for (let j = i + 1; j < top2.length; j++) {
@@ -1559,7 +1537,6 @@ class EnjinDwiCartaToto {
             }
         }
 
-        // 5. Binaan terus daripada Carta ±7
         if (cartaNota) {
             const barisNota = [
                 cartaNota.gridUtama[0].join(''),
@@ -1600,7 +1577,6 @@ class EnjinDwiCartaToto {
             }).sort((a, b) => b.skor - a.skor);
         }
 
-        // Saringan Pintar Top 10 4D: Solo GD -> maks 2 Hilang Tarikh & maks 4 biasa / 5 Lock (jurang <= 18)
         return this.tapisSlotPintar(senaraiCalon, 10, {
             hadBiasa: isSolo ? 4 : 5,
             lockDigit: lockDominan,
@@ -1611,7 +1587,7 @@ class EnjinDwiCartaToto {
         });
     }
 
-    // 20B. Penjanaan 4D Kembar / Twin Pelindung (Top 4 — turut hormati Mod Solo GD & ulangan Matriks 4x4)
+    // 20B. Penjanaan 4D Kembar / Twin Pelindung (Top 4)
     susun4DKembar(
         operatorMode, hasil3DHot, hasil3DNormal, missing, streakHilang, lockDominan,
         kunciUtama, bazi, m4x4, matriksTarikh, modHari, m3x3Teras, m3x3Bayangan, cartaNota,
@@ -1739,7 +1715,6 @@ class EnjinDwiCartaToto {
             }).sort((a, b) => b.skor - a.skor);
         }
 
-        // Ambil 4 set kembar terbaik daripada 4 teras 3D berbeza (maks 1 Hilang Tarikh pada Solo GD)
         const hasilTop4 = [];
         const terasDipakai = new Set();
         let bilHT = 0;
