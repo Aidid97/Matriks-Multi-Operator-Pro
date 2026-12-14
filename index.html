@@ -80,14 +80,50 @@
         }
 
         textarea {
-            min-height: 82px;
+            min-height: 92px;
             resize: vertical;
+        }
+
+        /* Bar Tambah Podium Pantas */
+        .quick-add-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+
+        .quick-add-title {
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: #166534;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .quick-add-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 8px;
+        }
+
+        .save-badge {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #15803d;
+            background: #dcfce7;
+            padding: 2px 8px;
+            border-radius: 999px;
         }
 
         .checkbox-group {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px 22px;
+            gap: 10px 20px;
             margin: 14px 0 16px;
             padding: 10px 14px;
             background: #f8fafc;
@@ -100,7 +136,7 @@
             align-items: center;
             gap: 8px;
             font-weight: 600;
-            font-size: 0.91rem;
+            font-size: 0.9rem;
             cursor: pointer;
             user-select: none;
         }
@@ -118,11 +154,17 @@
             gap: 12px;
         }
 
+        .btn-row-3 {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 10px;
+        }
+
         button {
             padding: 11px 16px;
             border: none;
             border-radius: 8px;
-            font-size: 0.95rem;
+            font-size: 0.94rem;
             font-weight: 700;
             cursor: pointer;
             transition: opacity 0.15s ease, transform 0.08s ease;
@@ -131,7 +173,9 @@
         button:active { transform: scale(0.99); }
         .btn-primary { background: var(--primary); color: #fff; }
         .btn-primary:hover { background: var(--primary-hover); }
+        .btn-success { background: #15803d; color: #fff; padding: 10px 14px; }
         .btn-secondary { background: var(--secondary); color: #2d3b2c; }
+        .btn-danger { background: #fee2e2; color: #991b1b; }
         .btn-dark { background: #1e293b; color: #fff; }
         .btn-copy {
             background: #e2e8f0;
@@ -327,12 +371,21 @@
 
         .chip.badge-4d {
             background: #2563a6;
-            cursor: default;
+            cursor: pointer;
             min-width: 66px;
+            gap: 6px;
         }
 
         .chip.badge-4d.draw-4d {
             background: #0f5132;
+        }
+
+        .tegak-tag {
+            background: rgba(255, 255, 255, 0.22);
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.84rem;
+            letter-spacing: 0.4px;
         }
 
         .section-box {
@@ -370,7 +423,7 @@
         .hidden { display: none !important; }
 
         @media (max-width: 640px) {
-            .btn-row, .form-grid-2 { grid-template-columns: 1fr; }
+            .btn-row, .btn-row-3, .form-grid-2, .quick-add-row { grid-template-columns: 1fr; }
             .matrices-grid { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
@@ -383,7 +436,7 @@
             <div class="form-group">
                 <label class="field-label" for="operatorMode">Pilih Operator Cabutan:</label>
                 <select id="operatorMode">
-                    <option value="GDLOTTO">GD Lotto (Vektor Koordinat + Silangan)</option>
+                    <option value="GDLOTTO">GD Lotto (Auto Draw Ikut Tarikh + Vektor)</option>
                     <option value="TOTO">Sports Toto (Penapis Nisbah Hari + Trajektori 0.70)</option>
                 </select>
             </div>
@@ -403,48 +456,70 @@
 
         <div class="form-grid-2">
             <div class="form-group">
-                <label class="field-label" for="noInduk">Nombor Induk / Dasar 4D (1st Prize Terkini, cth: 4667):</label>
-                <input type="text" id="noInduk" maxlength="4" placeholder="Contoh: 4667" value="4667">
+                <label class="field-label" for="drawDate">Tarikh Cabutan / Ujian Backtest:</label>
+                <input type="date" id="drawDate">
             </div>
 
             <div class="form-group">
-                <label class="field-label" for="drawNoInput">No. Cabutan / Draw (Pilihan Formula -7, cth: 3652):</label>
-                <input type="text" id="drawNoInput" maxlength="10" placeholder="Contoh: 3652 atau 3652/20" value="3652">
+                <label class="field-label" for="drawNoInput" id="labelDrawNo">No. Cabutan / Draw (Auto Ikut Tarikh Untuk GD):</label>
+                <input type="text" id="drawNoInput" maxlength="10" placeholder="Contoh: 3654/20">
+            </div>
+        </div>
+
+        <!-- BAR TAMBAH PODIUM PANTAS (KEKAL DALAM LOCALSTORAGE) -->
+        <div class="quick-add-box">
+            <div class="quick-add-title">
+                <span>+ Masuk Keputusan Podium Baru (Automatik Simpan &amp; Tolak Rekod Lama Ke Sejarah)</span>
+                <span class="save-badge" id="statusSimpan">Simpanan Kekal: Aktif</span>
+            </div>
+            <div class="quick-add-row">
+                <input type="text" id="baru1st" maxlength="4" placeholder="1st Baru (cth: 0953)">
+                <input type="text" id="baru2nd" maxlength="4" placeholder="2nd Baru (cth: 2587)">
+                <input type="text" id="baru3rd" maxlength="4" placeholder="3rd Baru (cth: 5370)">
+                <button type="button" class="btn-success" id="btnTambahPodium">+ Rekod</button>
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="field-label" for="noInduk">Nombor Induk / Dasar 4D (1st Prize Terkini):</label>
+                <input type="text" id="noInduk" maxlength="4" placeholder="Contoh: 0953" value="0953">
+            </div>
+
+            <div class="form-group">
+                <label class="field-label" for="heatPairsInput">Pair Panas Heat Wall &amp; 5&times;5 Pariti (Format: pair:kekerapan):</label>
+                <input type="text" id="heatPairsInput" placeholder="18:54, 33:49, 83:43, 46:40, 03:40, 05:40">
             </div>
         </div>
 
         <div class="form-group">
-            <label class="field-label" for="drawDate">Tarikh Cabutan / Ujian Backtest:</label>
-            <input type="date" id="drawDate">
-        </div>
-
-        <div class="form-group">
-            <label class="field-label" for="historyInput">Sejarah Keputusan Lepas (2nd &amp; 3rd Prize di 2 Baris Teratas, boleh susun ke bawah / koma):</label>
-            <textarea id="historyInput" placeholder="4765&#10;9746&#10;2324&#10;4796&#10;2870">4765
-9746
-2324
-4796
-2870</textarea>
+            <label class="field-label" for="historyInput">Sejarah Keputusan Lepas (Kekal Automatik — 2nd &amp; 3rd Terkini Di 2 Baris Teratas):</label>
+            <textarea id="historyInput" placeholder="2587&#10;5370&#10;5983&#10;0855&#10;0686"></textarea>
         </div>
 
         <div class="checkbox-group">
             <label class="checkbox-item">
                 <input type="checkbox" id="enableCermin" checked>
-                Aktifkan Penapis Cermin &amp; Pembayang
+                Penapis Cermin &amp; Pembayang
             </label>
             <label class="checkbox-item">
                 <input type="checkbox" id="enableCartaPlusMinus7" checked>
-                Aktifkan Carta Tambahan &plusmn;7 (Buku Nota)
+                Carta Tambahan &plusmn;7 (Buku Nota)
             </label>
             <label class="checkbox-item">
                 <input type="checkbox" id="enableDrawMinus7" checked>
-                Aktifkan Penapis No. Cabutan (-7)
+                Penapis No. Cabutan (-7)
+            </label>
+            <label class="checkbox-item">
+                <input type="checkbox" id="enableHeatTegak" checked>
+                Auto-Susun Tegak (Heat Wall + Pariti + Mean Sum 17.7)
             </label>
         </div>
 
-        <div class="btn-row">
+        <div class="btn-row-3">
             <button type="button" class="btn-primary" id="btnJana">Jana Carta &amp; Ramalan</button>
-            <button type="button" class="btn-secondary" id="btnReset">Set Semula</button>
+            <button type="button" class="btn-secondary" id="btnReset">Tutup Paparan</button>
+            <button type="button" class="btn-danger" id="btnPadamSimpanan">Reset Simpanan</button>
         </div>
     </div>
 
@@ -503,17 +578,17 @@
             </div>
         </div>
 
-        <!-- PENANDA WARNA 3D INTERAKTIF -->
+        <!-- PENANDA WARNA 3D / 4D INTERAKTIF -->
         <div class="panel">
             <div class="highlighter-box">
-                <div class="hl-title">Penanda Warna 3D Dalam Carta (Klik 3D Untuk Nilai)</div>
+                <div class="hl-title">Penanda Warna 3D / 4D Dalam Carta (Klik 3D atau 4D Untuk Nilai)</div>
                 <div class="btn-row">
                     <button type="button" class="btn-dark" id="btnPaparSemuaHot">Papar Semua Hot 3D</button>
                     <button type="button" class="btn-secondary" id="btnPadamWarna">Padam Warna</button>
                 </div>
 
                 <div class="test3d-wrap">
-                    <input type="text" id="uji3DInput" maxlength="3" placeholder="Uji 3D (cth: 467)">
+                    <input type="text" id="uji3DInput" maxlength="4" placeholder="Uji 3D / 4D (cth: 146 atau 1467)">
                     <button type="button" class="btn-dark" id="btnNyalakan">Nyalakan</button>
                 </div>
 
@@ -528,7 +603,7 @@
                     <div id="hlSolidChips" class="chip-row" style="margin:0;"></div>
                 </div>
                 <div class="note-small" id="statusNyalaan" style="margin-top:8px;">
-                    Sedang menyala dalam carta: Tiada (Petak berbelang = angka bertindih lebih daripada 1 3D)
+                    Sedang menyala: Tiada — 3D (wajib 3/3) | 4D (penuh 4/4 atau pecahan 3/4).
                 </div>
             </div>
 
@@ -565,7 +640,7 @@
             <!-- 4D TOP 10 -->
             <div class="section-box">
                 <div class="section-header">
-                    <h4>Pilihan 4D Podium (Top 10)</h4>
+                    <h4>Pilihan 4D Podium (Top 10 — iBox &amp; Cadangan Tegak)</h4>
                     <button type="button" class="btn-copy" data-copy="4d">Salin 4D</button>
                 </div>
                 <div class="note-small" id="nota4D"></div>
