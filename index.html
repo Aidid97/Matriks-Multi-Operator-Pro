@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Matriks Multi-Operator Pro — EnjinDwiCartaToto</title>
+    <title>Matriks Multi-Operator Pro v3.3 — EnjinDwiCartaToto</title>
     <style>
         :root {
             --primary: #1e4e79;
@@ -16,6 +16,8 @@
             --muted: #64748b;
             --hot-bg: #fff6f0;
             --hot-border: #f5b995;
+            --twin-bg: #f5f3ff;
+            --twin-border: #c4b5fd;
             --note-bg: #f3f7ff;
             --note-border: #93c5fd;
         }
@@ -102,7 +104,14 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .quick-add-actions {
+            display: flex;
+            align-items: center;
             gap: 6px;
+            flex-wrap: wrap;
         }
 
         .quick-add-row {
@@ -116,8 +125,17 @@
             font-weight: 600;
             color: #15803d;
             background: #dcfce7;
-            padding: 2px 8px;
+            padding: 3px 9px;
             border-radius: 999px;
+        }
+
+        .btn-mini {
+            padding: 4px 10px;
+            font-size: 0.76rem;
+            border-radius: 6px;
+            background: #e2e8f0;
+            color: #1e293b;
+            font-weight: 700;
         }
 
         .checkbox-group {
@@ -294,6 +312,17 @@
             font-size: 0.89rem;
         }
 
+        .streak-pill {
+            display: inline-block;
+            background: #fee2e2;
+            color: #991b1b;
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 1px 7px;
+            border-radius: 999px;
+            margin-right: 4px;
+        }
+
         .meta-bar {
             background: #e2ebe2;
             border-radius: 8px;
@@ -303,7 +332,7 @@
             color: #1e293b;
         }
 
-        /* Penanda Warna 3D */
+        /* Penanda Warna 3D / 4D */
         .highlighter-box {
             background: #f8faf8;
             border: 1px solid #d5e0d5;
@@ -380,6 +409,12 @@
             background: #0f5132;
         }
 
+        .chip.badge-twin {
+            background: #6d28d9;
+            cursor: pointer;
+            gap: 6px;
+        }
+
         .tegak-tag {
             background: rgba(255, 255, 255, 0.22);
             padding: 1px 6px;
@@ -400,6 +435,57 @@
             background: var(--hot-bg);
             border-color: var(--hot-border);
         }
+
+        .section-box.twin-box {
+            background: var(--twin-bg);
+            border-color: var(--twin-border);
+        }
+
+        /* Kotak Auto-Audit */
+        .audit-box {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 16px;
+        }
+
+        .audit-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto auto;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .audit-result {
+            margin-top: 12px;
+            display: grid;
+            gap: 8px;
+        }
+
+        .audit-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 0.89rem;
+        }
+
+        .audit-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 0.78rem;
+            margin-right: 5px;
+            color: #fff;
+        }
+
+        .ab-4d { background: #15803d; }
+        .ab-twin { background: #6d28d9; }
+        .ab-3d { background: #d97706; }
+        .ab-2d { background: #2563eb; }
+        .ab-miss { background: #64748b; }
 
         .section-header {
             display: flex;
@@ -423,7 +509,7 @@
         .hidden { display: none !important; }
 
         @media (max-width: 640px) {
-            .btn-row, .btn-row-3, .form-grid-2, .quick-add-row { grid-template-columns: 1fr; }
+            .btn-row, .btn-row-3, .form-grid-2, .quick-add-row, .audit-row { grid-template-columns: 1fr; }
             .matrices-grid { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
@@ -461,16 +547,20 @@
             </div>
 
             <div class="form-group">
-                <label class="field-label" for="drawNoInput" id="labelDrawNo">No. Cabutan / Draw (Auto Ikut Tarikh Untuk GD):</label>
+                <label class="field-label" for="drawNoInput" id="labelDrawNo">No. Cabutan GD (Auto Ikut Tarikh):</label>
                 <input type="text" id="drawNoInput" maxlength="10" placeholder="Contoh: 3654/20">
             </div>
         </div>
 
-        <!-- BAR TAMBAH PODIUM PANTAS (KEKAL DALAM LOCALSTORAGE) -->
+        <!-- BAR TAMBAH PODIUM PANTAS + BACKUP DATA -->
         <div class="quick-add-box">
             <div class="quick-add-title">
                 <span>+ Masuk Keputusan Podium Baru (Automatik Simpan &amp; Tolak Rekod Lama Ke Sejarah)</span>
-                <span class="save-badge" id="statusSimpan">Simpanan Kekal: Aktif</span>
+                <div class="quick-add-actions">
+                    <span class="save-badge" id="statusSimpan">Simpanan Kekal: Aktif</span>
+                    <button type="button" class="btn-mini" id="btnEksportData" title="Salin sandaran sejarah ke clipboard">Eksport</button>
+                    <button type="button" class="btn-mini" id="btnImportData" title="Pulihkan sandaran sejarah dari teks">Import</button>
+                </div>
             </div>
             <div class="quick-add-row">
                 <input type="text" id="baru1st" maxlength="4" placeholder="1st Baru (cth: 0953)">
@@ -575,20 +665,21 @@
                 <div class="pod-line" id="infoPod2D"></div>
                 <div class="pod-line" id="infoPod3D"></div>
                 <div class="pod-line" id="infoPod4D"></div>
+                <div class="pod-line" id="infoPodKembar"></div>
             </div>
         </div>
 
         <!-- PENANDA WARNA 3D / 4D INTERAKTIF -->
         <div class="panel">
             <div class="highlighter-box">
-                <div class="hl-title">Penanda Warna 3D / 4D Dalam Carta (Klik 3D atau 4D Untuk Nilai)</div>
+                <div class="hl-title">Penanda Warna 3D / 4D Dalam Carta (Klik Mana-Mana 3D, 4D, atau 4D Kembar)</div>
                 <div class="btn-row">
                     <button type="button" class="btn-dark" id="btnPaparSemuaHot">Papar Semua Hot 3D</button>
                     <button type="button" class="btn-secondary" id="btnPadamWarna">Padam Warna</button>
                 </div>
 
                 <div class="test3d-wrap">
-                    <input type="text" id="uji3DInput" maxlength="4" placeholder="Uji 3D / 4D (cth: 146 atau 1467)">
+                    <input type="text" id="uji3DInput" maxlength="4" placeholder="Uji 3D / 4D / Kembar (cth: 459, 1467 atau 9495)">
                     <button type="button" class="btn-dark" id="btnNyalakan">Nyalakan</button>
                 </div>
 
@@ -603,7 +694,7 @@
                     <div id="hlSolidChips" class="chip-row" style="margin:0;"></div>
                 </div>
                 <div class="note-small" id="statusNyalaan" style="margin-top:8px;">
-                    Sedang menyala: Tiada — 3D (wajib 3/3) | 4D (penuh 4/4 atau pecahan 3/4).
+                    Sedang menyala: Tiada — 3D (wajib 3/3) | 4D &amp; Kembar (4/4 penuh atau teras 3D lengkap).
                 </div>
             </div>
 
@@ -614,7 +705,7 @@
                     <button type="button" class="btn-copy" data-copy="hot3d">Salin Hot 3D</button>
                 </div>
                 <div class="note-small" id="notaHot3D">
-                    *Skor seimbang: Teras 3&times;3 + Pair Draw -7 (⚡) + Carta &plusmn;7 (★) + Pembayang Aktif + Sauh 2D + Digit Hilang
+                    *3D Tajam GD: Had Monopoli Pintar (jurang &le;8) + Hilang Tarikh + Tekanan Streak + Draw -7 (⚡) + Carta &plusmn;7 (★)
                 </div>
                 <div id="listHot3D" class="chip-row"></div>
             </div>
@@ -637,7 +728,7 @@
                 <div id="listSolid3D" class="chip-row"></div>
             </div>
 
-            <!-- 4D TOP 10 -->
+            <!-- 4D TOP 10 (4 DIGIT UNIK) -->
             <div class="section-box">
                 <div class="section-header">
                     <h4>Pilihan 4D Podium (Top 10 — iBox &amp; Cadangan Tegak)</h4>
@@ -645,6 +736,36 @@
                 </div>
                 <div class="note-small" id="nota4D"></div>
                 <div id="list4D" class="chip-row"></div>
+            </div>
+
+            <!-- BAR KHAS 4D KEMBAR / TWIN PELINDUNG -->
+            <div class="section-box twin-box">
+                <div class="section-header">
+                    <h4>4D Kembar / Twin Pelindung (Top 4 Dari Teras Hot &amp; Solid 3D)</h4>
+                    <button type="button" class="btn-copy" data-copy="kembar4d">Salin Kembar</button>
+                </div>
+                <div class="note-small" id="notaKembar">
+                    *Menangkap pola double Podium (cth: 9495, 1146, 5443) daripada teras 3D aktif + digit ulangan carta/Draw/Heat Wall — Klik untuk nyala carta
+                </div>
+                <div id="listKembar4D" class="chip-row"></div>
+            </div>
+
+            <!-- AUTO-AUDIT KEPUTUSAN 1-KLIK -->
+            <div class="audit-box">
+                <div class="section-header" style="margin-bottom:4px;">
+                    <h4>Semak Keputusan / Auto-Audit Podium (1-Klik)</h4>
+                </div>
+                <div class="note-small" style="margin-bottom:6px;">
+                    Masukkan keputusan rasmi untuk semak terus tembusan 4D, Kembar, Hot/Solid 3D, 2D &amp; nyalakan lokasi sebenar dalam 6 carta.
+                </div>
+                <div class="audit-row">
+                    <input type="text" id="audit1st" maxlength="4" placeholder="1st Rasmi">
+                    <input type="text" id="audit2nd" maxlength="4" placeholder="2nd Rasmi">
+                    <input type="text" id="audit3rd" maxlength="4" placeholder="3rd Rasmi">
+                    <button type="button" class="btn-dark" id="btnSemakAudit">Semak &amp; Nyala</button>
+                    <button type="button" class="btn-secondary" id="btnPadamAudit">Padam</button>
+                </div>
+                <div id="hasilAuditBox" class="audit-result hidden"></div>
             </div>
         </div>
     </div>
