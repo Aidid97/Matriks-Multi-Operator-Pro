@@ -212,8 +212,8 @@ class EnjinDwiCartaToto {
             namaHari: this.HARI_JAWA[hariIdx].nama,
             isSoloGD,
             label: isSoloGD
-                ? "SINGLE MODE GD (v4.3.2 · Dwi-Zon Anti-Monopoli · Grid +9 ⑨ · Kembar 4 Slot)"
-                : "MOD MULTI-OPERATOR (v4.3.2 · Dwi-Zon Anti-Monopoli · Grid +9 ⑨ · Kembar 4 Slot)",
+                ? "SINGLE MODE GD (v4.3.4 · Lambang 🎯🔥💥🌟 · Auto Buang · Sorotan 2-Lapis)"
+                : "MOD MULTI-OPERATOR (v4.3.4 · Lambang 🎯🔥💥🌟 · Auto Buang · Sorotan 2-Lapis)",
             ringkas: isSoloGD ? "Single Mode GD" : "Multi-Op"
         };
     }
@@ -261,7 +261,7 @@ class EnjinDwiCartaToto {
         return { utama, sekunder: this.kiraKunciTarikhSatuHari(semalam) };
     }
 
-    // === PEMBINAAN 6 CARTA & FORMULA DRAW -7 ===
+    // === PEMBINAAN CARTA & FORMULA DRAW -7 ===
     // Automatik penuh 2 digit belakang (puluh, bayangan+5, sa, bayangan+5)
     dapatkanBarisDrawGD(noDraw) {
         const n = Number(noDraw);
@@ -895,7 +895,7 @@ class EnjinDwiCartaToto {
         return hasil;
     }
 
-    // === MODUL BARU v4.3.2: GRID +9 (-1), BARIS +3 (-7), BAYANG +5 PODIUM & STRUKTUR F4D ===
+    // === MODUL GRID +9 (-1), BARIS +3 (-7), BAYANG +5 PODIUM & STRUKTUR F4D ===
     binaGridAnjakan(top3, shift) {
         return top3.map(num => num.split('').map(ch => (Number(ch) + shift) % 10));
     }
@@ -948,8 +948,8 @@ class EnjinDwiCartaToto {
         let baris3Set = new Set();
 
         if (top3.length >= 3) {
-            o9 = this.ekstrakPolaOGrid(this.binaGridAnjakan(top3, 9)); // Grid +9 (equiv. -1)
-            const g3 = this.binaGridAnjakan(top3, 3);                 // Grid +3 (equiv. -7)
+            o9 = this.ekstrakPolaOGrid(this.binaGridAnjakan(top3, 9));
+            const g3 = this.binaGridAnjakan(top3, 3);
             baris3Set = new Set(g3.map(row => [...row].sort().join('')));
         }
 
@@ -1273,7 +1273,6 @@ class EnjinDwiCartaToto {
             }
         }
 
-        // Pastikan pair keras Draw -7 sentiasa masuk kolam pengikat 3D
         const calonPengikatC = [...new Set([...setDigitMDB, ...setPelengkapPlus5, ...setHilang, ...setKunciUtama, ...setHilangNota])];
         [...new Set([...senarai2DUnik, ...drawPairTindihan])].forEach(p2 => {
             const a = Number(p2[0]), b = Number(p2[1]);
@@ -1388,7 +1387,6 @@ class EnjinDwiCartaToto {
         const drawPairTindihan = drawMinus7 ? drawMinus7.pairTindihan : [];
         const drawPairTeras = drawMinus7 ? drawMinus7.pairTeras : [];
 
-        // Kira bilangan simbol konsensus setiap Hot 3D (❖, ▣, ◎, ★)
         const kiraSimbolHot = (h3) =>
             (h3.dalamMDB ? 1 : 0) +
             (h3.dalam4x4 ? 1 : 0) +
@@ -1417,7 +1415,6 @@ class EnjinDwiCartaToto {
             const padanO9 = konteksAnjakan.o9.iboxSet.has(norm);
             const padanB3 = konteksAnjakan.baris3Set.has(norm);
 
-            // Benarkan Bayangan +5 Podium / O+9 masuk jika sekurang-kurangnya 2 digit dalam MDB
             if (padanMDB < 2) return;
             if (padanMDB === 2 && !padanBayanganPodium && !padanO9) return;
             if (padanMDB === 3 && !adaPelengkapPlus5 && !padanBayanganPodium && !padanO9) return;
@@ -1473,7 +1470,6 @@ class EnjinDwiCartaToto {
             const dariDigitUnik = setKotakDigitUnik.has(norm);
             if (dariDigitUnik) skor += 3.8;
 
-            // Bonus teras Hot 3D + pemberat simbol konsensus (4 simbol = +4.5, 3 simbol = +2.0)
             let bonusSimbolMaks = 0;
             hasil3DHot.forEach((h3, i) => {
                 if (h3.norm.split('').every(ch => norm.includes(ch))) {
@@ -1489,7 +1485,6 @@ class EnjinDwiCartaToto {
                 if (s3.norm.split('').every(ch => norm.includes(ch))) skor += 6.0;
             });
 
-            // Soft scorer v4.3.2: Grid +9 (-1), Baris +3 (-7), Bayangan +5 Podium & Struktur F4D
             const tagAnjakan = [];
             if (padanO9) { skor += 4.0; tagAnjakan.push("O+9"); }
             if (padanB3) { skor += 2.5; tagAnjakan.push("B+3"); }
@@ -1550,7 +1545,6 @@ class EnjinDwiCartaToto {
             }
         };
 
-        // Kolam calon daripada Teras 3D + Cermin + Missing/Kunci Utama
         [...hasil3DHot, ...hasil3DNormal].forEach((item3, idx) => {
             const bonus3 = idx < 4 ? 6.0 : 5.5;
             const terasStr = item3.norm;
@@ -1574,7 +1568,6 @@ class EnjinDwiCartaToto {
             });
         });
 
-        // Calon tambahan terus daripada Bayangan +5 Podium & Grid +9 Pola O (4 digit unik)
         konteksAnjakan.bayanganPodiumSet.forEach(normB5 => {
             if (new Set(normB5.split('')).size === 4) daftar4D(normB5, 4.0, "Bayangan +5 Podium");
         });
@@ -1628,7 +1621,6 @@ class EnjinDwiCartaToto {
             }).sort((a, b) => b.skor - a.skor);
         }
 
-        // Kuota Seimbang v4.3.2: 2 Zon 1 + 2 Zon 2 + 1 Solid 3D dengan had digit global maks 3x
         const sudahAda4D = new Set();
         const kiraanDigitGlobal = Array(10).fill(0);
         const opsiSlot = {
@@ -1738,7 +1730,7 @@ class EnjinDwiCartaToto {
             for (let j = i + 1; j < top2DUnik.length; j++) {
                 const a = top2DUnik[i], b = top2DUnik[j];
                 const gabungan = new Set([...a, ...b]);
-                if (gabungan.size !== 3) continue; // Wajib kongsi tepat 1 digit
+                if (gabungan.size !== 3) continue;
 
                 const asas3D = [...gabungan].sort().join('');
                 [...gabungan].forEach(dup => {
@@ -1777,7 +1769,6 @@ class EnjinDwiCartaToto {
             }
         }
 
-        // Suntik calon kembar daripada Bayangan +5 Podium semalam
         konteksAnjakan.bayanganPodiumKembar.forEach(bk => {
             const norm = bk.norm;
             const punyaPlus5 = this.adaPasanganPlus5(norm);
@@ -1833,7 +1824,6 @@ class EnjinDwiCartaToto {
             return true;
         };
 
-        // Slot 1 & 2: Seimbangkan 1 Zon 1 + 1 Zon 2 daripada Teras 3D
         cubaTambah(senaraiTeras.find(x => !x.isZon2), true);
         cubaTambah(senaraiTeras.find(x => x.isZon2), true);
         for (const item of senaraiTeras) {
@@ -1841,13 +1831,11 @@ class EnjinDwiCartaToto {
             cubaTambah(item, true);
         }
 
-        // Slot 3 & 4: Jambatan 2D Terkuat / Bayangan +5 Podium
         for (const item of senaraiJambatan) {
             if (hasilTop4.length >= 4) break;
             cubaTambah(item, true);
         }
 
-        // Fallback jika masih kurang 4 set
         for (const item of [...senaraiJambatan, ...senaraiTeras]) {
             if (hasilTop4.length >= 4) break;
             cubaTambah(item, false);
@@ -1859,7 +1847,7 @@ class EnjinDwiCartaToto {
     jana({
         operatorMode = "GDLOTTO",
         mirrorMode = "INDEX_PLUS5",
-        noInduk = "5551",
+        noInduk = "3836",
         drawDate = "",
         drawNoRaw = "",
         historyRaw = "",
@@ -1898,6 +1886,20 @@ class EnjinDwiCartaToto {
         const { senaraiPodium, missing, streakHilang, tekananTinggi, lockDominan } = this.kesanNomborKunciLock(
             bersihInduk, historyArr, kunciUtama, bazi, matriksTarikh, cartaNota, enableCermin
         );
+
+        // Carta 3 (Grid +9 / -1 · 3×4): T-1 (Podium Semalam) & T-2 (Podium 2 Hari Lepas)
+        const semuaPodiumPenuh = [bersihInduk, ...historyArr].filter(s => /^\d{4}$/.test(s));
+        const podiumT1 = semuaPodiumPenuh.slice(0, 3);
+        const podiumT2 = semuaPodiumPenuh.length >= 6 ? semuaPodiumPenuh.slice(3, 6) : podiumT1;
+        const binaInfoGridPlus9 = (listPod, labelSumber) => {
+            const g = listPod.length ? this.binaGridAnjakan(listPod, 9) : [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+            const setAda = new Set(g.flat());
+            const hilang = [];
+            for (let i = 0; i <= 9; i++) { if (!setAda.has(i)) hilang.push(i); }
+            return { grid: g, podiumAsal: listPod, hilang, labelSumber };
+        };
+        const gridPlus9T1 = binaInfoGridPlus9(podiumT1, "T-1 (Semalam)");
+        const gridPlus9T2 = binaInfoGridPlus9(podiumT2, semuaPodiumPenuh.length >= 6 ? "T-2 (2 Hari Lepas)" : "T-1 (Semalam)");
 
         const info4x4 = this.binaCarta4x4SejarahMatrix(
             cartaDigitUnik, matriksTarikh, missing, streakHilang, kunciUtama, bazi, mirrorMode
@@ -1953,7 +1955,8 @@ class EnjinDwiCartaToto {
             noInduk: bersihInduk, senaraiPodium, enableCermin, enableCartaPlusMinus7,
             enableDrawMinus7, enableHeatTegak, drawMinus7, jawa, bazi, kunciUtama, kunciSekunder,
             missing, streakHilang, tekananTinggi, lockDominan, info4x4, m4x4, m3x3Teras, m3x3Bayangan,
-            cartaDigitUnik, matriksTarikh, cartaNota, hasil2D, hasil3DHot, hasil3DNormal, hasil4D, hasil4DKembar,
+            gridPlus9T1, gridPlus9T2, cartaDigitUnik, matriksTarikh, cartaNota,
+            hasil2D, hasil3DHot, hasil3DNormal, hasil4D, hasil4DKembar,
             pod: {
                 duaD: hasil2D.slice(0, 3).map(x => x.nombor),
                 tigaD: [
@@ -1982,11 +1985,12 @@ const DATA_LALAI = {
     enableHeatTegak: true,
     dataOperator: {
         GDLOTTO: {
-            noInduk: "5551",
+            noInduk: "3836",
             drawNo: "",
-            history: "5787\n0506\n1498\n7137\n2493\n1395\n6493\n1899\n9359\n5326\n5927\n0740\n7157\n4692\n0194\n2834\n4030\n0953\n2587\n5370\n5983\n0855\n0686\n4667\n4765\n9746",
+            history: "6745\n9655\n5551\n5787\n0506\n1498\n7137\n2493\n1395\n6493\n1899\n9359\n5326\n5927\n0740\n7157\n4692\n0194\n2834\n4030\n0953\n2587\n5370\n5983\n0855\n0686\n4667\n4765\n9746",
             heatPairs: "18:54, 33:49, 83:43, 46:40, 03:40, 05:40, 23:39, 89:39, 07:38, 69:37, 16:36, 61:36, 13:45, 17:44, 11:44",
             rekodTarikh: {
+                "2026-12-20": ["3836", "6745", "9655"],
                 "2026-12-19": ["5551", "5787", "0506"],
                 "2026-12-18": ["1498", "7137", "2493"],
                 "2026-12-17": ["1395", "6493", "1899"],
@@ -2019,7 +2023,7 @@ const SENARAI_CARTA_IMBAS = [
     { id: "gridTarikh", nama: "MDB", isMdb: true },
     { id: "grid4x4", nama: "4×4" },
     { id: "gridTeras", nama: "Teras" },
-    { id: "gridBayangan", nama: "Bay+5" },
+    { id: "gridBayangan", nama: "G+9" },
     { id: "gridNotaUtama", nama: "±7" },
     { id: "gridNotaBayangan", nama: "B±7" }
 ];
@@ -2028,9 +2032,13 @@ let simpanan = muatSimpanan();
 let operatorSemasa = simpanan.operatorAktif || "GDLOTTO";
 let keputusanSemasa = null;
 let nyalaanAktif = new Map();
+let modGridPlus9 = "T2";           // "T2" (2 Hari Lepas) atau "T1" (Semalam)
+let modSorotanBerdekatan = true;   // true = 2-Lapis (Ketat 8-Arah + Jalur 2-Baris Rapat)
 
 // Keadaan Panel 2D Manual -> 3D Tambahan
 let senaraiCalon3DManual = [];
+let modFokusTop10Manual = true;
+let statusAutoBuangManual = "";
 const setDitandaManual = new Set();
 const setDigugurManual = new Set();
 
@@ -2049,7 +2057,7 @@ function selarasRekodTarikhOperator(opData, lalaiData) {
         hasil.rekodTarikh = salinObj(lalaiData.rekodTarikh || {});
     } else if (lalaiData.rekodTarikh) {
         for (const [k, v] of Object.entries(lalaiData.rekodTarikh)) {
-            if (!hasil.rekodTarikh[k] || k === "2026-12-17" || k === "2026-12-18" || k === "2026-12-19") {
+            if (!hasil.rekodTarikh[k] || k === "2026-12-17" || k === "2026-12-18" || k === "2026-12-19" || k === "2026-12-20") {
                 hasil.rekodTarikh[k] = [...v];
             }
         }
@@ -2204,7 +2212,7 @@ function rekodPodiumBaru() {
     const p2 = document.getElementById("baru2nd").value.replace(/\D/g, "");
     const p3 = document.getElementById("baru3rd").value.replace(/\D/g, "");
 
-    if (p1.length !== 4) { alert("Sila masukkan sekurang-kurangnya 1st Prize 4 digit (cth: 5551)."); return; }
+    if (p1.length !== 4) { alert("Sila masukkan sekurang-kurangnya 1st Prize 4 digit (cth: 3836)."); return; }
     if ((p2 && p2.length !== 4) || (p3 && p3.length !== 4)) { alert("2nd dan 3rd Prize mestilah tepat 4 digit jika diisi."); return; }
 
     const tarikhObj = enjin.parseTarikh(document.getElementById("drawDate").value);
@@ -2284,16 +2292,24 @@ function importSandaran() {
 }
 
 // =============================================================================
-// PAPARAN CARTA, SOROTAN & IMBASAN 6 CARTA
+// PAPARAN CARTA, CARTA 3 (GRID +9 3×4), SOROTAN 2-LAPIS & LAMBANG 🎯🔥💥🌟
 // =============================================================================
 function renderMatriks(grid, containerId) {
     const el = document.getElementById(containerId);
-    if (!el) return;
+    if (!el || !Array.isArray(grid) || grid.length === 0) return;
+
+    const rows = grid.length;
+    const cols = Array.isArray(grid[0]) ? grid[0].length : 3;
+    el.dataset.rows = String(rows);
+    el.dataset.cols = String(cols);
+    el.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
     el.innerHTML = "";
+
     grid.flat().forEach((val, idx) => {
         const div = document.createElement("div");
         div.className = "cell";
         div.dataset.digit = String(val);
+        div.dataset.idx = String(idx);
 
         if (containerId === "gridTarikh" && idx === 4) {
             div.dataset.isPaksiMdb = "1";
@@ -2316,24 +2332,212 @@ function renderMatriks(grid, containerId) {
     });
 }
 
-function semakPadananDalamCarta(strNombor, kiraanDigitCarta) {
+function renderCartaGridPlus9() {
+    if (!keputusanSemasa) return;
+    const cardBayangan = document.getElementById("cardBayangan");
+    if (!cardBayangan) return;
+
+    cardBayangan.classList.remove("hidden");
+    const info = modGridPlus9 === "T1" ? keputusanSemasa.gridPlus9T1 : keputusanSemasa.gridPlus9T2;
+    const titleB = document.getElementById("titleBayangan");
+    const subB = document.getElementById("subBayangan");
+
+    if (titleB) {
+        titleB.innerHTML =
+            `3. Carta Grid +9 (-1) ` +
+            `<button type="button" id="btnTogolGrid9" style="margin-left:6px;padding:2px 8px;font-size:0.74rem;font-weight:700;border:1px solid #0284c7;border-radius:999px;background:#e0f2fe;color:#0369a1;cursor:pointer;">${modGridPlus9 === "T2" ? "T-2 ⇄ T-1" : "T-1 ⇄ T-2"}</button>`;
+        const btnTogol = document.getElementById("btnTogolGrid9");
+        if (btnTogol) {
+            btnTogol.addEventListener("click", (e) => {
+                e.stopPropagation();
+                modGridPlus9 = modGridPlus9 === "T2" ? "T1" : "T2";
+                renderCartaGridPlus9();
+                kemasKiniLambangSemuaCip3D();
+                kemasKiniSorotanCarta();
+                if (senaraiCalon3DManual.length > 0) renderPanel3DManual();
+            });
+        }
+    }
+
+    renderMatriks(info.grid, "gridBayangan");
+    if (subB) {
+        const asalStr = info.podiumAsal.length ? info.podiumAsal.join(" · ") : "-";
+        const hilangStr = info.hilang.length ? info.hilang.join(", ") : "Tiada";
+        subB.textContent = `${info.labelSumber} [${asalStr}] · Hilang G+9: ${hilangStr}`;
+    }
+}
+
+// Cari petak berdekatan: sokong Lapis 1 (Ketat 8-Arah) & Lapis 2 (Jalur 2-Baris Rapat)
+function cariSelBersambungDalamCarta(strNombor, senaraiDigitSel, rows, cols, opsi = {}) {
+    const { maxDr = 1, maxDc = 1, maxSpanR = null } = opsi;
+    const L = strNombor.length;
+    const hasilIndeks = new Set();
+    if (L === 0 || senaraiDigitSel.length !== rows * cols) {
+        return { lulus: false, penuh4D: false, setIndeksPadan: hasilIndeks };
+    }
+
+    const perlu = {};
+    for (const ch of strNombor) perlu[ch] = (perlu[ch] || 0) + 1;
+    const setSasaran = new Set(Object.keys(perlu));
+
+    const calonIdx = [];
+    for (let i = 0; i < senaraiDigitSel.length; i++) {
+        if (senaraiDigitSel[i].some(d => setSasaran.has(d))) calonIdx.push(i);
+    }
+    if (calonIdx.length < L) {
+        return { lulus: false, penuh4D: false, setIndeksPadan: hasilIndeks };
+    }
+
+    const setCalon = new Set(calonIdx);
+    const jiranMap = new Map();
+    calonIdx.forEach(idx => {
+        const r = Math.floor(idx / cols);
+        const c = idx % cols;
+        const jiran = [];
+        for (let dr = -maxDr; dr <= maxDr; dr++) {
+            for (let dc = -maxDc; dc <= maxDc; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                    const nIdx = nr * cols + nc;
+                    if (setCalon.has(nIdx)) jiran.push(nIdx);
+                }
+            }
+        }
+        jiranMap.set(idx, jiran);
+    });
+
+    const digitKeys = Object.keys(perlu);
+    for (const root of calonIdx) {
+        const sudahNegeri = new Set();
+        for (const dRoot of senaraiDigitSel[root]) {
+            if (!perlu[dRoot]) continue;
+            const baki = { ...perlu };
+            baki[dRoot]--;
+
+            const dipilih = [root];
+            const setDipilih = new Set([root]);
+            const barisanMula = new Set((jiranMap.get(root) || []).filter(n => n > root));
+
+            const cari = (tinggal, barisan) => {
+                if (tinggal === 0) {
+                    if (maxSpanR !== null) {
+                        let minR = Infinity, maxR = -Infinity;
+                        dipilih.forEach(idx => {
+                            const r = Math.floor(idx / cols);
+                            if (r < minR) minR = r;
+                            if (r > maxR) maxR = r;
+                        });
+                        if (maxR - minR > maxSpanR) return;
+                    }
+                    dipilih.forEach(idx => hasilIndeks.add(idx));
+                    return;
+                }
+                const kunciNegeri = `${dipilih.slice().sort((a, b) => a - b).join(",")}|${digitKeys.map(k => baki[k]).join("")}`;
+                if (sudahNegeri.has(kunciNegeri)) return;
+                sudahNegeri.add(kunciNegeri);
+
+                for (const nxt of barisan) {
+                    const digitList = senaraiDigitSel[nxt];
+                    for (const dg of digitList) {
+                        if (baki[dg] > 0) {
+                            baki[dg]--;
+                            dipilih.push(nxt);
+                            setDipilih.add(nxt);
+
+                            const barisanBaru = new Set(barisan);
+                            barisanBaru.delete(nxt);
+                            (jiranMap.get(nxt) || []).forEach(nb => {
+                                if (nb > root && !setDipilih.has(nb)) barisanBaru.add(nb);
+                            });
+
+                            cari(tinggal - 1, barisanBaru);
+
+                            setDipilih.delete(nxt);
+                            dipilih.pop();
+                            baki[dg]++;
+                        }
+                    }
+                }
+            };
+
+            cari(L - 1, barisanMula);
+        }
+    }
+
+    return {
+        lulus: hasilIndeks.size > 0,
+        penuh4D: L === 4 && hasilIndeks.size > 0,
+        setIndeksPadan: hasilIndeks
+    };
+}
+
+function semakPadananBebasDalamCarta(strNombor, senaraiDigitSel) {
     const perlu = {};
     for (const ch of strNombor) perlu[ch] = (perlu[ch] || 0) + 1;
 
+    const kira = {};
+    senaraiDigitSel.forEach(dList => {
+        dList.forEach(d => { kira[d] = (kira[d] || 0) + 1; });
+    });
+
     let jumlahPadan = 0;
     const setDigitPadan = new Set();
-
     for (const [digit, bilPerlu] of Object.entries(perlu)) {
-        const guna = Math.min(bilPerlu, kiraanDigitCarta[digit] || 0);
+        const guna = Math.min(bilPerlu, kira[digit] || 0);
         jumlahPadan += guna;
         if (guna > 0) setDigitPadan.add(digit);
+    }
+
+    const setIndeksPadan = new Set();
+    if (jumlahPadan === strNombor.length) {
+        senaraiDigitSel.forEach((dList, idx) => {
+            if (dList.some(d => setDigitPadan.has(d))) setIndeksPadan.add(idx);
+        });
     }
 
     return {
         lulus: jumlahPadan === strNombor.length,
         penuh4D: strNombor.length === 4 && jumlahPadan === 4,
-        setDigitPadan
+        setIndeksPadan
     };
+}
+
+function semakPadananDalamCarta(strNombor, senaraiDigitSel, rows, cols) {
+    if (modSorotanBerdekatan) {
+        // Lapis 1: Ketat 8-Arah (bersentuhan terus)
+        const ketat = cariSelBersambungDalamCarta(strNombor, senaraiDigitSel, rows, cols, {
+            maxDr: 1, maxDc: 1, maxSpanR: null
+        });
+        if (ketat.lulus) return ketat;
+
+        // Lapis 2: Jalur 2-Baris Rapat (selang maks 1 petak melintang, wajib dalam 2 baris bersebelahan)
+        return cariSelBersambungDalamCarta(strNombor, senaraiDigitSel, rows, cols, {
+            maxDr: 1, maxDc: 2, maxSpanR: 1
+        });
+    }
+    return semakPadananBebasDalamCarta(strNombor, senaraiDigitSel);
+}
+
+// Lambang kekuatan 3D berdasarkan padanan Carta Tarikh (MDB) & jumlah carta
+function tentukanLambangCarta(imbas) {
+    if (!imbas || imbas.bilCarta === 0) {
+        return { simbol: "✕", label: "Tiada dalam carta", tier: 0, bg: "#f1f5f9", border: "#cbd5e1" };
+    }
+    if (imbas.adaMdb && imbas.bilCarta >= 2) {
+        return {
+            simbol: "🎯",
+            label: `MDB${imbas.adaMdbAsal ? "✓" : "*"} + ${imbas.bilCarta - 1} carta lain`,
+            tier: 4, bg: "#dcfce7", border: "#16a34a"
+        };
+    }
+    if (imbas.bilCarta >= 3) {
+        return { simbol: "🔥", label: `${imbas.bilCarta} carta`, tier: 3, bg: "#ffedd5", border: "#ea580c" };
+    }
+    if (imbas.bilCarta === 2) {
+        return { simbol: "💥", label: "2 carta", tier: 2, bg: "#fef9c3", border: "#ca8a04" };
+    }
+    return { simbol: "🌟", label: "1 carta", tier: 1, bg: "#e0f2fe", border: "#0284c7" };
 }
 
 function imbasNomborDalamSemuaCarta(norm3) {
@@ -2347,32 +2551,35 @@ function imbasNomborDalamSemuaCarta(norm3) {
         if (!el) return;
         const kad = el.closest(".matrix-card");
         if (kad && kad.classList.contains("hidden")) return;
+
+        const selList = Array.from(el.querySelectorAll(".cell"));
+        if (selList.length === 0) return;
         jumlahCartaAktif++;
 
-        const kiraAsal = {};
-        let paksiAsal = "", paksiBayang = "";
+        const cols = parseInt(el.dataset.cols, 10) || (selList.length === 16 || selList.length === 12 ? 4 : 3);
+        const rows = Math.ceil(selList.length / cols);
 
-        el.querySelectorAll(".cell").forEach(cell => {
+        let paksiAsal = "", paksiBayang = "", idxPaksi = -1;
+        const digitAsal = selList.map((cell, idx) => {
             const isPusatMdb = c.isMdb && cell.dataset.isPaksiMdb === "1";
-            const d = isPusatMdb ? cell.dataset.paksiAsal : cell.dataset.digit;
             if (isPusatMdb) {
                 paksiAsal = cell.dataset.paksiAsal;
                 paksiBayang = cell.dataset.paksiBayang;
+                idxPaksi = idx;
+                return [paksiAsal];
             }
-            kiraAsal[d] = (kiraAsal[d] || 0) + 1;
+            return [cell.dataset.digit];
         });
 
-        const lulusAsal = semakPadananDalamCarta(norm3, kiraAsal).lulus;
+        const lulusAsal = semakPadananDalamCarta(norm3, digitAsal, rows, cols).lulus;
 
         if (c.isMdb) {
             if (lulusAsal) {
                 adaMdbAsal = true;
                 cartaPadan.push("MDB");
-            } else if (paksiBayang && norm3.includes(paksiBayang) && !norm3.includes(paksiAsal)) {
-                const kiraShadow = { ...kiraAsal };
-                kiraShadow[paksiAsal] = Math.max(0, (kiraShadow[paksiAsal] || 1) - 1);
-                kiraShadow[paksiBayang] = (kiraShadow[paksiBayang] || 0) + 1;
-                if (semakPadananDalamCarta(norm3, kiraShadow).lulus) {
+            } else if (idxPaksi !== -1 && paksiBayang && norm3.includes(paksiBayang) && !norm3.includes(paksiAsal)) {
+                const digitShadow = digitAsal.map((arr, idx) => (idx === idxPaksi ? [paksiBayang] : arr));
+                if (semakPadananDalamCarta(norm3, digitShadow, rows, cols).lulus) {
                     adaMdbShadow = true;
                     cartaPadan.push("MDB*");
                 }
@@ -2382,7 +2589,7 @@ function imbasNomborDalamSemuaCarta(norm3) {
         }
     });
 
-    return {
+    const hasil = {
         adaMdbAsal,
         adaMdbShadow,
         adaMdb: adaMdbAsal || adaMdbShadow,
@@ -2390,6 +2597,8 @@ function imbasNomborDalamSemuaCarta(norm3) {
         bilCarta: cartaPadan.length,
         jumlahCartaAktif
     };
+    hasil.badge = tentukanLambangCarta(hasil);
+    return hasil;
 }
 
 function kemasKiniSorotanCarta() {
@@ -2427,23 +2636,26 @@ function kemasKiniSorotanCarta() {
     nyalaanAktif.forEach((_, strNum) => rekodStat.set(strNum, { penuh4D: 0, penuh3D: 0 }));
 
     semuaKad.forEach(kad => {
-        const selKad = kad.querySelectorAll(".cell");
-        const kadTerpapar = !kad.classList.contains("hidden");
-        const kiraanDigitCarta = {};
+        const selKad = Array.from(kad.querySelectorAll(".cell"));
+        if (selKad.length === 0) return;
 
-        selKad.forEach(cell => {
-            const d = cell.dataset.digit;
-            kiraanDigitCarta[d] = (kiraanDigitCarta[d] || 0) + 1;
+        const gridBox = selKad[0].parentElement;
+        const cols = parseInt(gridBox?.dataset?.cols, 10) || (selKad.length === 16 || selKad.length === 12 ? 4 : 3);
+        const rows = Math.ceil(selKad.length / cols);
+        const kadTerpapar = !kad.classList.contains("hidden");
+
+        const senaraiDigitSel = selKad.map(cell => {
             if (cell.dataset.isPaksiMdb === "1" && modPaksiDual) {
-                kiraanDigitCarta[paksiBayangStr] = (kiraanDigitCarta[paksiBayangStr] || 0) + 1;
+                return [cell.dataset.digit, paksiBayangStr];
             }
+            return [cell.dataset.digit];
         });
 
         const nyalaanLayak = [];
         nyalaanAktif.forEach((warna, strNum) => {
-            const hasil = semakPadananDalamCarta(strNum, kiraanDigitCarta);
+            const hasil = semakPadananDalamCarta(strNum, senaraiDigitSel, rows, cols);
             if (hasil.lulus) {
-                nyalaanLayak.push({ strNum, warna, setDigitPadan: hasil.setDigitPadan });
+                nyalaanLayak.push({ strNum, warna, setIndeksPadan: hasil.setIndeksPadan });
                 if (kadTerpapar) {
                     const st = rekodStat.get(strNum);
                     if (hasil.penuh4D) st.penuh4D++;
@@ -2452,13 +2664,10 @@ function kemasKiniSorotanCarta() {
             }
         });
 
-        selKad.forEach(cell => {
-            const d = cell.dataset.digit;
+        selKad.forEach((cell, idx) => {
             const warnaPadan = [];
-            nyalaanLayak.forEach(({ warna, setDigitPadan }) => {
-                const padanSel = setDigitPadan.has(d) ||
-                    (cell.dataset.isPaksiMdb === "1" && modPaksiDual && setDigitPadan.has(paksiBayangStr));
-                if (padanSel) warnaPadan.push(warna);
+            nyalaanLayak.forEach(({ warna, setIndeksPadan }) => {
+                if (setIndeksPadan.has(idx)) warnaPadan.push(warna);
             });
 
             cell.classList.remove("hl");
@@ -2487,16 +2696,30 @@ function kemasKiniSorotanCarta() {
     });
 
     const statusEl = document.getElementById("statusNyalaan");
+    const modTeks = modSorotanBerdekatan ? "2-Lapis (Ketat + Jalur 2-Baris)" : "Bebas (Semua Petak)";
+    const butangMod = `<button type="button" id="btnTogolModSorotan" style="margin-left:8px;padding:2px 8px;font-size:0.75rem;font-weight:700;border:1px solid #0f766e;border-radius:999px;background:${modSorotanBerdekatan ? "#ccfbf1" : "#f1f5f9"};color:#0f172a;cursor:pointer;">Mod: ${modTeks}</button>`;
+
     if (nyalaanAktif.size === 0) {
-        statusEl.textContent = "Sedang menyala: Tiada — 3D (wajib 3/3 penuh) | F4D & Kembar (wajib 4/4 penuh).";
+        statusEl.innerHTML = `Sedang menyala: Tiada — hanya petak berdekatan/jalur 2-baris menyala. ${butangMod}`;
     } else {
+        const jenisLbl = modSorotanBerdekatan ? "berdekatan" : "penuh";
         const ringkasan = Array.from(nyalaanAktif.keys()).map(strNum => {
             const st = rekodStat.get(strNum);
             return strNum.length === 4
-                ? (st.penuh4D > 0 ? `${strNum} (F4D penuh: ${st.penuh4D} carta)` : `${strNum} (tiada carta penuh 4/4)`)
-                : (st.penuh3D > 0 ? `${strNum} (3D penuh: ${st.penuh3D} carta)` : `${strNum} (tiada carta penuh 3/3)`);
+                ? (st.penuh4D > 0 ? `${strNum} (4D ${jenisLbl}: ${st.penuh4D} carta)` : `${strNum} (tiada 4D ${jenisLbl})`)
+                : (st.penuh3D > 0 ? `${strNum} (3D ${jenisLbl}: ${st.penuh3D} carta)` : `${strNum} (tiada 3D ${jenisLbl})`);
         }).join("  •  ");
-        statusEl.textContent = `Sedang menyala: ${ringkasan}`;
+        statusEl.innerHTML = `Sedang menyala: ${ringkasan} ${butangMod}`;
+    }
+
+    const btnMod = document.getElementById("btnTogolModSorotan");
+    if (btnMod) {
+        btnMod.addEventListener("click", () => {
+            modSorotanBerdekatan = !modSorotanBerdekatan;
+            kemasKiniLambangSemuaCip3D();
+            kemasKiniSorotanCarta();
+            if (senaraiCalon3DManual.length > 0) renderPanel3DManual();
+        });
     }
 }
 
@@ -2506,11 +2729,27 @@ function togolWarnaNombor(strNum, warna) {
     kemasKiniSorotanCarta();
 }
 
+function kemasKiniLambangSemuaCip3D() {
+    document.querySelectorAll("[data-chip3d]").forEach(span => {
+        const norm3 = span.dataset.chip3d;
+        const imbas = imbasNomborDalamSemuaCarta(norm3);
+        const badge = imbas.badge;
+        const teksNom = span.dataset.teksNom || norm3;
+        const ikonDraw7 = span.dataset.draw7 === "1" ? " ⚡" : "";
+        const notaAsas = span.dataset.notaAsas || "";
+        span.textContent = `${badge.simbol} ${teksNom}${ikonDraw7} · ${imbas.bilCarta}/${imbas.jumlahCartaAktif}`;
+        span.title = `${badge.simbol} ${badge.label} [${imbas.cartaPadan.join(", ") || "Tiada"}] | ${notaAsas}`;
+    });
+}
+
 function binaCip3D(containerId, senarai, offsetWarna = 0) {
     const el = document.getElementById(containerId);
     el.innerHTML = "";
     senarai.forEach((item, idx) => {
         const warna = PALET_WARNA[(idx + offsetWarna) % PALET_WARNA.length];
+        const imbas = imbasNomborDalamSemuaCarta(item.nombor);
+        const badge = imbas.badge;
+
         const span = document.createElement("span");
         span.className = "chip";
         span.dataset.chip3d = item.nombor;
@@ -2519,19 +2758,17 @@ function binaCip3D(containerId, senarai, offsetWarna = 0) {
         let notaHover = `Skor: ${item.skor} | ${item.isZon2 ? "Zon 2: Silang MDB×C±7" : "Zon 1: Paksi/MDB"}`;
         if (item.shadowPaksi) notaHover += ` | Shadow Paksi MDB: ${item.shadowPaksi}`;
         if (item.padanDrawTindihan) notaHover += " | Draw -7 ⚡";
-        if (item.dalamMDB) notaHover += " | Bersambung Dalam MDB";
-        if (item.dalam4x4) notaHover += " | Carta 4×4 Matrix";
+        if (item.dalamMDB) notaHover += " | Bersambung MDB";
+        if (item.dalam4x4) notaHover += " | 4×4 Matrix";
         if (item.jenisBayangCermin) notaHover += ` | Bayangan (${item.jenisBayangCermin})`;
         if (item.dalamNota) notaHover += " | Carta ±7";
-        span.title = notaHover;
 
-        let teks = item.shadowPaksi ? `${item.nombor} (${item.shadowPaksi})` : item.nombor;
-        if (item.padanDrawTindihan) teks += " ⚡";
-        if (item.dalamMDB) teks += " ❖";
-        if (item.dalam4x4) teks += " ▣";
-        if (item.jenisBayangCermin || item.dalamBayang3x3 || item.dalamNotaBayang) teks += " ◎";
-        if (item.dalamNota) teks += " ★";
-        span.textContent = teks;
+        const teksNom = item.shadowPaksi ? `${item.nombor} (${item.shadowPaksi})` : item.nombor;
+        span.dataset.teksNom = teksNom;
+        span.dataset.draw7 = item.padanDrawTindihan ? "1" : "0";
+        span.dataset.notaAsas = notaHover;
+        span.textContent = `${badge.simbol} ${teksNom}${item.padanDrawTindihan ? " ⚡" : ""} · ${imbas.bilCarta}/${imbas.jumlahCartaAktif}`;
+        span.title = `${badge.simbol} ${badge.label} [${imbas.cartaPadan.join(", ") || "Tiada"}] | ${notaHover}`;
 
         span.addEventListener("click", () => togolWarnaNombor(item.nombor, warna));
         el.appendChild(span);
@@ -2539,8 +2776,126 @@ function binaCip3D(containerId, senarai, offsetWarna = 0) {
 }
 
 // =============================================================================
-// PANEL KOTAK 2D MANUAL -> 3D TAMBAHAN (TANDA / GUGUR + SEMAK MDB & 6 CARTA)
+// PANEL KOTAK 2D MANUAL -> 3D TAMBAHAN (🎯🔥💥🌟 · AUTO BUANG · CANTUMAN ⚡×TERAS)
 // =============================================================================
+function tambahPairKeKotakManual(pairStr) {
+    const inputEl = document.getElementById("kotak2DManual");
+    if (!inputEl || !pairStr) return;
+    const sedia = inputEl.value
+        .split(/[^0-9]+/)
+        .filter(s => s.length === 2 && s[0] !== s[1])
+        .map(s => s.split('').sort().join(''));
+    const baru = pairStr.split('').sort().join('');
+    if (!sedia.includes(baru)) sedia.push(baru);
+    inputEl.value = sedia.join(", ");
+    if (sedia.length >= 2) jana3DDariKotak2D();
+}
+
+function binaAuto2DSeimbang(maxPairs = 8, maxPerDigit = 2) {
+    if (!keputusanSemasa) return [];
+    const d7Tindihan = keputusanSemasa.drawMinus7 ? keputusanSemasa.drawMinus7.pairTindihan : [];
+    const d7Teras = keputusanSemasa.drawMinus7 ? keputusanSemasa.drawMinus7.pairTeras : [];
+    const top2D = keputusanSemasa.hasil2D.map(x => x.nombor);
+
+    const sumber = [];
+    const sudah = new Set();
+    const masuk = (list) => {
+        list.forEach(p => {
+            if (!p || p.length !== 2 || p[0] === p[1]) return;
+            const norm = p.split('').sort().join('');
+            if (!sudah.has(norm)) { sudah.add(norm); sumber.push(norm); }
+        });
+    };
+
+    masuk(d7Tindihan);
+    const maxLen = Math.max(top2D.length, d7Teras.length);
+    for (let i = 0; i < maxLen; i++) {
+        if (i < d7Teras.length) masuk([d7Teras[i]]);
+        if (i < top2D.length) masuk([top2D[i]]);
+    }
+
+    const terpilih = [];
+    const kira = Array(10).fill(0);
+    for (const p of sumber) {
+        if (terpilih.length >= maxPairs) break;
+        const a = Number(p[0]), b = Number(p[1]);
+        if (kira[a] < maxPerDigit && kira[b] < maxPerDigit) {
+            terpilih.push(p);
+            kira[a]++;
+            kira[b]++;
+        }
+    }
+    return terpilih;
+}
+
+function tapis3DManualSeimbang(senarai, hadBil = 10, maksPerDigit = 3) {
+    const hasil = [];
+    const kira = Array(10).fill(0);
+    const baki = [...senarai];
+
+    while (hasil.length < hadBil && baki.length > 0) {
+        const idxLayak = baki.findIndex(it =>
+            it.nombor.split('').every(ch => kira[Number(ch)] < maksPerDigit)
+        );
+        const pilihIdx = idxLayak !== -1 ? idxLayak : 0;
+        const item = baki.splice(pilihIdx, 1)[0];
+        hasil.push(item);
+        item.nombor.split('').forEach(ch => { kira[Number(ch)]++; });
+    }
+    return hasil;
+}
+
+function kiraCantumanDraw7F4D() {
+    if (!keputusanSemasa || !keputusanSemasa.drawMinus7) return [];
+    const { pairTindihan, pairTeras } = keputusanSemasa.drawMinus7;
+    const setF4D = new Set();
+    pairTindihan.forEach(a => {
+        pairTeras.forEach(b => {
+            const gab = new Set([...a, ...b]);
+            if (gab.size === 4) setF4D.add([...gab].sort().join(''));
+        });
+    });
+    return Array.from(setF4D).sort();
+}
+
+function autoBuang3DManual() {
+    if (senaraiCalon3DManual.length === 0) {
+        alert("Tiada senarai 3D manual untuk ditapis. Klik Isi Auto Seimbang atau Rumus 3D dahulu.");
+        return;
+    }
+
+    const modEl = document.getElementById("modAutoBuang");
+    const mod = modEl ? modEl.value : "1";
+    let bilDibuang = 0;
+
+    senaraiCalon3DManual.forEach(item => {
+        if (setDigugurManual.has(item.nombor)) return;
+        const im = imbasNomborDalamSemuaCarta(item.nombor);
+        let patutBuang = false;
+
+        if (mod === "0") patutBuang = im.bilCarta === 0;
+        else if (mod === "1") patutBuang = im.bilCarta <= 1;
+        else if (mod === "2") patutBuang = im.bilCarta <= 2;
+        else if (mod === "nomdb") patutBuang = !(im.adaMdb && im.bilCarta >= 2);
+
+        if (patutBuang) {
+            setDigugurManual.add(item.nombor);
+            setDitandaManual.delete(item.nombor);
+            nyalaanAktif.delete(item.nombor);
+            bilDibuang++;
+        }
+    });
+
+    const baki = senaraiCalon3DManual.filter(x => !setDigugurManual.has(x.nombor)).length;
+    const labelMod = mod === "0" ? "0 carta" : (mod === "1" ? "≤1 carta (0 & 🌟)" : (mod === "2" ? "≤2 carta" : "tiada 🎯"));
+    statusAutoBuangManual = bilDibuang > 0
+        ? `✓ Auto Buang (${labelMod}): ${bilDibuang} set digugurkan · baki ${baki} set aktif (tekan Pulih Gugur untuk batal).`
+        : `Auto Buang (${labelMod}): Tiada set lemah ditemui untuk dibuang (baki ${baki} set aktif).`;
+
+    kemasKiniSorotanCarta();
+    renderPanel3DManual();
+}
+
 function jana3DDariKotak2D() {
     const inputEl = document.getElementById("kotak2DManual");
     if (!inputEl) return;
@@ -2553,13 +2908,14 @@ function jana3DDariKotak2D() {
     )];
 
     if (pairUnik.length < 2) {
-        alert("Sila masukkan sekurang-kurangnya 2 pasangan 2D (contoh: 49, 47, 24).");
+        alert("Sila masukkan sekurang-kurangnya 2 pasangan 2D (contoh: 47, 56, 36).");
         return;
     }
 
     const setPair = new Set(pairUnik);
     const digitUnik = [...new Set(pairUnik.flatMap(p => p.split('')))].sort();
     const setD7 = new Set(keputusanSemasa?.drawMinus7?.pairTindihan || []);
+    const setD7Teras = new Set(keputusanSemasa?.drawMinus7?.pairTeras || []);
     const paksiStr = keputusanSemasa ? String(keputusanSemasa.matriksTarikh.pusat) : "";
     const eBayangStr = keputusanSemasa?.matriksTarikh?.pelengkapPlus5?.length
         ? String(keputusanSemasa.matriksTarikh.pelengkapPlus5[0])
@@ -2576,17 +2932,20 @@ function jana3DDariKotak2D() {
 
                 const norm3 = a + b + c;
                 const padanD7 = [p1, p2, p3].some(p => setD7.has(p));
+                const padanD7Teras = [p1, p2, p3].some(p => setD7Teras.has(p));
                 const imbas = imbasNomborDalamSemuaCarta(norm3);
                 const skor = (bilPair === 3 ? 30 : 15) +
                     (imbas.adaMdbAsal ? 12 : (imbas.adaMdbShadow ? 9 : 0)) +
                     (imbas.bilCarta * 4) +
-                    (padanD7 ? 8 : 0);
+                    (padanD7 ? 8 : 0) +
+                    (padanD7Teras ? 3 : 0);
 
                 calon.push({
                     nombor: norm3,
                     shadowPaksi: enjin.janaShadowPaksi(norm3, paksiStr, eBayangStr),
                     bilPair,
                     padanD7,
+                    padanD7Teras,
                     imbas,
                     skor
                 });
@@ -2594,29 +2953,78 @@ function jana3DDariKotak2D() {
         }
     }
 
-    calon.sort((a, b) => b.skor - a.skor);
-    senaraiCalon3DManual = calon.slice(0, 24);
+    calon.sort((a, b) => (b.imbas.badge.tier - a.imbas.badge.tier) || (b.skor - a.skor));
+    senaraiCalon3DManual = calon.slice(0, 30);
     setDitandaManual.clear();
     setDigugurManual.clear();
+    statusAutoBuangManual = "";
     renderPanel3DManual();
+}
+
+function renderCantumanF4DManual() {
+    const bekas = document.getElementById("barCantumanF4D");
+    if (!bekas) return;
+    const senarai = kiraCantumanDraw7F4D();
+    if (senarai.length === 0) {
+        bekas.innerHTML = "";
+        return;
+    }
+
+    bekas.innerHTML = `<span style="font-size:0.8rem;font-weight:700;color:#475569;margin-right:6px;">Cantuman F4D (⚡×Teras):</span>`;
+    senarai.forEach((norm4, idx) => {
+        const warna = PALET_WARNA[(idx + 2) % PALET_WARNA.length];
+        const aktif = nyalaanAktif.has(norm4);
+        const btn = document.createElement("span");
+        btn.dataset.chip4d = norm4;
+        btn.style.cssText =
+            `display:inline-flex;align-items:center;margin:2px 4px 2px 0;padding:3px 9px;border-radius:999px;font-size:0.82rem;font-weight:700;cursor:pointer;user-select:none;` +
+            (aktif
+                ? `background:${warna};color:#fff;border:2px solid #111827;`
+                : `background:#fef3c7;color:#92400e;border:1px solid #f59e0b;`);
+        btn.textContent = `${norm4} ⚡`;
+        btn.title = "Klik untuk nyalakan petak berdekatan 4D ini dalam semua carta";
+        btn.addEventListener("click", () => {
+            togolWarnaNombor(norm4, warna);
+            renderCantumanF4DManual();
+        });
+        bekas.appendChild(btn);
+    });
 }
 
 function renderPanel3DManual() {
     const bekasCip = document.getElementById("senaraiCip3DManual");
     const laporanEl = document.getElementById("laporan3DManual");
+    const btnFokus = document.getElementById("btnTogolFokus3D");
     if (!bekasCip || !laporanEl) return;
 
+    renderCantumanF4DManual();
+
+    if (btnFokus) {
+        btnFokus.textContent = modFokusTop10Manual ? "Fokus: Top 10 Seimbang" : "Fokus: Papar Semua";
+    }
+
     bekasCip.innerHTML = "";
-    const aktifList = senaraiCalon3DManual.filter(x => !setDigugurManual.has(x.nombor));
+    const semuaAktif = senaraiCalon3DManual
+        .filter(x => !setDigugurManual.has(x.nombor))
+        .map(x => {
+            x.imbas = imbasNomborDalamSemuaCarta(x.nombor);
+            return x;
+        })
+        .sort((a, b) => (b.imbas.badge.tier - a.imbas.badge.tier) || (b.skor - a.skor));
+
+    const aktifList = modFokusTop10Manual ? tapis3DManualSeimbang(semuaAktif, 10, 3) : semuaAktif;
 
     if (aktifList.length === 0) {
-        bekasCip.innerHTML = `<span style="font-size:0.84rem;color:#64748b;">Tampal senarai 2D di atas (atau klik <strong>Isi Auto</strong>) lalu tekan <strong>Rumus 3D</strong>.</span>`;
+        const notaKosong = statusAutoBuangManual
+            ? `<div style="font-size:0.84rem;color:#b45309;font-weight:600;">${statusAutoBuangManual}</div>`
+            : `<span style="font-size:0.84rem;color:#64748b;">Klik <strong>Isi Auto Seimbang</strong> (atau klik pair di Draw -7) lalu tekan <strong>Rumus 3D</strong>.</span>`;
+        bekasCip.innerHTML = notaKosong;
         laporanEl.innerHTML = "";
         return;
     }
 
     aktifList.forEach((item, idx) => {
-        item.imbas = imbasNomborDalamSemuaCarta(item.nombor);
+        const badge = item.imbas.badge;
         const ditanda = setDitandaManual.has(item.nombor);
         const warna = PALET_WARNA[idx % PALET_WARNA.length];
 
@@ -2625,14 +3033,14 @@ function renderPanel3DManual() {
             `display:inline-flex;align-items:center;gap:4px;margin:3px;padding:4px 8px;border-radius:999px;font-size:0.84rem;font-weight:600;cursor:pointer;user-select:none;` +
             (ditanda
                 ? `background:${warna};color:#fff;border:2px solid #111827;`
-                : `background:${item.imbas.adaMdb ? "#ecfdf5" : "#f1f5f9"};color:#0f172a;border:1px solid ${item.imbas.adaMdb ? "#10b981" : "#cbd5e1"};`);
+                : `background:${badge.bg};color:#0f172a;border:1px solid ${badge.border};`);
 
         const labelUtama = document.createElement("span");
         const ikonJenis = item.bilPair === 3 ? "△" : "⟁";
-        const tagMdb = item.imbas.adaMdbAsal ? "MDB✓" : (item.imbas.adaMdbShadow ? "MDB*" : "Tiada MDB");
+        const tagMdb = item.imbas.adaMdbAsal ? "MDB✓" : (item.imbas.adaMdbShadow ? "MDB*" : `${item.imbas.bilCarta}C`);
         const teksNom = item.shadowPaksi ? `${item.nombor}(${item.shadowPaksi})` : item.nombor;
-        labelUtama.textContent = `${teksNom} ${ikonJenis}${item.padanD7 ? "⚡" : ""} · ${tagMdb} (${item.imbas.bilCarta}/${item.imbas.jumlahCartaAktif})`;
-        labelUtama.title = `Klik untuk tanda & nyalakan | Carta padan: ${item.imbas.cartaPadan.join(", ") || "Tiada"}`;
+        labelUtama.textContent = `${badge.simbol} ${teksNom} ${ikonJenis}${item.padanD7 ? "⚡" : ""} · ${tagMdb} (${item.imbas.bilCarta}/${item.imbas.jumlahCartaAktif})`;
+        labelUtama.title = `${badge.simbol} ${badge.label} | Carta padan: ${item.imbas.cartaPadan.join(", ") || "Tiada"}`;
 
         labelUtama.addEventListener("click", () => {
             if (setDitandaManual.has(item.nombor)) {
@@ -2666,19 +3074,26 @@ function renderPanel3DManual() {
         bekasCip.appendChild(bungkus);
     });
 
+    const notaAutoBuang = statusAutoBuangManual
+        ? `<div style="margin-bottom:5px;padding:4px 8px;background:#fef3c7;color:#92400e;border-radius:5px;font-weight:600;font-size:0.81rem;">${statusAutoBuangManual}</div>`
+        : "";
+
     const senaraiDitanda = aktifList.filter(x => setDitandaManual.has(x.nombor));
     if (senaraiDitanda.length === 0) {
-        laporanEl.innerHTML = `<div style="font-size:0.83rem;color:#475569;">Klik mana-mana cip 3D di atas untuk <strong>tanda &amp; semak kedudukannya dalam MDB dan semua carta</strong> (atau klik <strong>✕</strong> untuk gugur).</div>`;
+        const notaJumlah = modFokusTop10Manual && semuaAktif.length > aktifList.length
+            ? ` (papar Top ${aktifList.length}/${semuaAktif.length} anti-ulang digit)`
+            : "";
+        laporanEl.innerHTML = `${notaAutoBuang}<div style="font-size:0.83rem;color:#475569;">Klik mana-mana cip 3D di atas untuk <strong>tanda &amp; nyalakan petak berdekatan</strong> dalam semua carta${notaJumlah}.</div>`;
     } else {
         const baris = senaraiDitanda.map(item => {
             const im = item.imbas;
             const statusMdb = im.adaMdbAsal
                 ? `<strong style="color:#15803d;">MDB Asal ✓</strong>`
                 : (im.adaMdbShadow ? `<strong style="color:#b45309;">MDB Tukar Paksi* ✓</strong>` : `<strong style="color:#dc2626;">Tiada dalam MDB</strong>`);
-            const senaraiStr = im.cartaPadan.length ? im.cartaPadan.join(", ") : "Tiada carta penuh 3/3";
-            return `<div style="padding:3px 0;border-bottom:1px dashed #e2e8f0;"><strong>${item.nombor}</strong>${item.shadowPaksi ? ` (${item.shadowPaksi})` : ""} &rarr; ${statusMdb} &nbsp;|&nbsp; Semua Carta (${im.bilCarta}/${im.jumlahCartaAktif}): <strong>${senaraiStr}</strong></div>`;
+            const senaraiStr = im.cartaPadan.length ? im.cartaPadan.join(", ") : "Tiada carta berdekatan 3/3";
+            return `<div style="padding:3px 0;border-bottom:1px dashed #e2e8f0;"><strong>${im.badge.simbol} ${item.nombor}</strong>${item.shadowPaksi ? ` (${item.shadowPaksi})` : ""} &rarr; ${statusMdb} &nbsp;|&nbsp; Carta (${im.bilCarta}/${im.jumlahCartaAktif}): <strong>${senaraiStr}</strong></div>`;
         }).join("");
-        laporanEl.innerHTML = `<div style="font-weight:700;margin-bottom:4px;color:#0f172a;">Semakan 3D Ditanda (${senaraiDitanda.length} dipilih):</div>${baris}`;
+        laporanEl.innerHTML = `${notaAutoBuang}<div style="font-weight:700;margin-bottom:4px;color:#0f172a;">Semakan 3D Ditanda (${senaraiDitanda.length} dipilih):</div>${baris}`;
     }
 }
 
@@ -2693,18 +3108,31 @@ function binaPanel2DKe3D() {
 
     panel.innerHTML = `
         <div style="font-weight:700;margin-bottom:6px;color:#0f172a;">
-            Kotak 2D Manual &rarr; 3D Tambahan (Tanda / Gugur &amp; Semak MDB + Semua Carta)
+            Kotak 2D Manual &rarr; 3D Tambahan (🎯🔥💥🌟 · Auto Buang · Cantuman ⚡×Teras)
         </div>
-        <textarea id="kotak2DManual" rows="2" placeholder="Tampal senarai 2D di sini (cth: 49, 47, 39, 24 atau 41/59/06/24)..."
+        <textarea id="kotak2DManual" rows="2" placeholder="Tampal senarai 2D di sini atau klik pair Draw -7 di atas (cth: 47, 56, 36, 35)..."
             style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #94a3b8;border-radius:6px;font-family:monospace;font-size:0.9rem;"></textarea>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
-            <button type="button" id="btnIsiAuto2D" style="padding:6px 10px;background:#0284c7;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Isi Auto (2D + Draw -7)</button>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center;">
+            <button type="button" id="btnIsiAuto2D" style="padding:6px 10px;background:#0284c7;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Isi Auto Seimbang (8 Pair)</button>
+            <button type="button" id="btnTambahTerasD7" style="padding:6px 10px;background:#d97706;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">+ Teras Draw -7</button>
             <button type="button" id="btnRumus3DManual" style="padding:6px 12px;background:#16a34a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Rumus 3D</button>
-            <button type="button" id="btnNyalakanDitanda" style="padding:6px 10px;background:#dc2626;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Nyalakan Hanya Ditanda</button>
+            <button type="button" id="btnTogolFokus3D" style="padding:6px 10px;background:#7c3aed;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Fokus: Top 10 Seimbang</button>
+            <select id="modAutoBuang" title="Pilih syarat Auto Buang 3D manual" style="padding:5px 8px;border:1px solid #dc2626;border-radius:6px;font-size:0.82rem;font-weight:600;color:#991b1b;background:#fef2f2;">
+                <option value="1" selected>Syarat: ≤1 Carta (0 &amp; 🌟)</option>
+                <option value="0">Syarat: 0 Carta Sahaja</option>
+                <option value="2">Syarat: ≤2 Carta (0, 🌟, 💥)</option>
+                <option value="nomdb">Syarat: Kekal 🎯 Sahaja</option>
+            </select>
+            <button type="button" id="btnAutoBuang3D" style="padding:6px 10px;background:#be123c;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Auto Buang</button>
+            <button type="button" id="btnNyalakanDitanda" style="padding:6px 10px;background:#dc2626;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Nyalakan Ditanda</button>
             <button type="button" id="btnSalinDitanda" style="padding:6px 10px;background:#334155;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Salin Ditanda</button>
             <button type="button" id="btnPulihGugur" style="padding:6px 10px;background:#e2e8f0;color:#0f172a;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Pulih Gugur</button>
         </div>
-        <div id="senaraiCip3DManual" style="display:flex;flex-wrap:wrap;gap:2px;margin-top:6px;"></div>
+        <div style="font-size:0.78rem;color:#475569;margin-bottom:4px;">
+            <strong>Petunjuk Lambang:</strong> 🎯 MDB + lain carta &nbsp;·&nbsp; 🔥 3+ carta (tanpa MDB) &nbsp;·&nbsp; 💥 2 carta &nbsp;·&nbsp; 🌟 1 carta &nbsp;·&nbsp; ✕ Tiada
+        </div>
+        <div id="barCantumanF4D" style="display:flex;flex-wrap:wrap;align-items:center;margin:4px 0 6px 0;"></div>
+        <div id="senaraiCip3DManual" style="display:flex;flex-wrap:wrap;gap:2px;margin-top:4px;"></div>
         <div id="laporan3DManual" style="margin-top:8px;padding:8px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;font-size:0.84rem;"></div>
     `;
 
@@ -2713,13 +3141,30 @@ function binaPanel2DKe3D() {
 
     document.getElementById("btnIsiAuto2D").addEventListener("click", () => {
         if (!keputusanSemasa) { alert("Klik Jana terlebih dahulu."); return; }
-        const pair2D = keputusanSemasa.hasil2D.map(x => x.nombor);
-        const pairD7 = keputusanSemasa.drawMinus7 ? keputusanSemasa.drawMinus7.pairTindihan : [];
-        document.getElementById("kotak2DManual").value = [...new Set([...pairD7, ...pair2D])].join(", ");
+        const seimbang = binaAuto2DSeimbang(8, 2);
+        document.getElementById("kotak2DManual").value = seimbang.join(", ");
         jana3DDariKotak2D();
     });
 
+    document.getElementById("btnTambahTerasD7").addEventListener("click", () => {
+        if (!keputusanSemasa?.drawMinus7) { alert("Klik Jana terlebih dahulu (pastikan Formula Draw -7 aktif)."); return; }
+        const d7 = keputusanSemasa.drawMinus7;
+        const sedia = document.getElementById("kotak2DManual").value
+            .split(/[^0-9]+/)
+            .filter(s => s.length === 2 && s[0] !== s[1])
+            .map(s => s.split('').sort().join(''));
+        const gab = [...new Set([...sedia, ...d7.pairTindihan, ...d7.pairTeras])];
+        document.getElementById("kotak2DManual").value = gab.join(", ");
+        if (gab.length >= 2) jana3DDariKotak2D();
+    });
+
     document.getElementById("btnRumus3DManual").addEventListener("click", jana3DDariKotak2D);
+    document.getElementById("btnAutoBuang3D").addEventListener("click", autoBuang3DManual);
+
+    document.getElementById("btnTogolFokus3D").addEventListener("click", () => {
+        modFokusTop10Manual = !modFokusTop10Manual;
+        renderPanel3DManual();
+    });
 
     document.getElementById("btnNyalakanDitanda").addEventListener("click", () => {
         if (setDitandaManual.size === 0) { alert("Sila klik/tanda sekurang-kurangnya satu 3D dahulu."); return; }
@@ -2741,6 +3186,7 @@ function binaPanel2DKe3D() {
 
     document.getElementById("btnPulihGugur").addEventListener("click", () => {
         setDigugurManual.clear();
+        statusAutoBuangManual = "";
         renderPanel3DManual();
     });
 }
@@ -2842,9 +3288,9 @@ function jalankanAutoBacktestSemua() {
     if (semuaTarikh.length < 2) { alert("Perlukan sekurang-kurangnya 2 hari rekod podium untuk Auto-Backtest."); return; }
 
     const box = document.getElementById("hasilAuditBox");
-    box.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">Laporan Auto-Backtest v4.3.2 (${semuaTarikh.length - 1} Cabutan Podium):</div>`;
+    box.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">Laporan Auto-Backtest v4.3.4 (${semuaTarikh.length - 1} Cabutan Podium):</div>`;
 
-    const stat = { hari: 0, hit4D: 0, hit3D: 0, hit2D: 0, hot3D: 0, solid3D: 0, shadow: 0 };
+    const stat = { hari: 0, hit4D: 0, hit3D: 0, hit2D: 0, hot3D: 0, solid3D: 0, shadow: 0, g9T1: 0, g9T2: 0, d7Cross: 0 };
 
     const ekstrakSub3 = (str4) => {
         const arr = str4.split(''), set = new Set();
@@ -2853,6 +3299,14 @@ function jalankanAutoBacktestSemua() {
             if (new Set(sub).size === 3) set.add(sub.sort().join(''));
         }
         return Array.from(set);
+    };
+
+    const bolehBentukGrid = (numStr, grid) => {
+        const kira = {};
+        grid.flat().map(String).forEach(ch => { kira[ch] = (kira[ch] || 0) + 1; });
+        const perlu = {};
+        for (const ch of numStr) perlu[ch] = (perlu[ch] || 0) + 1;
+        return Object.entries(perlu).every(([d, k]) => (kira[d] || 0) >= k);
     };
 
     for (let idx = 1; idx < semuaTarikh.length; idx++) {
@@ -2881,9 +3335,22 @@ function jalankanAutoBacktestSemua() {
         stat.hari++;
         let kena4D = [], kena3D = [], kena2D = [];
         const set2D = new Set(res.hasil2D.map(x => x.nombor));
+        const setD7Cross = new Set();
+        if (res.drawMinus7) {
+            res.drawMinus7.pairTindihan.forEach(a => {
+                res.drawMinus7.pairTeras.forEach(b => {
+                    const g = new Set([...a, ...b]);
+                    if (g.size === 4) setD7Cross.add([...g].sort().join(''));
+                });
+            });
+        }
 
         podiumHariIni.forEach(num => {
             const norm4 = num.split('').sort().join('');
+            if (res.gridPlus9T1 && bolehBentukGrid(num, res.gridPlus9T1.grid)) stat.g9T1++;
+            if (res.gridPlus9T2 && bolehBentukGrid(num, res.gridPlus9T2.grid)) stat.g9T2++;
+            if (setD7Cross.has(norm4)) stat.d7Cross++;
+
             const f4 = res.hasil4D.find(x => x.nombor === norm4);
             const f4Sh = res.hasil4D.find(x => x.shadowPaksi === norm4);
             const fTwin = res.hasil4DKembar.find(x => x.nombor === norm4);
@@ -2928,11 +3395,12 @@ function jalankanAutoBacktestSemua() {
     const ringkas = document.createElement("div");
     ringkas.style.cssText = "margin-top:8px;padding:8px;background:#fef3c7;border-radius:6px;font-size:0.85rem;";
     ringkas.innerHTML =
-        `<strong>Rumusan v4.3.2 (${stat.hari} Cabutan Podium):</strong> ` +
+        `<strong>Rumusan v4.3.4 (${stat.hari} Cabutan Podium):</strong> ` +
         `4D Tembus: <strong>${stat.hit4D}/${stat.hari}</strong> | ` +
         `3D Tembus: <strong>${stat.hit3D}/${stat.hari}</strong> | ` +
         `2D Tembus: <strong>${stat.hit2D}/${stat.hari}</strong><br>` +
-        `<strong>Pecahan 3D:</strong> Hot 3D: <strong>${stat.hot3D}</strong> · Solid 3D: <strong>${stat.solid3D}</strong> · Shadow Paksi (E*): <strong>${stat.shadow}</strong>`;
+        `<strong>Pecahan 3D:</strong> Hot 3D: <strong>${stat.hot3D}</strong> · Solid 3D: <strong>${stat.solid3D}</strong> · Shadow Paksi (E*): <strong>${stat.shadow}</strong><br>` +
+        `<strong>Log Modul (Podium):</strong> Grid +9 T-1: <strong>${stat.g9T1}</strong> · Grid +9 T-2: <strong>${stat.g9T2}</strong> · Cantuman ⚡×Teras: <strong>${stat.d7Cross}</strong>`;
     box.appendChild(ringkas);
     box.classList.remove("hidden");
 }
@@ -2947,7 +3415,7 @@ function selarasStatusDropdownCermin() {
 function janaKeputusan() {
     const noIndukVal = document.getElementById("noInduk").value.trim();
     if (!/^\d{4}$/.test(noIndukVal)) {
-        alert("Sila masukkan Nombor Induk 4 digit yang sah (contoh: 5551).");
+        alert("Sila masukkan Nombor Induk 4 digit yang sah (contoh: 3836).");
         return;
     }
 
@@ -2979,17 +3447,8 @@ function janaKeputusan() {
     renderMatriks(res.m3x3Teras, "gridTeras");
     document.getElementById("subTeras").textContent = `${res.jawa.label} (${res.jawa.totalNeptu}) | ${res.bazi.nama} (${res.bazi.elemen})`;
 
-    const cardBayangan = document.getElementById("cardBayangan");
-    if (cardBayangan) {
-        cardBayangan.classList.toggle("hidden", !res.enableCermin || !res.m3x3Bayangan);
-        if (res.enableCermin && res.m3x3Bayangan) {
-            const titleB = document.getElementById("titleBayangan");
-            const subB = document.getElementById("subBayangan");
-            if (titleB) titleB.textContent = `3. Carta Bayang +5 (${res.infoCermin.nama})`;
-            renderMatriks(res.m3x3Bayangan, "gridBayangan");
-            if (subB) subB.textContent = `Penyelamat Solid 3D · ${res.infoCermin.huraian}`;
-        }
-    }
+    // Carta 3 memaparkan Grid +9 (-1) 3×4 (Togol T-2 / T-1)
+    renderCartaGridPlus9();
 
     renderMatriks(res.matriksTarikh.grid, "gridTarikh");
     document.getElementById("subTarikh").textContent =
@@ -3037,9 +3496,15 @@ function janaKeputusan() {
     const infoDraw7 = document.getElementById("infoDraw7");
     if (res.drawMinus7) {
         const d7 = res.drawMinus7;
+        const binaCipD7 = (list, isTindihan) => list.map(p =>
+            `<button type="button" data-d7pair="${p}" title="Klik untuk masukkan ${p} ke Kotak 2D Manual" style="margin:1px 3px;padding:1px 7px;border-radius:999px;font-size:0.8rem;font-weight:700;cursor:pointer;border:1px solid ${isTindihan ? "#d97706" : "#94a3b8"};background:${isTindihan ? "#fef3c7" : "#f1f5f9"};color:${isTindihan ? "#92400e" : "#1e293b"};">${p}${isTindihan ? "⚡" : ""}</button>`
+        ).join("");
         infoDraw7.innerHTML =
-            `<strong>Formula Draw -7 (${d7.drawStr}):</strong> |d-7| = <strong>${d7.barisDigit}</strong> &nbsp;|&nbsp; Draw-7 = <strong>${d7.barisTolak}</strong> &nbsp;|&nbsp; <strong>Pair Tindihan (⚡): ${d7.pairTindihan.join(", ") || "-"}</strong>` +
-            `<br><span style="font-size:0.84rem;">Pair Teras Sokongan: ${d7.pairTeras.join(", ")}</span>`;
+            `<strong>Formula Draw -7 (${d7.drawStr}):</strong> |d-7| = <strong>${d7.barisDigit}</strong> &nbsp;|&nbsp; Draw-7 = <strong>${d7.barisTolak}</strong> &nbsp;|&nbsp; <strong>Pair Tindihan (⚡):</strong> ${d7.pairTindihan.length ? binaCipD7(d7.pairTindihan, true) : "-"}` +
+            `<br><span style="font-size:0.84rem;">Pair Teras Sokongan (klik masuk kotak 2D): ${d7.pairTeras.length ? binaCipD7(d7.pairTeras, false) : "-"}</span>`;
+        infoDraw7.querySelectorAll("[data-d7pair]").forEach(btn => {
+            btn.addEventListener("click", () => tambahPairKeKotakManual(btn.dataset.d7pair));
+        });
         infoDraw7.classList.remove("hidden");
     } else {
         infoDraw7.classList.add("hidden");
@@ -3063,9 +3528,9 @@ function janaKeputusan() {
 
     document.getElementById("barKunciTarikh").innerHTML =
         `<strong>Kunci Tarikh Utama:</strong> ${res.kunciUtama.join(", ")} &nbsp;|&nbsp; <strong>Sekunder:</strong> ${res.kunciSekunder.join(", ")}` +
-        ` &nbsp;|&nbsp; <strong>Simbol:</strong> (xxx) = Shadow Paksi MDB, ⚡ = Draw -7, ❖ = Kotak MDB, ↻ = Ulang Aktif MDB, ▣ = Carta 4&times;4, ◎ = Bayangan, ★ = Carta &plusmn;7, ⑨ = Grid +9 (-1)`;
+        ` &nbsp;|&nbsp; <strong>Simbol:</strong> (xxx) = Shadow Paksi MDB, ⚡ = Draw -7, ❖ = Kotak MDB, ↻ = Ulang Aktif MDB, ▣ = Carta 4&times;4, ◎ = Bayangan, ★ = Carta &plusmn;7, ⑨ = Grid +9 (-1) &nbsp;|&nbsp; <strong>Lambang 3D:</strong> 🎯 MDB+lain · 🔥 3+ carta · 💥 2 carta · 🌟 1 carta`;
 
-    document.getElementById("notaHot3D").textContent = `*Hot 3D v4.3.2 (4 Set · 2 Zon 1 + 2 Zon 2 · Shadow Paksi Dalam Kurungan · Kunci 1 Slot Draw -7 ⚡)`;
+    document.getElementById("notaHot3D").textContent = `*Hot 3D v4.3.4 (4 Set · Lambang 🎯🔥💥🌟 · Sorotan 2-Lapis · Kunci 1 Slot Draw -7 ⚡)`;
 
     binaCip3D("hlHotChips", res.hasil3DHot, 0);
     binaCip3D("hlSolidChips", res.hasil3DNormal, 6);
@@ -3077,14 +3542,16 @@ function janaKeputusan() {
     res.hasil2D.forEach(item => {
         const s = document.createElement("span");
         s.className = item.isDrawTindihan ? "chip badge-2d draw-pair" : "chip badge-2d";
-        s.title = `Skor: ${item.skor}${item.isDrawTindihan ? " | Pair Draw -7" : ""}`;
+        s.title = `Skor: ${item.skor}${item.isDrawTindihan ? " | Pair Draw -7" : ""} | Klik untuk masukkan ke Kotak 2D Manual`;
+        s.style.cursor = "pointer";
         s.textContent = item.isDrawTindihan ? `${item.nombor} ⚡` : item.nombor;
+        s.addEventListener("click", () => tambahPairKeKotakManual(item.nombor));
         list2D.appendChild(s);
     });
 
     const list4D = document.getElementById("list4D");
     list4D.innerHTML = "";
-    document.getElementById("nota4D").textContent = `*Full Set 4D v4.3.2 (5 Set: 2 Zon 1 + 2 Zon 2 + 1 Solid · Anti-Monopoli ≤3x/Digit · Grid +9 ⑨) — Disusun Tegak`;
+    document.getElementById("nota4D").textContent = `*Full Set 4D v4.3.4 (5 Set: 2 Zon 1 + 2 Zon 2 + 1 Solid · Anti-Monopoli ≤3x/Digit · Grid +9 ⑨) — Disusun Tegak`;
 
     res.hasil4D.forEach((item, idx) => {
         const warna4D = PALET_WARNA[idx % PALET_WARNA.length];
@@ -3147,6 +3614,7 @@ function janaKeputusan() {
     kemasKiniSorotanCarta();
     document.getElementById("outputArea").classList.remove("hidden");
 
+    renderCantumanF4DManual();
     if (senaraiCalon3DManual.length > 0) renderPanel3DManual();
 }
 
@@ -3188,7 +3656,6 @@ document.addEventListener("DOMContentLoaded", () => {
     muatOperatorKeBorang(document.getElementById("operatorMode").value);
     binaPanel2DKe3D();
 
-    // Butang Auto-Backtest 1-Klik di sebelah Semak Audit
     const btnSemak = document.getElementById("btnSemakAudit");
     if (btnSemak && !document.getElementById("btnBacktestSemua")) {
         const btnBT = document.createElement("button");
@@ -3222,6 +3689,7 @@ document.addEventListener("DOMContentLoaded", () => {
         setDitandaManual.clear();
         setDigugurManual.clear();
         senaraiCalon3DManual = [];
+        statusAutoBuangManual = "";
         keputusanSemasa = null;
         document.getElementById("uji3DInput").value = "";
         const k2d = document.getElementById("kotak2DManual");
