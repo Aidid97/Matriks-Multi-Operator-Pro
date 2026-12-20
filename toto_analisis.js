@@ -1,6 +1,5 @@
 class EnjinDwiCartaToto {
     constructor() {
-        // 6 Jadual Pembayang / Cermin Pilihan
         this.MIRROR_MAPS = {
             INDEX_PLUS5: {
                 nama: "Indeks +5",
@@ -34,7 +33,6 @@ class EnjinDwiCartaToto {
             }
         };
 
-        // Profil Kekerapan Kedudukan Tegak (Ribu-Ratus-Puluh-Sa) GD Lotto
         this.PROFIL_KEDUDUKAN_GD = [
             [120, 122, 100, 113, 130, 111, 117, 102, 109, 126],
             [119, 116, 109, 117, 123, 103, 121, 110, 120, 112],
@@ -103,6 +101,16 @@ class EnjinDwiCartaToto {
         return normStr.replace(paksiStr, eBayangStr).split('').sort().join('');
     }
 
+    padanPairDalamNombor(norm, p) {
+        if (!norm || !p || p.length !== 2) return false;
+        if (p[0] === p[1]) {
+            let bil = 0;
+            for (const ch of norm) { if (ch === p[0]) bil++; }
+            return bil >= 2;
+        }
+        return norm.includes(p[0]) && norm.includes(p[1]);
+    }
+
     kiraPasanganPlus5(str) {
         const set = new Set(str.split('').map(Number));
         let bil = 0;
@@ -112,15 +120,11 @@ class EnjinDwiCartaToto {
         return bil;
     }
 
-    adaPasanganPlus5(str) {
-        return this.kiraPasanganPlus5(str) >= 1;
-    }
+    adaPasanganPlus5(str) { return this.kiraPasanganPlus5(str) >= 1; }
 
     adaPasanganCermin9(str) {
         const set = new Set(str.split('').map(Number));
-        for (const d of set) {
-            if (set.has(9 - d)) return true;
-        }
+        for (const d of set) { if (set.has(9 - d)) return true; }
         return false;
     }
 
@@ -141,10 +145,7 @@ class EnjinDwiCartaToto {
     janaKombinasi(arr, r) {
         const hasil = [];
         const bantu = (mula, semasa) => {
-            if (semasa.length === r) {
-                hasil.push([...semasa]);
-                return;
-            }
+            if (semasa.length === r) { hasil.push([...semasa]); return; }
             for (let i = mula; i <= arr.length - (r - semasa.length); i++) {
                 semasa.push(arr[i]);
                 bantu(i + 1, semasa);
@@ -164,7 +165,6 @@ class EnjinDwiCartaToto {
         if (tarikhInput instanceof Date && !isNaN(tarikhInput.getTime())) {
             return new Date(tarikhInput.getFullYear(), tarikhInput.getMonth(), tarikhInput.getDate(), 12, 0, 0);
         }
-
         if (tarikhInput) {
             const parts = tarikhInput.toString().trim().split(/[-/\s]+/);
             if (parts.length === 3) {
@@ -176,7 +176,6 @@ class EnjinDwiCartaToto {
                     nov: 10, november: 10, dec: 11, dis: 11, december: 11, disember: 11
                 };
                 const parseBulan = (v) => (/^\d+$/.test(v) ? parseInt(v, 10) - 1 : (petaBulan[v.toLowerCase()] ?? NaN));
-
                 let y, m, d;
                 if (parts[0].length === 4) {
                     y = parseInt(parts[0], 10); m = parseBulan(parts[1]); d = parseInt(parts[2], 10);
@@ -184,14 +183,12 @@ class EnjinDwiCartaToto {
                     d = parseInt(parts[0], 10); m = parseBulan(parts[1]); y = parseInt(parts[2], 10);
                     if (y < 100) y += 2000;
                 }
-
                 if (!isNaN(y) && !isNaN(m) && !isNaN(d)) {
                     const t = new Date(y, m, d, 12, 0, 0);
                     if (!isNaN(t.getTime())) return t;
                 }
             }
         }
-
         const s = new Date();
         return new Date(s.getFullYear(), s.getMonth(), s.getDate(), 12, 0, 0);
     }
@@ -212,8 +209,8 @@ class EnjinDwiCartaToto {
             namaHari: this.HARI_JAWA[hariIdx].nama,
             isSoloGD,
             label: isSoloGD
-                ? "SINGLE MODE GD (v4.3.4 · Lambang 🎯🔥💥🌟 · Auto Buang · Sorotan 2-Lapis)"
-                : "MOD MULTI-OPERATOR (v4.3.4 · Lambang 🎯🔥💥🌟 · Auto Buang · Sorotan 2-Lapis)",
+                ? "SINGLE MODE GD (v4.3.5 · Draw -7 Bersih · Konsensus 2D · 🎯🔥💥🌟)"
+                : "MOD MULTI-OPERATOR (v4.3.5 · Draw -7 Bersih · Konsensus 2D · 🎯🔥💥🌟)",
             ringkas: isSoloGD ? "Single Mode GD" : "Multi-Op"
         };
     }
@@ -222,13 +219,11 @@ class EnjinDwiCartaToto {
         const refUtc = Date.UTC(2026, 11, 5);
         const curUtc = Date.UTC(tarikhObj.getFullYear(), tarikhObj.getMonth(), tarikhObj.getDate());
         const diffHari = Math.round((curUtc - refUtc) / 86400000);
-
         const hariInfo = this.HARI_JAWA[tarikhObj.getDay()];
         const pasaranInfo = this.PASARAN[((diffHari % 5) + 5) % 5];
         const totalNeptu = hariInfo.neptu + pasaranInfo.neptu;
         const digitJawa1 = totalNeptu % 10;
         const paksiTengah = (hariInfo.neptu * pasaranInfo.neptu) % 10;
-
         return {
             label: `${hariInfo.nama} ${pasaranInfo.nama}`,
             neptuHari: hariInfo.neptu,
@@ -248,10 +243,8 @@ class EnjinDwiCartaToto {
     }
 
     kiraKunciTarikhSatuHari(tarikhObj) {
-        const d = tarikhObj.getDate();
-        const m = tarikhObj.getMonth() + 1;
-        const a = (d + m) % 10;
-        const b = Math.abs(d - m) % 10;
+        const d = tarikhObj.getDate(), m = tarikhObj.getMonth() + 1;
+        const a = (d + m) % 10, b = Math.abs(d - m) % 10;
         return [...new Set([a, this.indeksPlus5(a), b, this.indeksPlus5(b)])];
     }
 
@@ -261,12 +254,10 @@ class EnjinDwiCartaToto {
         return { utama, sekunder: this.kiraKunciTarikhSatuHari(semalam) };
     }
 
-    // === PEMBINAAN CARTA & FORMULA DRAW -7 ===
-    // Automatik penuh 2 digit belakang (puluh, bayangan+5, sa, bayangan+5)
+    // === CARTA, FORMULA DRAW -7 BERSIH & KONSENSUS 2D ===
     dapatkanBarisDrawGD(noDraw) {
         const n = Number(noDraw);
-        const puluh = Math.floor((n % 100) / 10);
-        const sa = n % 10;
+        const puluh = Math.floor((n % 100) / 10), sa = n % 10;
         return [puluh, this.indeksPlus5(puluh), sa, this.indeksPlus5(sa)];
     }
 
@@ -276,30 +267,23 @@ class EnjinDwiCartaToto {
             const bersih = drawNoRaw.toString().trim().split('/')[0].replace(/\D/g, '');
             if (bersih.length >= 4) noDrawUtama = parseInt(bersih.slice(0, 4), 10);
         }
-        if (!noDrawUtama) {
-            noDrawUtama = parseInt(this.kiraNoCabutanGD(tarikhObj).split('/')[0], 10);
-        }
+        if (!noDrawUtama) noDrawUtama = parseInt(this.kiraNoCabutanGD(tarikhObj).split('/')[0], 10);
 
         const empatDrawBerturut = [];
         for (let offset = -3; offset <= 0; offset++) {
-            const dNo = noDrawUtama + offset;
-            const baris = this.dapatkanBarisDrawGD(dNo);
+            const dNo = noDrawUtama + offset, baris = this.dapatkanBarisDrawGD(dNo);
             empatDrawBerturut.push({ drawNo: dNo, baris, duaDBelakang: [baris[2], baris[3]], teks: baris.join('') });
         }
 
         const senarai7Hari = [];
         for (let offset = -3; offset <= 3; offset++) {
-            const dNo = noDrawUtama + offset;
-            const baris = this.dapatkanBarisDrawGD(dNo);
+            const dNo = noDrawUtama + offset, baris = this.dapatkanBarisDrawGD(dNo);
             senarai7Hari.push({ drawNo: dNo, baris, teks: baris.join('') });
         }
 
-        const setKotak4D = new Set();
-        const set3DUnik = new Set();
-
+        const setKotak4D = new Set(), set3DUnik = new Set();
         for (let r = 0; r < senarai7Hari.length - 1; r++) {
-            const rowA = senarai7Hari[r].baris;
-            const rowB = senarai7Hari[r + 1].baris;
+            const rowA = senarai7Hari[r].baris, rowB = senarai7Hari[r + 1].baris;
             for (let c = 0; c < 3; c++) {
                 const box = [rowA[c], rowA[c + 1], rowB[c], rowB[c + 1]];
                 setKotak4D.add(box.map(String).sort().join(''));
@@ -310,7 +294,6 @@ class EnjinDwiCartaToto {
                 }
             }
         }
-
         senarai7Hari.forEach(item => {
             const strArr = item.baris.map(String);
             for (let i = 0; i < 4; i++) {
@@ -323,19 +306,14 @@ class EnjinDwiCartaToto {
     }
 
     binaMatriksTarikh(tarikhObj) {
-        const d = tarikhObj.getDate();
-        const m = tarikhObj.getMonth() + 1;
-        const yy = tarikhObj.getFullYear() % 100;
+        const d = tarikhObj.getDate(), m = tarikhObj.getMonth() + 1, yy = tarikhObj.getFullYear() % 100;
         let pusat = (d + m + yy) % 10;
         if (pusat === 0) pusat = 5;
-
         const offsetLoShu = [[7, 2, 1], [4, 0, 6], [9, 8, 3]];
         const grid = offsetLoShu.map(row => row.map(off => (pusat + off) % 10));
         const hadir = new Set(grid.flat());
         const pelengkapPlus5 = [];
-        for (let i = 0; i <= 9; i++) {
-            if (!hadir.has(i)) pelengkapPlus5.push(i);
-        }
+        for (let i = 0; i <= 9; i++) { if (!hadir.has(i)) pelengkapPlus5.push(i); }
         return { grid, pusat, pelengkapPlus5 };
     }
 
@@ -346,47 +324,28 @@ class EnjinDwiCartaToto {
         const cermin9 = this.MIRROR_MAPS.CERMIN_9.map[p];
         const mistikBaru = this.MIRROR_MAPS.MISTIK_BARU.map[p];
         const mistikLama = this.MIRROR_MAPS.MISTIK_LAMA.map[p];
-
         const digitRakanAktif = [...new Set([loShu, cermin9, mistikBaru, mistikLama])]
             .filter(d => d !== p && d !== pelengkapPlus5);
-
-        return {
-            paksi: p,
-            pelengkapPlus5,
-            loShu,
-            cermin9,
-            mistikBaru,
-            mistikLama,
-            digitRakanAktif
-        };
+        return { paksi: p, pelengkapPlus5, loShu, cermin9, mistikBaru, mistikLama, digitRakanAktif };
     }
 
     binaCartaPlusMinus7(tarikhObj, mirrorMode = "INDEX_PLUS5") {
         const d = tarikhObj.getDate();
-        const atasKiri = Math.abs(d - 7) % 10;
-        const bawahKiri = (d + 7) % 10;
+        const atasKiri = Math.abs(d - 7) % 10, bawahKiri = (d + 7) % 10;
         const gridUtama = [[atasKiri, 5, 9], [1, 2, 6], [bawahKiri, 9, 3]];
         const gridBayangan = gridUtama.map(row => row.map(v => this.bayanganDigit(v, mirrorMode)));
-
         const cariHilang = (g) => {
-            const setAda = new Set(g.flat());
-            const res = [];
-            for (let i = 0; i <= 9; i++) {
-                if (!setAda.has(i)) res.push(i);
-            }
+            const setAda = new Set(g.flat()), res = [];
+            for (let i = 0; i <= 9; i++) { if (!setAda.has(i)) res.push(i); }
             return res;
         };
-
         return {
-            atasKiri,
-            bawahKiri,
-            gridUtama,
-            gridBayangan,
-            hilangUtama: cariHilang(gridUtama),
-            hilangBayangan: cariHilang(gridBayangan)
+            atasKiri, bawahKiri, gridUtama, gridBayangan,
+            hilangUtama: cariHilang(gridUtama), hilangBayangan: cariHilang(gridBayangan)
         };
     }
 
+    // v4.3.5: Pengukur tengah (11/12) dikecualikan daripada 2D; Pair Luar ⚡ + 2D Teras Draw-7 (termasuk kembar seperti 33)
     kiraFormulaDrawMinus7(drawNoRaw) {
         if (!drawNoRaw) return null;
         const digits = drawNoRaw.toString().trim().split('/')[0].replace(/\D/g, '');
@@ -395,9 +354,10 @@ class EnjinDwiCartaToto {
         const drawStr = digits.slice(0, 4);
         const barisDigit = drawStr.split('').map(ch => Math.abs(Number(ch) - 7)).join('');
         const barisTolak = String((((parseInt(drawStr, 10) - 7) % 10000) + 10000) % 10000).padStart(4, '0');
+        const pengukurTengah = barisDigit.slice(1, 3);
+        const pairLuar = [barisDigit[0], barisDigit[3]].sort().join('');
 
-        const set1 = new Set(barisDigit.split(''));
-        const set2 = new Set(barisTolak.split(''));
+        const set1 = new Set(barisDigit.split('')), set2 = new Set(barisTolak.split(''));
         const digitTindihan = [...set1].filter(d => set2.has(d)).sort();
 
         const digitUlangDraw = new Set();
@@ -409,54 +369,117 @@ class EnjinDwiCartaToto {
             });
         });
 
-        const ekstrakPairUnik = (str4) => {
-            const arr = [...new Set(str4.split(''))].sort();
-            const res = [];
-            for (let i = 0; i < arr.length; i++) {
-                for (let j = i + 1; j < arr.length; j++) res.push(arr[i] + arr[j]);
+        // Semua pasangan 2D daripada baris Draw - 7 sahaja (termasuk kembar jika wujud)
+        const setPairTolak = new Set();
+        for (let i = 0; i < 4; i++) {
+            for (let j = i + 1; j < 4; j++) {
+                setPairTolak.add([barisTolak[i], barisTolak[j]].sort().join(''));
             }
-            return res;
-        };
-
-        const pairBaris1 = ekstrakPairUnik(barisDigit);
-        const pairBaris2 = ekstrakPairUnik(barisTolak);
-        const setPair2 = new Set(pairBaris2);
-        let pairTindihan = pairBaris1.filter(p => setPair2.has(p));
-
-        if (pairTindihan.length === 0) {
-            const calonGanti = new Set();
-            digitTindihan.forEach(t => {
-                digitUlangDraw.forEach(u => {
-                    if (t !== u) calonGanti.add([t, u].sort().join(''));
-                });
-            });
-            if (calonGanti.size === 0 && barisDigit[0] !== barisDigit[3]) {
-                calonGanti.add([barisDigit[0], barisDigit[3]].sort().join(''));
-            }
-            pairTindihan = Array.from(calonGanti);
         }
+        const pairTindihan = [pairLuar];
+        const pairTeras = Array.from(setPairTolak).filter(p => p !== pairLuar).sort();
 
-        const setTindihan = new Set(pairTindihan);
-        const pairTeras = [...new Set([...pairBaris2, ...pairBaris1])].filter(p => !setTindihan.has(p));
+        // Cantuman 4D terpisah (Pair Luar ⚡ × Pair Teras tanpa bertindih digit)
+        const setCantum = new Set();
+        pairTindihan.forEach(a => {
+            const setA = new Set(a.split(''));
+            pairTeras.forEach(b => {
+                if (!b.split('').some(ch => setA.has(ch))) {
+                    setCantum.add((a + b).split('').sort().join(''));
+                }
+            });
+        });
 
         return {
             drawStr,
             barisDigit,
             barisTolak,
+            pengukurTengah,
             digitTindihan,
             digitUlangDraw: Array.from(digitUlangDraw),
             pairTindihan,
-            pairTeras
+            pairTeras,
+            cantumanF4D: Array.from(setCantum).sort()
         };
+    }
+
+    // v4.3.5: Konsensus 2D berasaskan 4 Formula Hasil Harian Podium
+    kiraKonsensus2D(podiumT1 = [], podiumT2 = []) {
+        const pT1 = (podiumT1 || []).filter(s => /^\d{4}$/.test(s)).slice(0, 3);
+        const pT2 = (podiumT2 || []).filter(s => /^\d{4}$/.test(s)).slice(0, 3);
+        const kosong = { top3Dominan: [], silangX: [], lompat1: [], bezaP1P2: [], konsensus: [], ekorSemalam: [], semuaCalon: [] };
+        if (pT1.length === 0) return kosong;
+
+        const pairUnikDariDigit = (dList) => {
+            const ds = [...new Set(dList.map(String))].sort();
+            const res = [];
+            for (let i = 0; i < ds.length; i++) {
+                for (let j = i + 1; j < ds.length; j++) res.push(ds[i] + ds[j]);
+            }
+            return res;
+        };
+
+        // Kiraan kekerapan digit dalam Podium T-1
+        const kiraT1 = {};
+        pT1.join('').split('').forEach(ch => { kiraT1[ch] = (kiraT1[ch] || 0) + 1; });
+        const susunT1 = Object.entries(kiraT1).sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]));
+
+        // 1. Top 3 Dominan Semalam
+        const top3Dominan = pairUnikDariDigit(susunT1.slice(0, 3).map(x => x[0]));
+
+        // 2. Silang-X Podium
+        const silangMentah = [];
+        if (pT1.length >= 3) {
+            const [p1, p2, p3] = pT1;
+            silangMentah.push(p1[0] + p3[3], p1[3] + p3[0], p2[0] + p2[3], p1[1] + p3[2], p1[2] + p3[1]);
+        } else if (pT1.length === 2) {
+            const [p1, p2] = pT1;
+            silangMentah.push(p1[0] + p2[3], p1[3] + p2[0], p2[0] + p2[3]);
+        }
+        const silangX = [...new Set(silangMentah.map(x => x.split('').sort().join('')))].sort();
+
+        // 3. Dominan (Top 2 T-1) × Lompat-1 (Ada di T-2, Hilang di T-1)
+        const setT1 = new Set(pT1.join('').split(''));
+        const top2Dom = susunT1.slice(0, 2).map(x => x[0]);
+        let kolamSkip = [];
+        if (pT2.length > 0) {
+            const setT2 = new Set(pT2.join('').split(''));
+            kolamSkip = [...setT2].filter(d => !setT1.has(d)).sort();
+        } else {
+            for (let d = 0; d <= 9; d++) { if (!setT1.has(String(d))) kolamSkip.push(String(d)); }
+        }
+        const setLompat = new Set();
+        top2Dom.forEach(a => kolamSkip.forEach(b => {
+            if (a !== b) setLompat.add([a, b].sort().join(''));
+        }));
+        const lompat1 = Array.from(setLompat).sort();
+
+        // 4. Beza Penuh |Pod 1 - Pod 2|
+        let bezaP1P2 = [];
+        if (pT1.length >= 2) {
+            const diffStr = String(Math.abs(parseInt(pT1[0], 10) - parseInt(pT1[1], 10))).padStart(4, '0');
+            bezaP1P2 = pairUnikDariDigit(diffStr.split(''));
+        }
+
+        // Undian konsensus (≥2 formula)
+        const undi = {};
+        [top3Dominan, silangX, lompat1, bezaP1P2].forEach(senarai => {
+            new Set(senarai).forEach(p => { undi[p] = (undi[p] || 0) + 1; });
+        });
+        const entriUndi = Object.entries(undi).sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]));
+        const konsensus = entriUndi.filter(x => x[1] >= 2).map(x => x[0]);
+        const semuaCalon = entriUndi.map(x => x[0]);
+
+        // Penapis Negatif: 2D Ekor Penuh Semalam
+        const ekorSemalam = [...new Set(pT1.map(p => p.slice(2).split('').sort().join('')))].sort();
+
+        return { top3Dominan, silangX, lompat1, bezaP1P2, konsensus, ekorSemalam, semuaCalon };
     }
 
     binaTeras3x3(noInduk, jawa, bazi, kunciUtama, mirrorMode = "INDEX_PLUS5") {
         const d = noInduk.split('').map(Number);
-        const c = jawa.digitJawa1;
-        const p = jawa.paksiTengah;
-        const k0 = kunciUtama[0] ?? 0;
-        const k1 = kunciUtama[1] ?? this.indeksPlus5(k0);
-
+        const c = jawa.digitJawa1, p = jawa.paksiTengah;
+        const k0 = kunciUtama[0] ?? 0, k1 = kunciUtama[1] ?? this.indeksPlus5(k0);
         const grid = [
             [(d[0] + p) % 10, (d[1] + k0) % 10, bazi.digit[0]],
             [(d[2] + bazi.digit[1]) % 10, c, (d[3] + jawa.digitJawa2) % 10],
@@ -472,9 +495,7 @@ class EnjinDwiCartaToto {
         const setPelengkapPlus5 = new Set((matriksTarikh?.pelengkapPlus5 || []).map(Number));
 
         const kumpulanCabutan = [];
-        for (let i = 0; i < semuaPodium.length; i += 3) {
-            kumpulanCabutan.push(semuaPodium.slice(i, i + 3));
-        }
+        for (let i = 0; i < semuaPodium.length; i += 3) kumpulanCabutan.push(semuaPodium.slice(i, i + 3));
 
         const streakHilang = Array(10).fill(0);
         for (let d = 0; d <= 9; d++) {
@@ -488,9 +509,7 @@ class EnjinDwiCartaToto {
         }
 
         const missingMentah = [];
-        for (let i = 0; i <= 9; i++) {
-            if (streakHilang[i] >= 1) missingMentah.push(i);
-        }
+        for (let i = 0; i <= 9; i++) { if (streakHilang[i] >= 1) missingMentah.push(i); }
 
         const skorHilang = missingMentah.map(d => {
             const st = streakHilang[d];
@@ -514,10 +533,8 @@ class EnjinDwiCartaToto {
 
     ekstrakKesinambunganMDB(matriksTarikh, missing, kunciUtama) {
         const g = matriksTarikh.grid;
-        const setMissing = new Set(missing.map(Number));
-        const setKunci = new Set(kunciUtama.map(Number));
+        const setMissing = new Set(missing.map(Number)), setKunci = new Set(kunciUtama.map(Number));
         const kunciTeratas = kunciUtama.length ? Number(kunciUtama[0]) : -1;
-
         const calonLaluan = [
             [g[1][0], g[1][1], g[1][2], g[2][2]],
             [g[1][0], g[1][1], g[1][2], g[0][2]],
@@ -525,10 +542,7 @@ class EnjinDwiCartaToto {
             [g[2][0], g[2][1], g[2][2], g[1][2]],
             [g[0][1], g[1][1], g[2][1], g[2][2]]
         ];
-
-        let terbaik = calonLaluan[0];
-        let skorTerbaik = -Infinity;
-
+        let terbaik = calonLaluan[0], skorTerbaik = -Infinity;
         calonLaluan.forEach((arr, idx) => {
             if (new Set(arr).size < 4) return;
             let skor = idx === 0 ? 4.0 : 0;
@@ -537,12 +551,8 @@ class EnjinDwiCartaToto {
                 if (setMissing.has(d)) skor += 2.5;
                 if (setKunci.has(d)) skor += 1.5;
             });
-            if (skor > skorTerbaik) {
-                skorTerbaik = skor;
-                terbaik = arr;
-            }
+            if (skor > skorTerbaik) { skorTerbaik = skor; terbaik = arr; }
         });
-
         return terbaik;
     }
 
@@ -565,11 +575,8 @@ class EnjinDwiCartaToto {
         const hasil = [paksiHilang];
         const tambahUnik = (d) => {
             const val = Number(d);
-            if (!isNaN(val) && val >= 0 && val <= 9 && !hasil.includes(val) && hasil.length < 4) {
-                hasil.push(val);
-            }
+            if (!isNaN(val) && val >= 0 && val <= 9 && !hasil.includes(val) && hasil.length < 4) hasil.push(val);
         };
-
         missingTanpaTindih.forEach(tambahUnik);
         if (hasil.length < 4) {
             const setMissing = new Set(missing);
@@ -581,7 +588,6 @@ class EnjinDwiCartaToto {
         bazi.digit.forEach(tambahUnik);
         kunciUtama.forEach(tambahUnik);
         for (let d = 0; hasil.length < 4 && d <= 9; d++) tambahUnik(d);
-
         return { paksiHilang, baris4: hasil.slice(0, 4) };
     }
 
@@ -591,28 +597,16 @@ class EnjinDwiCartaToto {
         const baris2 = [...d4[2].duaDBelakang, ...d4[3].duaDBelakang];
         const baris3 = this.ekstrakKesinambunganMDB(matriksTarikh, missing, kunciUtama);
         const infoMissing = this.binaBarisPaksiMissing(missing, streakHilang, kunciUtama, bazi, mirrorMode, baris3);
-
-        return {
-            grid: [baris1, baris2, baris3, infoMissing.baris4],
-            baris1,
-            baris2,
-            baris3,
-            baris4: infoMissing.baris4,
-            paksiHilang: infoMissing.paksiHilang
-        };
+        return { grid: [baris1, baris2, baris3, infoMissing.baris4], baris1, baris2, baris3, baris4: infoMissing.baris4, paksiHilang: infoMissing.paksiHilang };
     }
 
     // === EKSTRAKSI LALUAN, KOTAK & HEAT WALL ===
     semakBayanganTerus(dA, dB, dC, mirrorMode = "INDEX_PLUS5") {
         const petaUtama = this.dapatkanInfoCermin(mirrorMode).map;
-        if (petaUtama[dA] === dC || petaUtama[dB] === dC) {
-            return { lulus: true, jenis: this.dapatkanInfoCermin(mirrorMode).nama };
-        }
+        if (petaUtama[dA] === dC || petaUtama[dB] === dC) return { lulus: true, jenis: this.dapatkanInfoCermin(mirrorMode).nama };
         for (const [kunci, info] of Object.entries(this.MIRROR_MAPS)) {
             if (kunci === mirrorMode) continue;
-            if (info.map[dA] === dC || info.map[dB] === dC) {
-                return { lulus: true, jenis: info.nama };
-            }
+            if (info.map[dA] === dC || info.map[dB] === dC) return { lulus: true, jenis: info.nama };
         }
         return { lulus: false, jenis: null };
     }
@@ -620,9 +614,7 @@ class EnjinDwiCartaToto {
     ekstrakLaluanBersambung3x3(g) {
         const setNorm = new Set();
         if (!g || g.length !== 3) return setNorm;
-        const isJiran = (r1, c1, r2, c2) =>
-            !(r1 === r2 && c1 === c2) && Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1;
-
+        const isJiran = (r1, c1, r2, c2) => !(r1 === r2 && c1 === c2) && Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1;
         for (let r1 = 0; r1 < 3; r1++) {
             for (let c1 = 0; c1 < 3; c1++) {
                 for (let r2 = 0; r2 < 3; r2++) {
@@ -630,12 +622,9 @@ class EnjinDwiCartaToto {
                         if (!isJiran(r1, c1, r2, c2)) continue;
                         for (let r3 = 0; r3 < 3; r3++) {
                             for (let c3 = 0; c3 < 3; c3++) {
-                                if ((r3 === r1 && c3 === c1) || (r3 === r2 && c3 === c2)) continue;
-                                if (!isJiran(r2, c2, r3, c3)) continue;
+                                if ((r3 === r1 && c3 === c1) || (r3 === r2 && c3 === c2) || !isJiran(r2, c2, r3, c3)) continue;
                                 const vals = [g[r1][c1], g[r2][c2], g[r3][c3]];
-                                if (new Set(vals).size === 3) {
-                                    setNorm.add(vals.map(String).sort().join(''));
-                                }
+                                if (new Set(vals).size === 3) setNorm.add(vals.map(String).sort().join(''));
                             }
                         }
                     }
@@ -664,10 +653,7 @@ class EnjinDwiCartaToto {
     }
 
     ekstrakKotakTarikh(grid) {
-        const kotak4D = [];
-        const setKotakTarikh = new Set();
-        const set3D = new Set();
-
+        const kotak4D = [], setKotakTarikh = new Set(), set3D = new Set();
         if (grid && grid.length === 3) {
             const boxes = [
                 [grid[0][0], grid[0][1], grid[1][0], grid[1][1]],
@@ -675,14 +661,10 @@ class EnjinDwiCartaToto {
                 [grid[1][0], grid[1][1], grid[2][0], grid[2][1]],
                 [grid[1][1], grid[1][2], grid[2][1], grid[2][2]]
             ];
-
             boxes.forEach(box => {
                 if (new Set(box).size === 4) {
                     const norm = box.map(String).sort().join('');
-                    if (!setKotakTarikh.has(norm)) {
-                        setKotakTarikh.add(norm);
-                        kotak4D.push({ nombor: norm, jenis: "O" });
-                    }
+                    if (!setKotakTarikh.has(norm)) { setKotakTarikh.add(norm); kotak4D.push({ nombor: norm, jenis: "O" }); }
                     const strArr = box.map(String);
                     for (let i = 0; i < 4; i++) {
                         const sub = strArr.filter((_, idx) => idx !== i);
@@ -691,50 +673,33 @@ class EnjinDwiCartaToto {
                 }
             });
         }
-
         return { kotak4D, kandidat3D: Array.from(set3D), setKotakTarikh };
     }
 
     ekstrakKotak4x4(m4x4) {
-        const petaKotak = new Map();
-        const setKotakJambatanMDB = new Set();
-        const setKotakSemua = new Set();
-        const set3D = new Set();
-
+        const petaKotak = new Map(), setKotakJambatanMDB = new Set(), setKotakSemua = new Set(), set3D = new Set();
         const daftarKotak = (digitsArr, isJambatan = false) => {
             const unik = new Set(digitsArr);
             if (unik.size < 3) return;
             const norm = digitsArr.map(String).sort().join('');
             setKotakSemua.add(norm);
             if (isJambatan) setKotakJambatanMDB.add(norm);
-
             const sedia = petaKotak.get(norm);
             if (!sedia || (isJambatan && !sedia.isJambatan)) {
-                petaKotak.set(norm, {
-                    nombor: norm,
-                    isJambatan: isJambatan || (sedia ? sedia.isJambatan : false),
-                    bilUnik: unik.size
-                });
+                petaKotak.set(norm, { nombor: norm, isJambatan: isJambatan || (sedia ? sedia.isJambatan : false), bilUnik: unik.size });
             }
-
             const strArr = digitsArr.map(String);
             for (let i = 0; i < 4; i++) {
                 const sub = strArr.filter((_, idx) => idx !== i);
                 if (new Set(sub).size === 3) set3D.add(sub.sort().join(''));
             }
         };
-
         if (m4x4 && m4x4.length === 4) {
             for (let r = 0; r < 3; r++) {
-                for (let c = 0; c < 3; c++) {
-                    daftarKotak([m4x4[r][c], m4x4[r][c + 1], m4x4[r + 1][c], m4x4[r + 1][c + 1]], r >= 1);
-                }
+                for (let c = 0; c < 3; c++) daftarKotak([m4x4[r][c], m4x4[r][c + 1], m4x4[r + 1][c], m4x4[r + 1][c + 1]], r >= 1);
             }
-            for (let c = 0; c < 4; c++) {
-                daftarKotak([m4x4[0][c], m4x4[1][c], m4x4[2][c], m4x4[3][c]], true);
-            }
+            for (let c = 0; c < 4; c++) daftarKotak([m4x4[0][c], m4x4[1][c], m4x4[2][c], m4x4[3][c]], true);
         }
-
         return { kotak4D: Array.from(petaKotak.values()), kandidat3D: Array.from(set3D), setKotakJambatanMDB, setKotakSemua };
     }
 
@@ -752,43 +717,26 @@ class EnjinDwiCartaToto {
         const base = operatorMode === "GDLOTTO"
             ? this.PROFIL_KEDUDUKAN_GD.map(r => [...r])
             : Array.from({ length: 4 }, () => Array(10).fill(115));
-
         [noInduk, ...historyArr].filter(Boolean).slice(0, 60).forEach(num => {
-            num.split('').forEach((ch, pos) => {
-                if (pos < 4) base[pos][Number(ch)] += 4;
-            });
+            num.split('').forEach((ch, pos) => { if (pos < 4) base[pos][Number(ch)] += 4; });
         });
-
         return base;
     }
 
     susunTegak4D(norm4D, matriksKedudukan, heatPairsMap, operatorMode) {
-        const arr = norm4D.split('');
-        const permSet = new Set();
-
+        const arr = norm4D.split(''), permSet = new Set();
         const janaPerm = (current, baki) => {
             if (baki.length === 0) { permSet.add(current); return; }
-            for (let i = 0; i < baki.length; i++) {
-                janaPerm(current + baki[i], baki.slice(0, i).concat(baki.slice(i + 1)));
-            }
+            for (let i = 0; i < baki.length; i++) janaPerm(current + baki[i], baki.slice(0, i).concat(baki.slice(i + 1)));
         };
         janaPerm("", arr);
 
-        let terbaik = norm4D;
-        let skorTerbaik = -Infinity;
-        let pairPanasPadan = [];
-
+        let terbaik = norm4D, skorTerbaik = -Infinity, pairPanasPadan = [];
         permSet.forEach(perm => {
             let skor = 0;
             const d = perm.split('').map(Number);
-
-            for (let pos = 0; pos < 4; pos++) {
-                skor += (matriksKedudukan[pos][d[pos]] - 115) * 0.25;
-            }
-
-            const slotPairs = [perm.slice(0, 2), perm.slice(1, 3), perm.slice(2, 4)];
-            const hitList = [];
-
+            for (let pos = 0; pos < 4; pos++) skor += (matriksKedudukan[pos][d[pos]] - 115) * 0.25;
+            const slotPairs = [perm.slice(0, 2), perm.slice(1, 3), perm.slice(2, 4)], hitList = [];
             slotPairs.forEach((p, idx) => {
                 if (heatPairsMap.has(p)) {
                     const freq = heatPairsMap.get(p);
@@ -797,93 +745,63 @@ class EnjinDwiCartaToto {
                 } else if (operatorMode === "GDLOTTO" && this.PAIR_SEJUK_GD.has(p)) {
                     skor -= 2.2;
                 }
-
                 if ((Number(p[0]) % 2) !== (Number(p[1]) % 2)) skor += 0.6;
                 if (idx === 2 && (d[3] === 0 || d[3] === 5 || d[3] === 3)) skor += 0.5;
             });
-
-            if (skor > skorTerbaik) {
-                skorTerbaik = skor;
-                terbaik = perm;
-                pairPanasPadan = hitList;
-            }
+            if (skor > skorTerbaik) { skorTerbaik = skor; terbaik = perm; pairPanasPadan = hitList; }
         });
-
         return { tegak: terbaik, skorTegak: Number(skorTerbaik.toFixed(2)), pairPanasPadan };
     }
 
     kiraVektorKoordinatGD(noInduk, historyArr, enableCermin = true, mirrorMode = "INDEX_PLUS5") {
         const podium = [noInduk, ...historyArr.slice(0, 2)].filter(Boolean);
         const skorPasangan = new Map();
-
         const tambahPasangan = (x, y, nilai) => {
             if (x === y) return;
             const key = [x, y].sort((m, n) => m - n).join('');
             skorPasangan.set(key, (skorPasangan.get(key) || 0) + nilai);
         };
-
         podium.forEach((num, idx) => {
             const [d1, d2, d3, d4] = num.split('').map(Number);
             const berat = idx === 0 ? 1.0 : (idx === 1 ? 0.72 : 0.55);
             const jarak = Math.round(Math.hypot(d3 - d1, d4 - d2)) % 10;
-            const s1 = (d1 + d4) % 10;
-            const s2 = (d2 + d3) % 10;
-
+            const s1 = (d1 + d4) % 10, s2 = (d2 + d3) % 10;
             const calon = [[s1, s2], [s1, jarak], [s2, jarak], [d1, d4], [d2, d3]];
             if (enableCermin) {
-                const b1 = this.bayanganDigit(s1, mirrorMode);
-                const b2 = this.bayanganDigit(s2, mirrorMode);
+                const b1 = this.bayanganDigit(s1, mirrorMode), b2 = this.bayanganDigit(s2, mirrorMode);
                 calon.push([b1, s2], [s1, b2], [b1, b2]);
             }
             calon.forEach(([x, y]) => tambahPasangan(x, y, 11 * berat));
         });
-
         if (enableCermin && noInduk) {
-            const indukBayangan = this.cerminkanString(noInduk, mirrorMode);
-            const digitUnik = [...new Set(indukBayangan.split('').map(Number))];
+            const digitUnik = [...new Set(this.cerminkanString(noInduk, mirrorMode).split('').map(Number))];
             for (let i = 0; i < digitUnik.length; i++) {
-                for (let j = i + 1; j < digitUnik.length; j++) {
-                    tambahPasangan(digitUnik[i], digitUnik[j], 6.0);
-                }
+                for (let j = i + 1; j < digitUnik.length; j++) tambahPasangan(digitUnik[i], digitUnik[j], 6.0);
             }
         }
-
         return skorPasangan;
     }
 
     tapisSlotPintar(senaraiSusun, sasaranBil, opsi = {}) {
         const {
-            hadBiasa = 3,
-            lockDigit = null,
-            hadLock = 4,
-            hadJurang = 4.5,
-            hadKeras = false,
-            sudahAdaGlobal = null,
-            kiraanDigitGlobal = null
+            hadBiasa = 3, lockDigit = null, hadLock = 4, hadJurang = 4.5,
+            hadKeras = false, sudahAdaGlobal = null, kiraanDigitGlobal = null
         } = opsi;
-
         const hasil = [];
         const sudahAda = sudahAdaGlobal || new Set();
         const kiraanDigit = kiraanDigitGlobal || Array(10).fill(0);
         const lockNum = (lockDigit !== null && lockDigit !== undefined && lockDigit !== "") ? Number(lockDigit) : -1;
         const baki = senaraiSusun.filter(x => !sudahAda.has(x.nombor));
-
-        const langgarDigit = (item) => {
-            const dUnik = [...new Set(item.nombor.split('').map(Number))];
-            return dUnik.some(d => kiraanDigit[d] >= (d === lockNum ? hadLock : hadBiasa));
-        };
+        const langgarDigit = (item) => [...new Set(item.nombor.split('').map(Number))]
+            .some(d => kiraanDigit[d] >= (d === lockNum ? hadLock : hadBiasa));
 
         while (hasil.length < sasaranBil && baki.length > 0) {
             const calonUtama = baki[0];
             let indeksPilih = 0;
-
             if (langgarDigit(calonUtama)) {
                 const idxGanti = baki.findIndex((x, idx) => idx > 0 && !langgarDigit(x));
-                if (idxGanti !== -1 && (hadKeras || (calonUtama.skor - baki[idxGanti].skor) <= hadJurang)) {
-                    indeksPilih = idxGanti;
-                }
+                if (idxGanti !== -1 && (hadKeras || (calonUtama.skor - baki[idxGanti].skor) <= hadJurang)) indeksPilih = idxGanti;
             }
-
             const terpilih = baki.splice(indeksPilih, 1)[0];
             if (!sudahAda.has(terpilih.nombor)) {
                 hasil.push(terpilih);
@@ -891,28 +809,20 @@ class EnjinDwiCartaToto {
                 [...new Set(terpilih.nombor.split('').map(Number))].forEach(d => { kiraanDigit[d]++; });
             }
         }
-
         return hasil;
     }
 
-    // === MODUL GRID +9 (-1), BARIS +3 (-7), BAYANG +5 PODIUM & STRUKTUR F4D ===
+    // === GRID +9 (-1), BARIS +3 (-7), BAYANG +5 PODIUM & STRUKTUR F4D ===
     binaGridAnjakan(top3, shift) {
         return top3.map(num => num.split('').map(ch => (Number(ch) + shift) % 10));
     }
 
     ekstrakPolaOGrid(grid) {
-        const iboxSet = new Set();
-        const tegakSet = new Set();
+        const iboxSet = new Set(), tegakSet = new Set();
         if (!grid || grid.length < 2) return { iboxSet, tegakSet };
-
         for (let r = 0; r < grid.length - 1; r++) {
             for (let c = 0; c < grid[r].length - 1; c++) {
-                const ring = [
-                    grid[r][c],
-                    grid[r][c + 1],
-                    grid[r + 1][c + 1],
-                    grid[r + 1][c]
-                ];
+                const ring = [grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r + 1][c]];
                 iboxSet.add([...ring].sort().join(''));
                 for (let i = 0; i < 4; i++) {
                     tegakSet.add([0, 1, 2, 3].map(k => ring[(i + k) % 4]).join(''));
@@ -926,33 +836,22 @@ class EnjinDwiCartaToto {
     sediakanKonteksAnjakan(senaraiPodium = []) {
         const top3 = (senaraiPodium || []).filter(s => /^\d{4}$/.test(s)).slice(0, 3);
         const setDigitPodium = new Set(top3.join('').split('').map(Number));
-        const bayanganPodiumSet = new Set();
-        const bayanganPodiumKembar = [];
-
+        const bayanganPodiumSet = new Set(), bayanganPodiumKembar = [];
         top3.forEach(num => {
-            const bay5 = this.cerminkanString(num, "INDEX_PLUS5");
-            const norm = bay5.split('').sort().join('');
+            const norm = this.cerminkanString(num, "INDEX_PLUS5").split('').sort().join('');
             bayanganPodiumSet.add(norm);
             if (new Set(norm.split('')).size === 3) {
                 const kira = {};
                 let dup = norm[0];
-                norm.split('').forEach(ch => {
-                    kira[ch] = (kira[ch] || 0) + 1;
-                    if (kira[ch] === 2) dup = ch;
-                });
+                norm.split('').forEach(ch => { kira[ch] = (kira[ch] || 0) + 1; if (kira[ch] === 2) dup = ch; });
                 bayanganPodiumKembar.push({ norm, asal: num, digitKembar: dup });
             }
         });
-
-        let o9 = { iboxSet: new Set(), tegakSet: new Set() };
-        let baris3Set = new Set();
-
+        let o9 = { iboxSet: new Set(), tegakSet: new Set() }, baris3Set = new Set();
         if (top3.length >= 3) {
             o9 = this.ekstrakPolaOGrid(this.binaGridAnjakan(top3, 9));
-            const g3 = this.binaGridAnjakan(top3, 3);
-            baris3Set = new Set(g3.map(row => [...row].sort().join('')));
+            baris3Set = new Set(this.binaGridAnjakan(top3, 3).map(row => [...row].sort().join('')));
         }
-
         return { top3, setDigitPodium, bayanganPodiumSet, bayanganPodiumKembar, o9, baris3Set };
     }
 
@@ -962,29 +861,24 @@ class EnjinDwiCartaToto {
         const jumlah = digits.reduce((a, b) => a + b, 0);
         const ganjil = digits.filter(d => d % 2 === 1).length;
         const besar = digits.filter(d => d >= 5).length;
-
         let skor = 0;
         const catatan = [];
-
         if (bilUnik === 4) {
             if (jumlah >= 14 && jumlah <= 23) skor += 3.0;
             else if (jumlah < 10 || jumlah > 27) { skor -= 2.5; catatan.push("JmlEkstrem"); }
-
             if (ganjil === 0 || ganjil === 4) { skor -= 3.0; catatan.push("GG-Ekstrem"); }
             if (besar === 0 || besar === 4) { skor -= 3.0; catatan.push("BK-Ekstrem"); }
         }
-
         if (setDigitPodium && setDigitPodium.size > 0) {
             const bilHilang = digits.filter(d => !setDigitPodium.has(d)).length;
             if (bilHilang >= 1 && bilHilang <= 2) skor += 3.0;
             else if (bilHilang === 0) { skor -= 2.5; catatan.push("0-Hilang"); }
         }
-
         return { skor, jumlah, ganjil, besar, catatan };
     }
 
     // === PENJANAAN 2D, 3D, 4D & KEMBAR ===
-    jana2D(vektor2D, missing, streakHilang, kunciUtama, kunciSekunder, matriksTarikh, m4x4, paksi1D, modHari, cartaNota = null, enableCermin = true, drawMinus7 = null, heatPairsMap = null) {
+    jana2D(vektor2D, missing, streakHilang, kunciUtama, kunciSekunder, matriksTarikh, m4x4, paksi1D, modHari, cartaNota = null, enableCermin = true, drawMinus7 = null, heatPairsMap = null, konsensus2D = null) {
         const peta = new Map();
         const setDigitTarikh = new Set((matriksTarikh?.grid || []).flat().map(Number));
         const paksiUtama = matriksTarikh.pusat;
@@ -1003,10 +897,7 @@ class EnjinDwiCartaToto {
                     const nr = r + dr, nc = c + dc;
                     if (nr >= 0 && nr < 3 && nc >= 0 && nc < 3) {
                         const a = gMDB[r][c], b = gMDB[nr][nc];
-                        if (a !== b) {
-                            const tanpaPaksi = a !== paksiUtama && b !== paksiUtama;
-                            tambah(a, b, (isSolo ? 4.2 : 3.0) + (tanpaPaksi ? 1.5 : 0));
-                        }
+                        if (a !== b) tambah(a, b, (isSolo ? 4.2 : 3.0) + (a !== paksiUtama && b !== paksiUtama ? 1.5 : 0));
                     }
                 }
             }
@@ -1024,23 +915,19 @@ class EnjinDwiCartaToto {
         }
 
         const setPairSudah = new Set();
-        kunciUtama.forEach(u => {
-            kunciSekunder.forEach(s => {
-                if (u !== s) {
-                    const k = [u, s].sort((x, y) => x - y).join('');
-                    if (!setPairSudah.has(k)) { setPairSudah.add(k); tambah(u, s, 6.0); }
-                }
-            });
-        });
+        kunciUtama.forEach(u => kunciSekunder.forEach(s => {
+            if (u !== s) {
+                const k = [u, s].sort((x, y) => x - y).join('');
+                if (!setPairSudah.has(k)) { setPairSudah.add(k); tambah(u, s, 6.0); }
+            }
+        }));
 
         for (let i = 0; i < missing.length; i++) {
             for (let j = i + 1; j < missing.length; j++) tambah(missing[i], missing[j], 6.0);
             kunciUtama.forEach(u => { if (missing[i] !== u) tambah(missing[i], u, 5.5); });
         }
 
-        if (paksi1D?.digitRakanAktif) {
-            paksi1D.digitRakanAktif.forEach(r => tambah(paksi1D.paksi, r, 5.5));
-        }
+        if (paksi1D?.digitRakanAktif) paksi1D.digitRakanAktif.forEach(r => tambah(paksi1D.paksi, r, 5.5));
 
         if (cartaNota) {
             const laluanNota = this.ekstrakLaluan3D(cartaNota.gridUtama);
@@ -1064,6 +951,14 @@ class EnjinDwiCartaToto {
             drawMinus7.pairTeras.forEach(p => tambah(Number(p[0]), Number(p[1]), 4.5));
         }
 
+        const setKonsensus = new Set(konsensus2D ? konsensus2D.konsensus : []);
+        const setEkorSemalam = new Set(konsensus2D ? konsensus2D.ekorSemalam : []);
+        if (konsensus2D) {
+            konsensus2D.konsensus.forEach(p => tambah(Number(p[0]), Number(p[1]), 7.5));
+            konsensus2D.lompat1.forEach(p => tambah(Number(p[0]), Number(p[1]), 2.0));
+            konsensus2D.bezaP1P2.forEach(p => tambah(Number(p[0]), Number(p[1]), 2.0));
+        }
+
         if (heatPairsMap && heatPairsMap.size > 0) {
             heatPairsMap.forEach((freq, p) => {
                 if (freq >= 38) tambah(Number(p[0]), Number(p[1]), Math.min((freq - 34) * 0.4, 7.0));
@@ -1080,13 +975,17 @@ class EnjinDwiCartaToto {
             if (streakHilang && streakHilang[d2] >= 3) skor += 1.5;
             if (kunciUtama.includes(d1) || kunciUtama.includes(d2)) skor += 2.5;
             if (setDrawTindihan.has(nombor)) skor += 3.5;
-            else if (setDrawTeras.has(nombor)) skor += 1.8;
+            if (setDrawTeras.has(nombor)) skor += 1.8;
+            if (setKonsensus.has(nombor)) skor += 3.0;
+            if (setEkorSemalam.has(nombor) && !setDrawTindihan.has(nombor) && !setKonsensus.has(nombor)) skor -= 2.0;
             if (setDigitTarikh.has(d1) && setDigitTarikh.has(d2)) skor += isSolo ? 6.0 : 3.2;
 
             semuaSusun.push({
                 nombor,
                 skor: Number(skor.toFixed(2)),
                 isDrawTindihan: setDrawTindihan.has(nombor),
+                isKonsensus: setKonsensus.has(nombor),
+                isEkorSemalam: setEkorSemalam.has(nombor),
                 isKembar: d1 === d2
             });
         });
@@ -1128,7 +1027,7 @@ class EnjinDwiCartaToto {
         const lockStr = (lockDominan !== null && lockDominan !== undefined) ? String(lockDominan) : "";
 
         const senarai2DUnik = hasil2D.map(x => x.nombor).filter(p => p.length === 2 && p[0] !== p[1]);
-        const drawPairTindihan = drawMinus7 ? drawMinus7.pairTindihan : [];
+        const drawPairTindihan = (drawMinus7 ? drawMinus7.pairTindihan : []).filter(p => p[0] !== p[1]);
         const drawPairTeras = drawMinus7 ? drawMinus7.pairTeras : [];
         const setDrawTindihan = new Set(drawPairTindihan);
         const set2DHidup = new Set(senarai2DUnik);
@@ -1168,7 +1067,7 @@ class EnjinDwiCartaToto {
             const lulusBayanganCermin = Boolean(jenisBayangCermin) || dalamBayang3x3 || dalamNotaBayang || adaPelengkapPlus5;
 
             const bilHilang = digitArr.filter(d => setHilang.has(d)).length;
-            const padanDrawTindihan = drawPairTindihan.some(p => norm.includes(p[0]) && norm.includes(p[1]));
+            const padanDrawTindihan = drawPairTindihan.some(p => this.padanPairDalamNombor(norm, p));
 
             const isZon2 = !adaPaksiMDB &&
                 (penuhDalamMDB || (bilPetakMDB === 2 && adaPelengkapPlus5)) &&
@@ -1199,14 +1098,13 @@ class EnjinDwiCartaToto {
                 else if (bilSilangNotaGrid === 2 && (adaPelengkapPlus5 || adaHilangNota)) skor += 6.0;
             }
             if (dalamDigitUnik) skor += 2.5;
-
             if (bilPair2DHidup === 3) skor += 6.0;
             else if (bilPair2DHidup === 2) skor += 3.5;
             if (jenisBayangCermin) skor += 3.0;
             if (adaPelengkapPlus5 && (dalamTeras || dalamBayang3x3 || dalam4x4 || dalamNota || bilPetakMDB === 2)) skor += 3.5;
 
             if (padanDrawTindihan) skor += 5.5;
-            else if (drawPairTeras.some(p => norm.includes(p[0]) && norm.includes(p[1]))) skor += 2.0;
+            if (drawPairTeras.some(p => this.padanPairDalamNombor(norm, p))) skor += 2.0;
 
             let bonusKunci = 0, bonusStreak = 0;
             digitArr.forEach(d => {
@@ -1218,34 +1116,15 @@ class EnjinDwiCartaToto {
             skor += Math.min(bonusKunci, 4.5) + Math.min(bonusStreak, 3.0);
             if (lockStr && digitUnik.has(lockStr)) skor += 1.8;
             if (this.adaPasanganPlus5(norm)) skor += 1.8;
-
-            if (paksi1D && digitUnik.has(String(paksi1D.paksi))) {
-                if (paksi1D.digitRakanAktif.some(r => digitUnik.has(String(r)))) skor += 1.8;
-            }
+            if (paksi1D && digitUnik.has(String(paksi1D.paksi)) && paksi1D.digitRakanAktif.some(r => digitUnik.has(String(r)))) skor += 1.8;
 
             const rekodSedia = petaCalon.get(norm);
             if (!rekodSedia || skor > rekodSedia.skor) {
                 petaCalon.set(norm, {
-                    nombor: norm,
-                    norm,
-                    shadowPaksi: this.janaShadowPaksi(norm, paksiStr, eBayangStr),
-                    skor: Number(skor.toFixed(2)),
-                    isZon1,
-                    isZon2,
-                    lulusLaluanHot,
-                    lulusLaluanSolid,
-                    dalamMDB,
-                    penuhDalamMDB,
-                    dalam4x4,
-                    dalamBayang3x3,
-                    dalamNota,
-                    dalamNotaBayang,
-                    dalamDigitUnik,
-                    padanDrawTindihan,
-                    adaPelengkapPlus5,
-                    jenisBayangCermin,
-                    bilHilang,
-                    bilPair2DHidup
+                    nombor: norm, norm, shadowPaksi: this.janaShadowPaksi(norm, paksiStr, eBayangStr),
+                    skor: Number(skor.toFixed(2)), isZon1, isZon2, lulusLaluanHot, lulusLaluanSolid,
+                    dalamMDB, penuhDalamMDB, dalam4x4, dalamBayang3x3, dalamNota, dalamNotaBayang,
+                    dalamDigitUnik, padanDrawTindihan, adaPelengkapPlus5, jenisBayangCermin, bilHilang, bilPair2DHidup
                 });
             }
         };
@@ -1261,9 +1140,7 @@ class EnjinDwiCartaToto {
 
         const irisMdbNotaTanpaPaksi = [...setDigitMDB].filter(d => d !== paksiStr && setDigitNotaGrid.has(d));
         const kolamZon2 = [...new Set([...irisMdbNotaTanpaPaksi, ...setPelengkapPlus5, ...setHilangNota])];
-        if (kolamZon2.length >= 3) {
-            this.janaKombinasi(kolamZon2, 3).forEach(komb => daftarCalon(komb.join(''), 4.0));
-        }
+        if (kolamZon2.length >= 3) this.janaKombinasi(kolamZon2, 3).forEach(komb => daftarCalon(komb.join(''), 4.0));
 
         if (indukBayangan) {
             const dUnik = [...new Set(indukBayangan.split(''))];
@@ -1278,35 +1155,23 @@ class EnjinDwiCartaToto {
             const a = Number(p2[0]), b = Number(p2[1]);
             calonPengikatC.forEach(cStr => {
                 if (p2.includes(cStr)) return;
-                const semakCermin = this.semakBayanganTerus(a, b, Number(cStr), mirrorMode);
-                daftarCalon(p2 + cStr, 1.5, { jenisBayang: semakCermin.jenis });
+                daftarCalon(p2 + cStr, 1.5, { jenisBayang: this.semakBayanganTerus(a, b, Number(cStr), mirrorMode).jenis });
             });
         });
 
         const semuaSusun = Array.from(petaCalon.values()).sort((a, b) => b.skor - a.skor);
-        const sudahDipakai = new Set();
-        const kiraanDigit3D = Array(10).fill(0);
-        const opsi3D = {
-            hadBiasa: 3,
-            lockDigit: lockDominan,
-            hadLock: 4,
-            hadJurang: 4.5,
-            sudahAdaGlobal: sudahDipakai,
-            kiraanDigitGlobal: kiraanDigit3D
-        };
+        const sudahDipakai = new Set(), kiraanDigit3D = Array(10).fill(0);
+        const opsi3D = { hadBiasa: 3, lockDigit: lockDominan, hadLock: 4, hadJurang: 4.5, sudahAdaGlobal: sudahDipakai, kiraanDigitGlobal: kiraanDigit3D };
 
-        const pilihHotZ1 = this.tapisSlotPintar(semuaSusun.filter(x => x.lulusLaluanHot && x.isZon1), 2, opsi3D);
-        const pilihHotZ2 = this.tapisSlotPintar(semuaSusun.filter(x => x.lulusLaluanHot && x.isZon2), 2, opsi3D);
-
-        let hasil3DHot = [...pilihHotZ1, ...pilihHotZ2];
+        let hasil3DHot = [
+            ...this.tapisSlotPintar(semuaSusun.filter(x => x.lulusLaluanHot && x.isZon1), 2, opsi3D),
+            ...this.tapisSlotPintar(semuaSusun.filter(x => x.lulusLaluanHot && x.isZon2), 2, opsi3D)
+        ];
         if (hasil3DHot.length < 4) {
-            hasil3DHot = [...hasil3DHot, ...this.tapisSlotPintar(
-                semuaSusun.filter(x => x.lulusLaluanHot), 4 - hasil3DHot.length, opsi3D
-            )];
+            hasil3DHot = [...hasil3DHot, ...this.tapisSlotPintar(semuaSusun.filter(x => x.lulusLaluanHot), 4 - hasil3DHot.length, opsi3D)];
         }
         hasil3DHot.sort((a, b) => b.skor - a.skor);
 
-        // Kunci 1 slot wajib POD 3D / Hot 3D untuk Pair Tindihan Draw -7 (⚡)
         if (drawPairTindihan.length > 0 && !hasil3DHot.slice(0, 3).some(x => x.padanDrawTindihan)) {
             const idxAda = hasil3DHot.findIndex(x => x.padanDrawTindihan);
             if (idxAda !== -1) {
@@ -1315,38 +1180,21 @@ class EnjinDwiCartaToto {
             } else {
                 const calonDraw7 = semuaSusun.find(x => x.padanDrawTindihan && !sudahDipakai.has(x.norm));
                 if (calonDraw7) {
-                    if (hasil3DHot.length >= 4) {
-                        const dibuang = hasil3DHot.pop();
-                        if (dibuang) sudahDipakai.delete(dibuang.norm);
-                    }
+                    if (hasil3DHot.length >= 4) { const dibuang = hasil3DHot.pop(); if (dibuang) sudahDipakai.delete(dibuang.norm); }
                     hasil3DHot.splice(Math.min(2, hasil3DHot.length), 0, calonDraw7);
                     sudahDipakai.add(calonDraw7.norm);
                 }
             }
         }
 
-        const calonSolid = semuaSusun
-            .filter(x => !sudahDipakai.has(x.norm) && x.lulusLaluanSolid)
-            .map(x => ({ ...x, isSolidBayangan: true }));
-
-        const kiraanDigitSolid = Array(10).fill(0);
-        const opsiSolid = {
-            hadBiasa: 3,
-            lockDigit: lockDominan,
-            hadLock: 4,
-            hadJurang: 4.5,
-            sudahAdaGlobal: sudahDipakai,
-            kiraanDigitGlobal: kiraanDigitSolid
-        };
-
-        const pilihSolidZ1 = this.tapisSlotPintar(calonSolid.filter(x => x.isZon1), 1, opsiSolid);
-        const pilihSolidZ2 = this.tapisSlotPintar(calonSolid.filter(x => x.isZon2), 1, opsiSolid);
-
-        let hasil3DNormal = [...pilihSolidZ1, ...pilihSolidZ2];
+        const calonSolid = semuaSusun.filter(x => !sudahDipakai.has(x.norm) && x.lulusLaluanSolid).map(x => ({ ...x, isSolidBayangan: true }));
+        const opsiSolid = { hadBiasa: 3, lockDigit: lockDominan, hadLock: 4, hadJurang: 4.5, sudahAdaGlobal: sudahDipakai, kiraanDigitGlobal: Array(10).fill(0) };
+        let hasil3DNormal = [
+            ...this.tapisSlotPintar(calonSolid.filter(x => x.isZon1), 1, opsiSolid),
+            ...this.tapisSlotPintar(calonSolid.filter(x => x.isZon2), 1, opsiSolid)
+        ];
         if (hasil3DNormal.length < 2) {
-            hasil3DNormal = [...hasil3DNormal, ...this.tapisSlotPintar(
-                calonSolid.length ? calonSolid : semuaSusun, 2 - hasil3DNormal.length, opsiSolid
-            )];
+            hasil3DNormal = [...hasil3DNormal, ...this.tapisSlotPintar(calonSolid.length ? calonSolid : semuaSusun, 2 - hasil3DNormal.length, opsiSolid)];
         }
         hasil3DNormal.sort((a, b) => b.skor - a.skor);
 
@@ -1386,12 +1234,11 @@ class EnjinDwiCartaToto {
 
         const drawPairTindihan = drawMinus7 ? drawMinus7.pairTindihan : [];
         const drawPairTeras = drawMinus7 ? drawMinus7.pairTeras : [];
+        const setCantumanDraw7 = new Set(drawMinus7?.cantumanF4D || []);
 
         const kiraSimbolHot = (h3) =>
-            (h3.dalamMDB ? 1 : 0) +
-            (h3.dalam4x4 ? 1 : 0) +
-            ((h3.jenisBayangCermin || h3.dalamBayang3x3 || h3.dalamNotaBayang) ? 1 : 0) +
-            (h3.dalamNota ? 1 : 0);
+            (h3.dalamMDB ? 1 : 0) + (h3.dalam4x4 ? 1 : 0) +
+            ((h3.jenisBayangCermin || h3.dalamBayang3x3 || h3.dalamNotaBayang) ? 1 : 0) + (h3.dalamNota ? 1 : 0);
 
         const hari = tarikhObj.getDay();
         const semakNisbahToto = (str4) => {
@@ -1405,8 +1252,7 @@ class EnjinDwiCartaToto {
             const norm = str4.split('').sort().join('');
             if (operatorMode === "TOTO" && !semakNisbahToto(norm)) return;
 
-            const digitArr = norm.split('');
-            const digitUnik = new Set(digitArr);
+            const digitArr = norm.split(''), digitUnik = new Set(digitArr);
             if (digitUnik.size < 4) return;
 
             const padanMDB = digitArr.filter(ch => setDigitMDB.has(ch)).length;
@@ -1414,17 +1260,19 @@ class EnjinDwiCartaToto {
             const padanBayanganPodium = konteksAnjakan.bayanganPodiumSet.has(norm);
             const padanO9 = konteksAnjakan.o9.iboxSet.has(norm);
             const padanB3 = konteksAnjakan.baris3Set.has(norm);
+            const padanCantumanDraw7 = setCantumanDraw7.has(norm);
 
             if (padanMDB < 2) return;
-            if (padanMDB === 2 && !padanBayanganPodium && !padanO9) return;
-            if (padanMDB === 3 && !adaPelengkapPlus5 && !padanBayanganPodium && !padanO9) return;
+            if (padanMDB === 2 && !padanBayanganPodium && !padanO9 && !padanCantumanDraw7) return;
+            if (padanMDB === 3 && !adaPelengkapPlus5 && !padanBayanganPodium && !padanO9 && !padanCantumanDraw7) return;
 
             const adaPaksiMDB = digitUnik.has(paksiStr);
             const padanUtamaNota = setNotaUtama ? digitArr.filter(ch => setNotaUtama.has(ch)).length : 0;
             const padanNotaBayang = setNotaBayangan ? digitArr.filter(ch => setNotaBayangan.has(ch)).length : 0;
             const adaHilangNota = digitArr.some(ch => setHilangNota.has(ch));
 
-            const padanDrawTindihan = drawPairTindihan.some(p => norm.includes(p[0]) && norm.includes(p[1]));
+            const padanDrawTindihan = drawPairTindihan.some(p => this.padanPairDalamNombor(norm, p));
+            const padanDrawTeras = drawPairTeras.some(p => this.padanPairDalamNombor(norm, p));
             const dariKotakTarikh = setKotakTarikh.has(norm);
             const dariKotak4x4 = setKotak4x4Jambatan.has(norm) || setKotak4x4Semua.has(norm);
 
@@ -1432,17 +1280,14 @@ class EnjinDwiCartaToto {
             const hotPadanList = hasil3DHot.filter(h3 => h3.norm.split('').every(ch => norm.includes(ch)));
             const padanHot3D = hotPadanList.length > 0;
             const padanSolid3D = hasil3DNormal.some(s3 => s3.norm.split('').every(ch => norm.includes(ch)));
-            const lulusUlangMDB = (dariKotakTarikh || padanHot3D || padanSolid3D || dariKotak4x4 || padanUtamaNota >= 3);
-            if (isUlangRekod && !lulusUlangMDB) return;
+            if (isUlangRekod && !(dariKotakTarikh || padanHot3D || padanSolid3D || dariKotak4x4 || padanUtamaNota >= 3 || padanCantumanDraw7)) return;
 
-            const padanHotZon2 = hotPadanList.some(h3 => h3.isZon2);
-            const isZon2 = padanHotZon2 || (!adaPaksiMDB && (
+            const isZon2 = hotPadanList.some(h3 => h3.isZon2) || (!adaPaksiMDB && (
                 padanUtamaNota >= 3 || padanNotaBayang >= 3 || (padanUtamaNota >= 2 && adaHilangNota)
             ));
             const isZon1 = !isZon2;
 
             let skor = bonusAsal;
-
             if (padanMDB === 4) skor += isSolo ? 9.5 : 6.0;
             else if (adaPelengkapPlus5 && isZon2) skor += 6.0;
             else if (adaPelengkapPlus5) skor += 3.5;
@@ -1451,10 +1296,8 @@ class EnjinDwiCartaToto {
             if (setKotak4x4Jambatan.has(norm)) skor += 5.5;
             else if (setKotak4x4Semua.has(norm)) skor += 3.2;
 
-            const padanTeras = digitArr.filter(ch => setDigitTeras.has(ch)).length;
-            const padanBayang = m3x3Bayangan ? digitArr.filter(ch => setDigitBayang.has(ch)).length : 0;
-            if (padanTeras === 4) skor += isSolo ? 3.5 : 5.0;
-            if (padanBayang === 4) skor += 3.5;
+            if (digitArr.filter(ch => setDigitTeras.has(ch)).length === 4) skor += isSolo ? 3.5 : 5.0;
+            if (m3x3Bayangan && digitArr.filter(ch => setDigitBayang.has(ch)).length === 4) skor += 3.5;
 
             if (setNotaUtama) {
                 if (isZon2) {
@@ -1480,15 +1323,13 @@ class EnjinDwiCartaToto {
                 }
             });
             skor += bonusSimbolMaks;
-
-            hasil3DNormal.forEach((s3) => {
-                if (s3.norm.split('').every(ch => norm.includes(ch))) skor += 6.0;
-            });
+            hasil3DNormal.forEach(s3 => { if (s3.norm.split('').every(ch => norm.includes(ch))) skor += 6.0; });
 
             const tagAnjakan = [];
             if (padanO9) { skor += 4.0; tagAnjakan.push("O+9"); }
             if (padanB3) { skor += 2.5; tagAnjakan.push("B+3"); }
             if (padanBayanganPodium) { skor += 4.5; tagAnjakan.push("Bay5Pod"); }
+            if (padanCantumanDraw7) { skor += 5.0; tagAnjakan.push("⚡×Teras"); }
 
             const infoStruktur = this.skorStrukturF4D(norm, konteksAnjakan.setDigitPodium);
             skor += infoStruktur.skor;
@@ -1506,87 +1347,59 @@ class EnjinDwiCartaToto {
 
             const bilPlus5 = this.kiraPasanganPlus5(norm);
             const punyaPlus5 = bilPlus5 >= 1;
-            const punyaCermin9 = this.adaPasanganCermin9(norm);
             if (punyaPlus5) { skor += 2.8; if (bilPlus5 >= 2) skor += 1.4; }
-            else if (punyaCermin9) skor += 1.8;
+            else if (this.adaPasanganCermin9(norm)) skor += 1.8;
 
-            if (paksi1D && digitUnik.has(String(paksi1D.paksi))) {
-                if (paksi1D.digitRakanAktif.some(r => digitUnik.has(String(r)))) skor += 1.8;
-            }
+            if (paksi1D && digitUnik.has(String(paksi1D.paksi)) && paksi1D.digitRakanAktif.some(r => digitUnik.has(String(r)))) skor += 1.8;
 
+            // Tiada else-if: calon yang bawa kedua-dua ⚡ & Pair Teras dapat bonus penuh
             if (padanDrawTindihan) skor += 5.5;
-            else if (drawPairTeras.some(p => norm.includes(p[0]) && norm.includes(p[1]))) skor += 2.0;
-
+            if (padanDrawTeras) skor += 2.5;
             if (isUlangRekod && !dariKotakTarikh) skor -= 3.5;
 
             const rekod = peta4D.get(norm);
             if (!rekod || skor > rekod.skor) {
                 peta4D.set(norm, {
-                    nombor: norm,
-                    shadowPaksi: this.janaShadowPaksi(norm, paksiStr, eBayangStr),
-                    skor: Number(skor.toFixed(2)),
-                    isZon1,
-                    isZon2,
-                    padanSolid3D,
-                    jumlahDigit: infoStruktur.jumlah,
-                    catatanStruktur: infoStruktur.catatan,
-                    tagAnjakan,
-                    padanO9,
-                    padanBayanganPodium,
-                    padanDrawTindihan,
-                    adaBayanganDalaman: punyaPlus5,
-                    dariKotak4x4,
-                    dariKotakTarikh,
-                    dariDigitUnik,
-                    adaPelengkapPlus5,
-                    isUlangRekod,
-                    jenisPengikatD: jenisPengikatD || (rekod ? rekod.jenisPengikatD : "")
+                    nombor: norm, shadowPaksi: this.janaShadowPaksi(norm, paksiStr, eBayangStr),
+                    skor: Number(skor.toFixed(2)), isZon1, isZon2, padanSolid3D,
+                    jumlahDigit: infoStruktur.jumlah, catatanStruktur: infoStruktur.catatan,
+                    tagAnjakan, padanO9, padanBayanganPodium, padanDrawTindihan, padanCantumanDraw7,
+                    adaBayanganDalaman: punyaPlus5, dariKotak4x4, dariKotakTarikh, dariDigitUnik,
+                    adaPelengkapPlus5, isUlangRekod, jenisPengikatD: jenisPengikatD || (rekod ? rekod.jenisPengikatD : "")
                 });
             }
         };
 
         [...hasil3DHot, ...hasil3DNormal].forEach((item3, idx) => {
-            const bonus3 = idx < 4 ? 6.0 : 5.5;
-            const terasStr = item3.norm;
+            const bonus3 = idx < 4 ? 6.0 : 5.5, terasStr = item3.norm;
             terasStr.split('').map(Number).forEach(d => {
-                const calonCermin = [
+                [
                     [String(this.bayanganDigit(d, mirrorMode)), 2.0, "Bayangan Aktif"],
                     [String(this.indeksPlus5(d)), 2.0, "Bayangan +5"],
                     [String(this.MIRROR_MAPS.MISTIK_LAMA.map[d]), 1.5, "Mistik Lama"],
                     [String(this.MIRROR_MAPS.MISTIK_BARU.map[d]), 1.5, "Mistik Baru"],
                     [String(this.MIRROR_MAPS.CERMIN_9.map[d]), 1.5, "Cermin 9"],
                     [String(this.MIRROR_MAPS.CERMIN_10_LOSHU.map[d]), 1.5, "Lo Shu"]
-                ];
-                calonCermin.forEach(([dC, b, lbl]) => {
-                    if (!terasStr.includes(dC)) daftar4D(terasStr + dC, bonus3 + b, lbl);
-                });
+                ].forEach(([dC, b, lbl]) => { if (!terasStr.includes(dC)) daftar4D(terasStr + dC, bonus3 + b, lbl); });
             });
-
             [...missing, ...kunciUtama, ...(matriksTarikh?.pelengkapPlus5 || []), ...(cartaNota?.hilangUtama || [])].forEach(m => {
                 const mStr = String(m);
                 if (!terasStr.includes(mStr)) daftar4D(terasStr + mStr, bonus3 + 2.5, "Missing / Kunci / ±7");
             });
         });
 
-        konteksAnjakan.bayanganPodiumSet.forEach(normB5 => {
-            if (new Set(normB5.split('')).size === 4) daftar4D(normB5, 4.0, "Bayangan +5 Podium");
-        });
-        konteksAnjakan.o9.iboxSet.forEach(normO9 => {
-            if (new Set(normO9.split('')).size === 4) daftar4D(normO9, 3.0, "Grid +9 Pola O");
-        });
+        setCantumanDraw7.forEach(normC => { if (new Set(normC.split('')).size === 4) daftar4D(normC, 5.5, "Cantuman ⚡×Teras"); });
+        konteksAnjakan.bayanganPodiumSet.forEach(normB5 => { if (new Set(normB5.split('')).size === 4) daftar4D(normB5, 4.0, "Bayangan +5 Podium"); });
+        konteksAnjakan.o9.iboxSet.forEach(normO9 => { if (new Set(normO9.split('')).size === 4) daftar4D(normO9, 3.0, "Grid +9 Pola O"); });
 
         if (setNotaUtama) {
-            const irisMdbNotaTanpaPaksi = [...setDigitMDB].filter(d => d !== paksiStr && setNotaUtama.has(d));
-            if (irisMdbNotaTanpaPaksi.length >= 4) {
-                this.janaKombinasi(irisMdbNotaTanpaPaksi, 4).forEach(komb => daftar4D(komb.join(''), 6.5, "Silang Penuh MDB × C±7"));
-            }
-            if (irisMdbNotaTanpaPaksi.length >= 3) {
+            const iris = [...setDigitMDB].filter(d => d !== paksiStr && setNotaUtama.has(d));
+            if (iris.length >= 4) this.janaKombinasi(iris, 4).forEach(komb => daftar4D(komb.join(''), 6.5, "Silang Penuh MDB × C±7"));
+            if (iris.length >= 3) {
                 const pengikatLuar = [...new Set([...setPelengkapPlus5, ...setHilangNota])];
-                this.janaKombinasi(irisMdbNotaTanpaPaksi, 3).forEach(komb3 => {
+                this.janaKombinasi(iris, 3).forEach(komb3 => {
                     const base3 = komb3.join('');
-                    pengikatLuar.forEach(dLuar => {
-                        if (!base3.includes(dLuar)) daftar4D(base3 + dLuar, 5.8, "Silang MDB×C±7 + Pelengkap/Hilang");
-                    });
+                    pengikatLuar.forEach(dLuar => { if (!base3.includes(dLuar)) daftar4D(base3 + dLuar, 5.8, "Silang MDB×C±7 + Pelengkap/Hilang"); });
                 });
             }
         }
@@ -1594,53 +1407,26 @@ class EnjinDwiCartaToto {
         if (kotakTarikh?.kotak4D) kotakTarikh.kotak4D.forEach(k => daftar4D(k.nombor, 5.0, "Kotak 2×2 MDB"));
         if (kotak4x4?.kotak4D) kotak4x4.kotak4D.forEach(k => daftar4D(k.nombor, k.isJambatan ? 5.0 : 3.0, "Kotak 4×4"));
         if (cartaDigitUnik?.setKotak4D) cartaDigitUnik.setKotak4D.forEach(normBox => daftar4D(normBox, 3.5, "Carta Unik"));
-
-        setRekodSudahKeluar.forEach(normLama => {
-            if (normLama.length === 4 && new Set(normLama.split('')).size === 4) {
-                daftar4D(normLama, 2.0, "Ulang Aktif MDB ↻");
-            }
-        });
+        setRekodSudahKeluar.forEach(normLama => { if (normLama.length === 4 && new Set(normLama.split('')).size === 4) daftar4D(normLama, 2.0, "Ulang Aktif MDB ↻"); });
 
         let senaraiCalon = Array.from(peta4D.values()).sort((a, b) => b.skor - a.skor).slice(0, 120);
-
         if (enableHeatTegak && matriksKedudukan) {
             senaraiCalon = senaraiCalon.map(item => {
                 const infoTegak = this.susunTegak4D(item.nombor, matriksKedudukan, heatPairsMap || new Map(), operatorMode);
                 const bonusHeat = Math.min(infoTegak.pairPanasPadan.length * 2.0, 4.0);
                 const isO9Tegak = konteksAnjakan.o9.tegakSet.has(infoTegak.tegak);
-                const tagBaru = isO9Tegak
-                    ? [...item.tagAnjakan.filter(t => t !== "O+9"), "O+9T"]
-                    : item.tagAnjakan;
-                return {
-                    ...item,
-                    skor: Number((item.skor + bonusHeat + (isO9Tegak ? 3.0 : 0)).toFixed(2)),
-                    tegak: infoTegak.tegak,
-                    pairPanasPadan: infoTegak.pairPanasPadan,
-                    tagAnjakan: tagBaru
-                };
+                const tagBaru = isO9Tegak ? [...item.tagAnjakan.filter(t => t !== "O+9"), "O+9T"] : item.tagAnjakan;
+                return { ...item, skor: Number((item.skor + bonusHeat + (isO9Tegak ? 3.0 : 0)).toFixed(2)), tegak: infoTegak.tegak, pairPanasPadan: infoTegak.pairPanasPadan, tagAnjakan: tagBaru };
             }).sort((a, b) => b.skor - a.skor);
         }
 
-        const sudahAda4D = new Set();
-        const kiraanDigitGlobal = Array(10).fill(0);
-        const opsiSlot = {
-            hadBiasa: 3,
-            lockDigit: lockDominan,
-            hadLock: 3,
-            hadKeras: true,
-            sudahAdaGlobal: sudahAda4D,
-            kiraanDigitGlobal
-        };
-
-        const pilih4DZ1 = this.tapisSlotPintar(senaraiCalon.filter(x => x.isZon1), 2, opsiSlot);
-        const pilih4DZ2 = this.tapisSlotPintar(senaraiCalon.filter(x => x.isZon2), 2, opsiSlot);
-        const pilih4DSolid = this.tapisSlotPintar(senaraiCalon.filter(x => x.padanSolid3D), 1, opsiSlot);
-
-        let hasilGabung = [...pilih4DZ1, ...pilih4DZ2, ...pilih4DSolid];
-        if (hasilGabung.length < 5) {
-            hasilGabung = [...hasilGabung, ...this.tapisSlotPintar(senaraiCalon, 5 - hasilGabung.length, opsiSlot)];
-        }
-
+        const opsiSlot = { hadBiasa: 3, lockDigit: lockDominan, hadLock: 3, hadKeras: true, sudahAdaGlobal: new Set(), kiraanDigitGlobal: Array(10).fill(0) };
+        let hasilGabung = [
+            ...this.tapisSlotPintar(senaraiCalon.filter(x => x.isZon1), 2, opsiSlot),
+            ...this.tapisSlotPintar(senaraiCalon.filter(x => x.isZon2), 2, opsiSlot),
+            ...this.tapisSlotPintar(senaraiCalon.filter(x => x.padanSolid3D), 1, opsiSlot)
+        ];
+        if (hasilGabung.length < 5) hasilGabung = [...hasilGabung, ...this.tapisSlotPintar(senaraiCalon, 5 - hasilGabung.length, opsiSlot)];
         return hasilGabung.sort((a, b) => b.skor - a.skor);
     }
 
@@ -1650,38 +1436,28 @@ class EnjinDwiCartaToto {
         enableCermin, drawMinus7, enableHeatTegak, matriksKedudukan, heatPairsMap,
         hasil2D = [], senaraiPodium = []
     ) {
-        const petaKembarTeras = new Map();
-        const petaKembarJambatan = new Map();
+        const petaKembarTeras = new Map(), petaKembarJambatan = new Map();
         const konteksAnjakan = this.sediakanKonteksAnjakan(senaraiPodium);
-
-        const setHilang = new Set(missing.map(String));
-        const setKunciUtama = new Set(kunciUtama.map(String));
-        const setBazi = new Set((bazi?.digit || []).map(String));
-        const setPelengkapPlus5 = new Set((matriksTarikh?.pelengkapPlus5 || []).map(String));
+        const setHilang = new Set(missing.map(String)), setKunciUtama = new Set(kunciUtama.map(String));
+        const setBazi = new Set((bazi?.digit || []).map(String)), setPelengkapPlus5 = new Set((matriksTarikh?.pelengkapPlus5 || []).map(String));
         const setDigitMDB = new Set((matriksTarikh?.grid || []).flat().map(String));
         const lockStr = (lockDominan !== null && lockDominan !== undefined) ? String(lockDominan) : "";
 
         const senaraiGridAktif = [matriksTarikh.grid, m4x4, m3x3Teras];
         if (enableCermin && m3x3Bayangan) senaraiGridAktif.push(m3x3Bayangan);
-        if (cartaNota) {
-            senaraiGridAktif.push(cartaNota.gridUtama);
-            if (enableCermin) senaraiGridAktif.push(cartaNota.gridBayangan);
-        }
+        if (cartaNota) { senaraiGridAktif.push(cartaNota.gridUtama); if (enableCermin) senaraiGridAktif.push(cartaNota.gridBayangan); }
         const setUlangCarta = this.kesanDigitBerulangCarta(senaraiGridAktif);
         const setUlangDraw = new Set(drawMinus7?.digitUlangDraw || []);
         const drawPairTindihan = drawMinus7 ? drawMinus7.pairTindihan : [];
+        const drawPairTeras = drawMinus7 ? drawMinus7.pairTeras : [];
 
-        // === SUMBER A (SLOT 1-2): KEMBAR DARIPADA TERAS HOT & SOLID 3D ===
         [...hasil3DHot, ...hasil3DNormal].forEach((item3, idx) => {
             const dUnik = [...new Set(item3.norm.split(''))];
             if (dUnik.length !== 3) return;
             const penuhMDB = dUnik.every(d => setDigitMDB.has(d));
-
             dUnik.forEach(dup => {
                 const norm = (item3.norm + dup).split('').sort().join('');
-                let skor = item3.skor * 0.65 + (idx < 4 ? 6.5 : 4.5);
-                if (penuhMDB) skor += 4.5;
-
+                let skor = item3.skor * 0.65 + (idx < 4 ? 6.5 : 4.5) + (penuhMDB ? 4.5 : 0);
                 const sebabKembar = [];
                 if (setHilang.has(dup)) { skor += 3.5; sebabKembar.push("Missing"); }
                 if (dup === lockStr) { skor += 3.0; sebabKembar.push("Lock"); }
@@ -1700,91 +1476,82 @@ class EnjinDwiCartaToto {
                     skor += freq >= 40 ? 5.0 : 2.5;
                     sebabKembar.push(`Heat ${pairKembar}`);
                 }
-
                 const punyaPlus5 = this.adaPasanganPlus5(norm);
                 if (punyaPlus5) skor += 2.5;
-
-                const padanDrawTindihan = drawPairTindihan.some(p => norm.includes(p[0]) && norm.includes(p[1]));
+                const padanDrawTindihan = drawPairTindihan.some(p => this.padanPairDalamNombor(norm, p));
                 if (padanDrawTindihan) skor += 5.0;
+                if (drawPairTeras.some(p => this.padanPairDalamNombor(norm, p))) skor += 2.0;
 
                 const rekod = petaKembarTeras.get(norm);
                 if (!rekod || skor > rekod.skor) {
                     petaKembarTeras.set(norm, {
-                        nombor: norm,
-                        skor: Number(skor.toFixed(2)),
-                        terasAsal: item3.norm,
-                        isZon2: Boolean(item3.isZon2),
-                        digitKembar: dup,
-                        sebabKembar,
-                        padanDrawTindihan,
-                        adaBayanganDalaman: punyaPlus5,
-                        sumberKembar: "Teras 3D"
+                        nombor: norm, skor: Number(skor.toFixed(2)), terasAsal: item3.norm,
+                        isZon2: Boolean(item3.isZon2), digitKembar: dup, sebabKembar,
+                        padanDrawTindihan, adaBayanganDalaman: punyaPlus5, sumberKembar: "Teras 3D"
                     });
                 }
             });
         });
 
-        // === SUMBER B (SLOT 3-4): JAMBATAN 2D TERKUAT + BAYANGAN +5 PODIUM KEMBAR ===
         const top2DUnik = (hasil2D || []).map(x => x.nombor).filter(p => p.length === 2 && p[0] !== p[1]);
         for (let i = 0; i < top2DUnik.length; i++) {
             for (let j = i + 1; j < top2DUnik.length; j++) {
-                const a = top2DUnik[i], b = top2DUnik[j];
-                const gabungan = new Set([...a, ...b]);
+                const a = top2DUnik[i], b = top2DUnik[j], gabungan = new Set([...a, ...b]);
                 if (gabungan.size !== 3) continue;
-
                 const asas3D = [...gabungan].sort().join('');
                 [...gabungan].forEach(dup => {
                     if (!setKunciUtama.has(dup) && !setHilang.has(dup) && dup !== lockStr) return;
-
                     const norm = (asas3D + dup).split('').sort().join('');
                     let skor = (24 - (i + j)) * 0.95;
                     const sebabKembar = [`2D(${a}+${b})`];
-
                     if (setKunciUtama.has(dup)) { skor += 4.0; sebabKembar.push("Kunci"); }
                     if (setHilang.has(dup)) { skor += 3.0; sebabKembar.push("Missing"); }
                     if (dup === lockStr) { skor += 2.5; sebabKembar.push("Lock"); }
                     if (konteksAnjakan.o9.iboxSet.has(norm)) { skor += 4.0; sebabKembar.push("O+9"); }
                     if (konteksAnjakan.bayanganPodiumSet.has(norm)) { skor += 4.5; sebabKembar.push("Bay5Pod"); }
-
                     const punyaPlus5 = this.adaPasanganPlus5(norm);
                     if (punyaPlus5) skor += 2.5;
-
-                    const padanDrawTindihan = drawPairTindihan.some(p => norm.includes(p[0]) && norm.includes(p[1]));
+                    const padanDrawTindihan = drawPairTindihan.some(p => this.padanPairDalamNombor(norm, p));
                     if (padanDrawTindihan) skor += 4.5;
-
                     const rekod = petaKembarJambatan.get(norm);
                     if (!rekod || skor > rekod.skor) {
                         petaKembarJambatan.set(norm, {
-                            nombor: norm,
-                            skor: Number(skor.toFixed(2)),
-                            terasAsal: asas3D,
-                            digitKembar: dup,
-                            sebabKembar,
-                            padanDrawTindihan,
-                            adaBayanganDalaman: punyaPlus5,
-                            sumberKembar: "Jambatan 2D"
+                            nombor: norm, skor: Number(skor.toFixed(2)), terasAsal: asas3D,
+                            digitKembar: dup, sebabKembar, padanDrawTindihan, adaBayanganDalaman: punyaPlus5, sumberKembar: "Jambatan 2D"
                         });
                     }
                 });
             }
         }
 
+        (drawMinus7?.cantumanF4D || []).forEach(normC => {
+            const unikC = [...new Set(normC.split(''))];
+            if (unikC.length !== 3) return;
+            const kiraC = {};
+            let dup = normC[0];
+            normC.split('').forEach(ch => { kiraC[ch] = (kiraC[ch] || 0) + 1; if (kiraC[ch] === 2) dup = ch; });
+            const punyaPlus5 = this.adaPasanganPlus5(normC);
+            const skor = 24.5 + (setKunciUtama.has(dup) ? 3.0 : 0) + (setHilang.has(dup) ? 2.5 : 0) + (punyaPlus5 ? 2.5 : 0);
+            const rekod = petaKembarJambatan.get(normC);
+            if (!rekod || skor > rekod.skor) {
+                petaKembarJambatan.set(normC, {
+                    nombor: normC, skor: Number(skor.toFixed(2)), terasAsal: unikC.sort().join(''),
+                    digitKembar: dup, sebabKembar: ["Cantuman ⚡×Teras"], padanDrawTindihan: true,
+                    adaBayanganDalaman: punyaPlus5, sumberKembar: "⚡×Teras"
+                });
+            }
+        });
+
         konteksAnjakan.bayanganPodiumKembar.forEach(bk => {
-            const norm = bk.norm;
-            const punyaPlus5 = this.adaPasanganPlus5(norm);
-            const padanDrawTindihan = drawPairTindihan.some(p => norm.includes(p[0]) && norm.includes(p[1]));
+            const norm = bk.norm, punyaPlus5 = this.adaPasanganPlus5(norm);
+            const padanDrawTindihan = drawPairTindihan.some(p => this.padanPairDalamNombor(norm, p));
             const skor = 22.0 + (setKunciUtama.has(bk.digitKembar) ? 3.0 : 0) + (punyaPlus5 ? 2.5 : 0);
             const rekod = petaKembarJambatan.get(norm);
             if (!rekod || skor > rekod.skor) {
                 petaKembarJambatan.set(norm, {
-                    nombor: norm,
-                    skor: Number(skor.toFixed(2)),
-                    terasAsal: [...new Set(norm.split(''))].sort().join(''),
-                    digitKembar: bk.digitKembar,
-                    sebabKembar: [`Bay5(${bk.asal})`],
-                    padanDrawTindihan,
-                    adaBayanganDalaman: punyaPlus5,
-                    sumberKembar: "Bayang +5 Podium"
+                    nombor: norm, skor: Number(skor.toFixed(2)), terasAsal: [...new Set(norm.split(''))].sort().join(''),
+                    digitKembar: bk.digitKembar, sebabKembar: [`Bay5(${bk.asal})`],
+                    padanDrawTindihan, adaBayanganDalaman: punyaPlus5, sumberKembar: "Bayang +5 Podium"
                 });
             }
         });
@@ -1797,10 +1564,8 @@ class EnjinDwiCartaToto {
                 const bonusHeat = Math.min(infoTegak.pairPanasPadan.length * 2.0, 4.0);
                 const isO9Tegak = konteksAnjakan.o9.tegakSet.has(infoTegak.tegak);
                 return {
-                    ...item,
-                    skor: Number((item.skor + bonusHeat + (isO9Tegak ? 3.0 : 0)).toFixed(2)),
-                    tegak: infoTegak.tegak,
-                    pairPanasPadan: infoTegak.pairPanasPadan,
+                    ...item, skor: Number((item.skor + bonusHeat + (isO9Tegak ? 3.0 : 0)).toFixed(2)),
+                    tegak: infoTegak.tegak, pairPanasPadan: infoTegak.pairPanasPadan,
                     sebabKembar: isO9Tegak ? [...item.sebabKembar, "O+9T"] : item.sebabKembar
                 };
             }).sort((a, b) => b.skor - a.skor);
@@ -1808,54 +1573,27 @@ class EnjinDwiCartaToto {
 
         const senaraiTeras = susunTegakSenarai(Array.from(petaKembarTeras.values()));
         const senaraiJambatan = susunTegakSenarai(Array.from(petaKembarJambatan.values()));
-
-        const hasilTop4 = [];
-        const gunaNombor = new Set();
-        const terasDipakai = new Set();
-        const kembarDipakai = new Set();
+        const hasilTop4 = [], gunaNombor = new Set(), terasDipakai = new Set(), kembarDipakai = new Set();
 
         const cubaTambah = (item, wajibUnikKembar = true) => {
             if (!item || gunaNombor.has(item.nombor)) return false;
             if (wajibUnikKembar && (terasDipakai.has(item.terasAsal) || kembarDipakai.has(item.digitKembar))) return false;
-            hasilTop4.push(item);
-            gunaNombor.add(item.nombor);
-            terasDipakai.add(item.terasAsal);
-            kembarDipakai.add(item.digitKembar);
+            hasilTop4.push(item); gunaNombor.add(item.nombor); terasDipakai.add(item.terasAsal); kembarDipakai.add(item.digitKembar);
             return true;
         };
 
         cubaTambah(senaraiTeras.find(x => !x.isZon2), true);
         cubaTambah(senaraiTeras.find(x => x.isZon2), true);
-        for (const item of senaraiTeras) {
-            if (hasilTop4.length >= 2) break;
-            cubaTambah(item, true);
-        }
-
-        for (const item of senaraiJambatan) {
-            if (hasilTop4.length >= 4) break;
-            cubaTambah(item, true);
-        }
-
-        for (const item of [...senaraiJambatan, ...senaraiTeras]) {
-            if (hasilTop4.length >= 4) break;
-            cubaTambah(item, false);
-        }
-
+        for (const item of senaraiTeras) { if (hasilTop4.length >= 2) break; cubaTambah(item, true); }
+        for (const item of senaraiJambatan) { if (hasilTop4.length >= 4) break; cubaTambah(item, true); }
+        for (const item of [...senaraiJambatan, ...senaraiTeras]) { if (hasilTop4.length >= 4) break; cubaTambah(item, false); }
         return hasilTop4;
     }
 
     jana({
-        operatorMode = "GDLOTTO",
-        mirrorMode = "INDEX_PLUS5",
-        noInduk = "3836",
-        drawDate = "",
-        drawNoRaw = "",
-        historyRaw = "",
-        heatPairsRaw = "",
-        enableCermin = true,
-        enableCartaPlusMinus7 = true,
-        enableDrawMinus7 = true,
-        enableHeatTegak = true
+        operatorMode = "GDLOTTO", mirrorMode = "INDEX_PLUS5", noInduk = "3836",
+        drawDate = "", drawNoRaw = "", historyRaw = "", heatPairsRaw = "",
+        enableCermin = true, enableCartaPlusMinus7 = true, enableDrawMinus7 = true, enableHeatTegak = true
     }) {
         const bersihInduk = (noInduk || "").replace(/\D/g, "").padStart(4, "0").slice(0, 4);
         const tarikhObj = this.parseTarikh(drawDate);
@@ -1864,21 +1602,16 @@ class EnjinDwiCartaToto {
         const infoCermin = this.dapatkanInfoCermin(mirrorMode);
         const indukBayangan = enableCermin ? this.cerminkanString(bersihInduk, mirrorMode) : null;
 
-        const drawEfektif = (operatorMode === "GDLOTTO" && !drawNoRaw.trim())
-            ? this.kiraNoCabutanGD(tarikhObj)
-            : drawNoRaw;
-
+        const drawEfektif = (operatorMode === "GDLOTTO" && !drawNoRaw.trim()) ? this.kiraNoCabutanGD(tarikhObj) : drawNoRaw;
         const heatPairsMap = enableHeatTegak ? this.parseHeatPairs(heatPairsRaw) : new Map();
         const matriksKedudukan = enableHeatTegak ? this.binaMatriksKedudukan(bersihInduk, historyArr, operatorMode) : null;
 
         const jawa = this.dapatkanKalendarJawa(tarikhObj);
         const bazi = this.dapatkanElemenBazi(tarikhObj);
         const { utama: kunciUtama, sekunder: kunciSekunder } = this.kiraKunciTarikhUtamaSekunder(tarikhObj);
-
         const matriksTarikh = this.binaMatriksTarikh(tarikhObj);
         const paksi1D = this.analisisPaksi1D(matriksTarikh);
         const kotakTarikh = this.ekstrakKotakTarikh(matriksTarikh.grid);
-
         const cartaNota = enableCartaPlusMinus7 ? this.binaCartaPlusMinus7(tarikhObj, mirrorMode) : null;
         const cartaDigitUnik = this.binaCartaDigitUnikGD(tarikhObj, drawEfektif);
         const drawMinus7 = enableDrawMinus7 ? this.kiraFormulaDrawMinus7(drawEfektif) : null;
@@ -1887,82 +1620,63 @@ class EnjinDwiCartaToto {
             bersihInduk, historyArr, kunciUtama, bazi, matriksTarikh, cartaNota, enableCermin
         );
 
-        // Carta 3 (Grid +9 / -1 · 3×4): T-1 (Podium Semalam) & T-2 (Podium 2 Hari Lepas)
         const semuaPodiumPenuh = [bersihInduk, ...historyArr].filter(s => /^\d{4}$/.test(s));
         const podiumT1 = semuaPodiumPenuh.slice(0, 3);
-        const podiumT2 = semuaPodiumPenuh.length >= 6 ? semuaPodiumPenuh.slice(3, 6) : podiumT1;
+        const podiumT2 = semuaPodiumPenuh.length >= 6 ? semuaPodiumPenuh.slice(3, 6) : [];
+        const konsensus2D = this.kiraKonsensus2D(podiumT1, podiumT2);
+
         const binaInfoGridPlus9 = (listPod, labelSumber) => {
             const g = listPod.length ? this.binaGridAnjakan(listPod, 9) : [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
-            const setAda = new Set(g.flat());
-            const hilang = [];
+            const setAda = new Set(g.flat()), hilang = [];
             for (let i = 0; i <= 9; i++) { if (!setAda.has(i)) hilang.push(i); }
             return { grid: g, podiumAsal: listPod, hilang, labelSumber };
         };
         const gridPlus9T1 = binaInfoGridPlus9(podiumT1, "T-1 (Semalam)");
-        const gridPlus9T2 = binaInfoGridPlus9(podiumT2, semuaPodiumPenuh.length >= 6 ? "T-2 (2 Hari Lepas)" : "T-1 (Semalam)");
+        const gridPlus9T2 = binaInfoGridPlus9(podiumT2.length ? podiumT2 : podiumT1, podiumT2.length ? "T-2 (2 Hari Lepas)" : "T-1 (Semalam)");
 
-        const info4x4 = this.binaCarta4x4SejarahMatrix(
-            cartaDigitUnik, matriksTarikh, missing, streakHilang, kunciUtama, bazi, mirrorMode
-        );
-        const m4x4 = info4x4.grid;
-        const kotak4x4 = this.ekstrakKotak4x4(m4x4);
-
-        const { grid: m3x3Teras, bayangan: m3x3BayanganMentah } = this.binaTeras3x3(
-            bersihInduk, jawa, bazi, kunciUtama, mirrorMode
-        );
+        const info4x4 = this.binaCarta4x4SejarahMatrix(cartaDigitUnik, matriksTarikh, missing, streakHilang, kunciUtama, bazi, mirrorMode);
+        const m4x4 = info4x4.grid, kotak4x4 = this.ekstrakKotak4x4(m4x4);
+        const { grid: m3x3Teras, bayangan: m3x3BayanganMentah } = this.binaTeras3x3(bersihInduk, jawa, bazi, kunciUtama, mirrorMode);
         const m3x3Bayangan = enableCermin ? m3x3BayanganMentah : null;
 
         const vektor2D = this.kiraVektorKoordinatGD(bersihInduk, historyArr, enableCermin, mirrorMode);
-        const setRekodSudahKeluar = new Set(
-            [bersihInduk, ...historyArr.slice(0, 14)].map(s => s.split('').sort().join(''))
-        );
+        const setRekodSudahKeluar = new Set([bersihInduk, ...historyArr.slice(0, 14)].map(s => s.split('').sort().join('')));
 
         const hasil2D = this.jana2D(
             vektor2D, missing, streakHilang, kunciUtama, kunciSekunder,
-            matriksTarikh, m4x4, paksi1D, modHari, cartaNota, enableCermin, drawMinus7, heatPairsMap
+            matriksTarikh, m4x4, paksi1D, modHari, cartaNota, enableCermin, drawMinus7, heatPairsMap, konsensus2D
         );
-
         const { hasil3DHot, hasil3DNormal } = this.susun3D(
             matriksTarikh, kotakTarikh, m4x4, kotak4x4, m3x3Teras, m3x3Bayangan,
             cartaNota, cartaDigitUnik, hasil2D, missing, streakHilang, lockDominan,
-            kunciUtama, kunciSekunder, paksi1D, modHari, enableCermin, mirrorMode,
-            drawMinus7, heatPairsMap, indukBayangan
+            kunciUtama, kunciSekunder, paksi1D, modHari, enableCermin, mirrorMode, drawMinus7, heatPairsMap, indukBayangan
         );
-
         const hasil4D = this.susun4D(
             operatorMode, tarikhObj, hasil3DHot, hasil3DNormal, hasil2D,
             missing, streakHilang, lockDominan, kunciUtama, kunciSekunder, jawa, bazi, m4x4,
             kotak4x4, m3x3Teras, m3x3Bayangan, matriksTarikh, kotakTarikh, cartaDigitUnik, paksi1D, modHari,
-            cartaNota, enableCermin, drawMinus7, mirrorMode, indukBayangan,
-            enableHeatTegak, matriksKedudukan, heatPairsMap, setRekodSudahKeluar, senaraiPodium
+            cartaNota, enableCermin, drawMinus7, mirrorMode, indukBayangan, enableHeatTegak, matriksKedudukan, heatPairsMap, setRekodSudahKeluar, senaraiPodium
         );
-
         const hasil4DKembar = this.susun4DKembar(
             operatorMode, hasil3DHot, hasil3DNormal, missing, streakHilang, lockDominan,
             kunciUtama, bazi, m4x4, matriksTarikh, m3x3Teras, m3x3Bayangan, cartaNota,
-            enableCermin, drawMinus7, enableHeatTegak, matriksKedudukan, heatPairsMap,
-            hasil2D, senaraiPodium
+            enableCermin, drawMinus7, enableHeatTegak, matriksKedudukan, heatPairsMap, hasil2D, senaraiPodium
         );
 
         const fmtShadow = (item) => (item.shadowPaksi ? `${item.nombor} (${item.shadowPaksi})` : item.nombor);
         const pod4DItem = hasil4D[0];
-        const pod4DTeks = pod4DItem
-            ? `${fmtShadow(pod4DItem)}${pod4DItem.tegak ? ` [Tegak: ${pod4DItem.tegak}]` : ""}`
-            : "-";
+        const pod4DTeks = pod4DItem ? `${fmtShadow(pod4DItem)}${pod4DItem.tegak ? ` [Tegak: ${pod4DItem.tegak}]` : ""}` : "-";
 
         return {
             operatorMode, mirrorMode, infoCermin, indukBayangan, tarikhObj, modHari, paksi1D,
             noInduk: bersihInduk, senaraiPodium, enableCermin, enableCartaPlusMinus7,
-            enableDrawMinus7, enableHeatTegak, drawMinus7, jawa, bazi, kunciUtama, kunciSekunder,
+            enableDrawMinus7, enableHeatTegak, drawMinus7, konsensus2D, jawa, bazi, kunciUtama, kunciSekunder,
             missing, streakHilang, tekananTinggi, lockDominan, info4x4, m4x4, m3x3Teras, m3x3Bayangan,
             gridPlus9T1, gridPlus9T2, cartaDigitUnik, matriksTarikh, cartaNota,
             hasil2D, hasil3DHot, hasil3DNormal, hasil4D, hasil4DKembar,
             pod: {
                 duaD: hasil2D.slice(0, 3).map(x => x.nombor),
-                tigaD: [
-                    ...hasil3DHot.slice(0, 3).map(fmtShadow),
-                    ...(hasil3DNormal[0] ? [fmtShadow(hasil3DNormal[0])] : [])
-                ],
+                tigaD: [...hasil3DHot.slice(0, 3).map(fmtShadow), ...(hasil3DNormal[0] ? [fmtShadow(hasil3DNormal[0])] : [])],
                 empatD: pod4DTeks,
                 kembar: hasil4DKembar.slice(0, 4).map(x => (x.tegak ? `${x.nombor}➔${x.tegak}` : x.nombor))
             }
@@ -2032,19 +1746,16 @@ let simpanan = muatSimpanan();
 let operatorSemasa = simpanan.operatorAktif || "GDLOTTO";
 let keputusanSemasa = null;
 let nyalaanAktif = new Map();
-let modGridPlus9 = "T2";           // "T2" (2 Hari Lepas) atau "T1" (Semalam)
-let modSorotanBerdekatan = true;   // true = 2-Lapis (Ketat 8-Arah + Jalur 2-Baris Rapat)
+let modGridPlus9 = "T2";
+let modSorotanBerdekatan = true;
 
-// Keadaan Panel 2D Manual -> 3D Tambahan
 let senaraiCalon3DManual = [];
 let modFokusTop10Manual = true;
 let statusAutoBuangManual = "";
 const setDitandaManual = new Set();
 const setDigugurManual = new Set();
 
-function salinObj(obj) {
-    return JSON.parse(JSON.stringify(obj));
-}
+function salinObj(obj) { return JSON.parse(JSON.stringify(obj)); }
 
 function formatTarikhISO(tarikhObj) {
     return `${tarikhObj.getFullYear()}-${String(tarikhObj.getMonth() + 1).padStart(2, '0')}-${String(tarikhObj.getDate()).padStart(2, '0')}`;
@@ -2052,7 +1763,6 @@ function formatTarikhISO(tarikhObj) {
 
 function selarasRekodTarikhOperator(opData, lalaiData) {
     const hasil = { ...salinObj(lalaiData), ...(opData || {}) };
-
     if (!hasil.rekodTarikh || typeof hasil.rekodTarikh !== "object") {
         hasil.rekodTarikh = salinObj(lalaiData.rekodTarikh || {});
     } else if (lalaiData.rekodTarikh) {
@@ -2062,17 +1772,14 @@ function selarasRekodTarikhOperator(opData, lalaiData) {
             }
         }
     }
-
     const semuaTersimpan = [
         ...(hasil.noInduk ? [hasil.noInduk.replace(/\D/g, "")] : []),
         ...enjin.ekstrakSejarah(hasil.history || "")
     ].filter(s => s.length === 4);
-
     if (!Array.isArray(hasil.sejarahAsas)) {
         const setBertarikh = new Set(Object.values(hasil.rekodTarikh).flat());
         hasil.sejarahAsas = semuaTersimpan.filter(n => !setBertarikh.has(n));
     }
-
     return hasil;
 }
 
@@ -2082,16 +1789,13 @@ function muatSimpanan() {
         if (!mentah) return salinObj(DATA_LALAI);
         const parsed = JSON.parse(mentah);
         return {
-            ...salinObj(DATA_LALAI),
-            ...parsed,
+            ...salinObj(DATA_LALAI), ...parsed,
             dataOperator: {
                 GDLOTTO: selarasRekodTarikhOperator(parsed.dataOperator?.GDLOTTO, DATA_LALAI.dataOperator.GDLOTTO),
                 TOTO: selarasRekodTarikhOperator(parsed.dataOperator?.TOTO, DATA_LALAI.dataOperator.TOTO)
             }
         };
-    } catch (e) {
-        return salinObj(DATA_LALAI);
-    }
+    } catch (e) { return salinObj(DATA_LALAI); }
 }
 
 function tulisSimpanan(notaRingkas = null) {
@@ -2109,9 +1813,7 @@ function kemasKiniBadgeSimpanan(notaRingkas = null) {
     if (!el) return;
     const bil = enjin.ekstrakSejarah(document.getElementById("historyInput").value).length;
     const labelOp = operatorSemasa === "GDLOTTO" ? "GD" : "Toto";
-    el.textContent = notaRingkas
-        ? `${notaRingkas} (${labelOp}: ${bil} rekod)`
-        : `Tersimpan Kekal · ${labelOp}: ${bil} rekod sejarah`;
+    el.textContent = notaRingkas ? `${notaRingkas} (${labelOp}: ${bil} rekod)` : `Tersimpan Kekal · ${labelOp}: ${bil} rekod sejarah`;
 }
 
 function simpanBorangKeMemori(opTarget = operatorSemasa, nota = null, kemasKiniAsas = false) {
@@ -2121,7 +1823,6 @@ function simpanBorangKeMemori(opTarget = operatorSemasa, nota = null, kemasKiniA
         rec.drawNo = document.getElementById("drawNoInput").value.trim();
         rec.history = document.getElementById("historyInput").value;
         rec.heatPairs = document.getElementById("heatPairsInput").value.trim();
-
         if (kemasKiniAsas) {
             const setBertarikh = new Set(Object.values(rec.rekodTarikh || {}).flat());
             const semasaList = [
@@ -2143,25 +1844,20 @@ function simpanBorangKeMemori(opTarget = operatorSemasa, nota = null, kemasKiniA
 function selarasSejarahIkutTarikh(opTarget = operatorSemasa) {
     const rec = simpanan.dataOperator[opTarget];
     if (!rec || !rec.rekodTarikh) return null;
-
     const tarikhObj = enjin.parseTarikh(document.getElementById("drawDate").value);
     const isoDipilih = formatTarikhISO(tarikhObj);
     const semuaTarikh = Object.keys(rec.rekodTarikh).sort((a, b) => b.localeCompare(a));
     if (semuaTarikh.length === 0) return null;
 
-    const layakSebelum = [];
-    const setDisembunyikan = new Set();
+    const layakSebelum = [], setDisembunyikan = new Set();
     let bilTarikhSembunyi = 0;
-
     semuaTarikh.forEach(tKey => {
         const list = rec.rekodTarikh[tKey] || [];
         if (tKey < isoDipilih) layakSebelum.push(...list);
         else { bilTarikhSembunyi++; list.forEach(n => setDisembunyikan.add(n)); }
     });
 
-    const asasTapis = (rec.sejarahAsas || []).filter(n => !setDisembunyikan.has(n));
-    const gabungan = [...layakSebelum, ...asasTapis];
-
+    const gabungan = [...layakSebelum, ...(rec.sejarahAsas || []).filter(n => !setDisembunyikan.has(n))];
     if (gabungan.length > 0) {
         document.getElementById("noInduk").value = gabungan[0];
         document.getElementById("historyInput").value = gabungan.slice(1, 120).join("\n");
@@ -2169,8 +1865,7 @@ function selarasSejarahIkutTarikh(opTarget = operatorSemasa) {
         document.getElementById("historyInput").value = "";
     }
 
-    const dd = String(tarikhObj.getDate()).padStart(2, '0');
-    const mm = String(tarikhObj.getMonth() + 1).padStart(2, '0');
+    const dd = String(tarikhObj.getDate()).padStart(2, '0'), mm = String(tarikhObj.getMonth() + 1).padStart(2, '0');
     return bilTarikhSembunyi > 0
         ? `Backtest ${dd}/${mm}/${tarikhObj.getFullYear()}: ${bilTarikhSembunyi} hari podium disembunyikan`
         : `Tarikh ${dd}/${mm}/${tarikhObj.getFullYear()}: Semua rekod podium dipulihkan`;
@@ -2182,7 +1877,6 @@ function muatOperatorKeBorang(op) {
     document.getElementById("noInduk").value = rec.noInduk || "";
     document.getElementById("historyInput").value = rec.history || "";
     document.getElementById("heatPairsInput").value = rec.heatPairs || "";
-
     const labelDraw = document.getElementById("labelDrawNo");
     if (op === "GDLOTTO") {
         if (labelDraw) labelDraw.textContent = "No. Cabutan GD (Auto Ikut Tarikh):";
@@ -2191,7 +1885,6 @@ function muatOperatorKeBorang(op) {
         if (labelDraw) labelDraw.textContent = "No. Cabutan Sports Toto (Simpanan Kekal):";
         document.getElementById("drawNoInput").value = rec.drawNo || "";
     }
-
     kemasKiniBadgeSimpanan(selarasSejarahIkutTarikh(op));
 }
 
@@ -2211,7 +1904,6 @@ function rekodPodiumBaru() {
     const p1 = document.getElementById("baru1st").value.replace(/\D/g, "");
     const p2 = document.getElementById("baru2nd").value.replace(/\D/g, "");
     const p3 = document.getElementById("baru3rd").value.replace(/\D/g, "");
-
     if (p1.length !== 4) { alert("Sila masukkan sekurang-kurangnya 1st Prize 4 digit (cth: 3836)."); return; }
     if ((p2 && p2.length !== 4) || (p3 && p3.length !== 4)) { alert("2nd dan 3rd Prize mestilah tepat 4 digit jika diisi."); return; }
 
@@ -2224,7 +1916,6 @@ function rekodPodiumBaru() {
         if (!rec.rekodTarikh || typeof rec.rekodTarikh !== "object") rec.rekodTarikh = {};
         const entriLama = Array.isArray(rec.rekodTarikh[isoTarikh]) ? rec.rekodTarikh[isoTarikh] : [];
         rec.rekodTarikh[isoTarikh] = entriHariIni;
-
         const setBuang = new Set([...entriLama, ...entriHariIni]);
         rec.sejarahAsas = (rec.sejarahAsas || []).filter(n => !setBuang.has(n));
 
@@ -2232,7 +1923,6 @@ function rekodPodiumBaru() {
         const gabungan = [];
         semuaTarikh.forEach(tKey => { if (tKey <= isoTarikh) gabungan.push(...(rec.rekodTarikh[tKey] || [])); });
         gabungan.push(...(rec.sejarahAsas || []));
-
         if (gabungan.length > 0) {
             document.getElementById("noInduk").value = gabungan[0];
             document.getElementById("historyInput").value = gabungan.slice(1, 120).join("\n");
@@ -2242,9 +1932,7 @@ function rekodPodiumBaru() {
     document.getElementById("baru1st").value = "";
     document.getElementById("baru2nd").value = "";
     document.getElementById("baru3rd").value = "";
-
-    const dd = String(tarikhObj.getDate()).padStart(2, '0');
-    const mm = String(tarikhObj.getMonth() + 1).padStart(2, '0');
+    const dd = String(tarikhObj.getDate()).padStart(2, '0'), mm = String(tarikhObj.getMonth() + 1).padStart(2, '0');
     simpanBorangKeMemori(operatorSemasa, `✓ Podium ${dd}/${mm}/${tarikhObj.getFullYear()} direkod bersih`);
     kemasKiniLangsungJikaAktif();
 }
@@ -2257,9 +1945,7 @@ function eksportSandaran() {
             kemasKiniBadgeSimpanan("✓ Sandaran disalin");
             alert("Sandaran penuh telah disalin ke clipboard.");
         }).catch(() => prompt("Salin teks sandaran di bawah:", teks));
-    } else {
-        prompt("Salin teks sandaran di bawah:", teks);
-    }
+    } else prompt("Salin teks sandaran di bawah:", teks);
 }
 
 function importSandaran() {
@@ -2269,8 +1955,7 @@ function importSandaran() {
         const parsed = JSON.parse(mentah.trim());
         if (!parsed.dataOperator) throw new Error("Format tidak sah");
         simpanan = {
-            ...salinObj(DATA_LALAI),
-            ...parsed,
+            ...salinObj(DATA_LALAI), ...parsed,
             dataOperator: {
                 GDLOTTO: selarasRekodTarikhOperator(parsed.dataOperator.GDLOTTO, DATA_LALAI.dataOperator.GDLOTTO),
                 TOTO: selarasRekodTarikhOperator(parsed.dataOperator.TOTO, DATA_LALAI.dataOperator.TOTO)
@@ -2286,9 +1971,7 @@ function importSandaran() {
         muatOperatorKeBorang(document.getElementById("operatorMode").value);
         tulisSimpanan("✓ Sandaran dipulihkan");
         kemasKiniLangsungJikaAktif();
-    } catch (e) {
-        alert("Teks sandaran tidak sah.");
-    }
+    } catch (e) { alert("Teks sandaran tidak sah."); }
 }
 
 // =============================================================================
@@ -2297,9 +1980,7 @@ function importSandaran() {
 function renderMatriks(grid, containerId) {
     const el = document.getElementById(containerId);
     if (!el || !Array.isArray(grid) || grid.length === 0) return;
-
-    const rows = grid.length;
-    const cols = Array.isArray(grid[0]) ? grid[0].length : 3;
+    const rows = grid.length, cols = Array.isArray(grid[0]) ? grid[0].length : 3;
     el.dataset.rows = String(rows);
     el.dataset.cols = String(cols);
     el.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
@@ -2310,14 +1991,12 @@ function renderMatriks(grid, containerId) {
         div.className = "cell";
         div.dataset.digit = String(val);
         div.dataset.idx = String(idx);
-
         if (containerId === "gridTarikh" && idx === 4) {
             div.dataset.isPaksiMdb = "1";
             div.dataset.paksiAsal = String(val);
             div.dataset.paksiBayang = String(enjin.indeksPlus5(val));
             div.title = `Paksi MDB Asal: ${val} (Auto-tukar ke ${enjin.indeksPlus5(val)} jika nombor uji tiada ${val})`;
         }
-
         if (containerId === "grid4x4" && idx >= 12) {
             div.dataset.isMissingRow = "1";
             div.style.border = "2px dashed #d97706";
@@ -2327,7 +2006,6 @@ function renderMatriks(grid, containerId) {
         } else {
             div.textContent = val;
         }
-
         el.appendChild(div);
     });
 }
@@ -2336,11 +2014,9 @@ function renderCartaGridPlus9() {
     if (!keputusanSemasa) return;
     const cardBayangan = document.getElementById("cardBayangan");
     if (!cardBayangan) return;
-
     cardBayangan.classList.remove("hidden");
     const info = modGridPlus9 === "T1" ? keputusanSemasa.gridPlus9T1 : keputusanSemasa.gridPlus9T2;
-    const titleB = document.getElementById("titleBayangan");
-    const subB = document.getElementById("subBayangan");
+    const titleB = document.getElementById("titleBayangan"), subB = document.getElementById("subBayangan");
 
     if (titleB) {
         titleB.innerHTML =
@@ -2358,23 +2034,16 @@ function renderCartaGridPlus9() {
             });
         }
     }
-
     renderMatriks(info.grid, "gridBayangan");
     if (subB) {
-        const asalStr = info.podiumAsal.length ? info.podiumAsal.join(" · ") : "-";
-        const hilangStr = info.hilang.length ? info.hilang.join(", ") : "Tiada";
-        subB.textContent = `${info.labelSumber} [${asalStr}] · Hilang G+9: ${hilangStr}`;
+        subB.textContent = `${info.labelSumber} [${info.podiumAsal.join(" · ") || "-"}] · Hilang G+9: ${info.hilang.join(", ") || "Tiada"}`;
     }
 }
 
-// Cari petak berdekatan: sokong Lapis 1 (Ketat 8-Arah) & Lapis 2 (Jalur 2-Baris Rapat)
 function cariSelBersambungDalamCarta(strNombor, senaraiDigitSel, rows, cols, opsi = {}) {
     const { maxDr = 1, maxDc = 1, maxSpanR = null } = opsi;
-    const L = strNombor.length;
-    const hasilIndeks = new Set();
-    if (L === 0 || senaraiDigitSel.length !== rows * cols) {
-        return { lulus: false, penuh4D: false, setIndeksPadan: hasilIndeks };
-    }
+    const L = strNombor.length, hasilIndeks = new Set();
+    if (L === 0 || senaraiDigitSel.length !== rows * cols) return { lulus: false, penuh4D: false, setIndeksPadan: hasilIndeks };
 
     const perlu = {};
     for (const ch of strNombor) perlu[ch] = (perlu[ch] || 0) + 1;
@@ -2384,16 +2053,11 @@ function cariSelBersambungDalamCarta(strNombor, senaraiDigitSel, rows, cols, ops
     for (let i = 0; i < senaraiDigitSel.length; i++) {
         if (senaraiDigitSel[i].some(d => setSasaran.has(d))) calonIdx.push(i);
     }
-    if (calonIdx.length < L) {
-        return { lulus: false, penuh4D: false, setIndeksPadan: hasilIndeks };
-    }
+    if (calonIdx.length < L) return { lulus: false, penuh4D: false, setIndeksPadan: hasilIndeks };
 
-    const setCalon = new Set(calonIdx);
-    const jiranMap = new Map();
+    const setCalon = new Set(calonIdx), jiranMap = new Map();
     calonIdx.forEach(idx => {
-        const r = Math.floor(idx / cols);
-        const c = idx % cols;
-        const jiran = [];
+        const r = Math.floor(idx / cols), c = idx % cols, jiran = [];
         for (let dr = -maxDr; dr <= maxDr; dr++) {
             for (let dc = -maxDc; dc <= maxDc; dc++) {
                 if (dr === 0 && dc === 0) continue;
@@ -2414,9 +2078,7 @@ function cariSelBersambungDalamCarta(strNombor, senaraiDigitSel, rows, cols, ops
             if (!perlu[dRoot]) continue;
             const baki = { ...perlu };
             baki[dRoot]--;
-
-            const dipilih = [root];
-            const setDipilih = new Set([root]);
+            const dipilih = [root], setDipilih = new Set([root]);
             const barisanMula = new Set((jiranMap.get(root) || []).filter(n => n > root));
 
             const cari = (tinggal, barisan) => {
@@ -2438,48 +2100,28 @@ function cariSelBersambungDalamCarta(strNombor, senaraiDigitSel, rows, cols, ops
                 sudahNegeri.add(kunciNegeri);
 
                 for (const nxt of barisan) {
-                    const digitList = senaraiDigitSel[nxt];
-                    for (const dg of digitList) {
+                    for (const dg of senaraiDigitSel[nxt]) {
                         if (baki[dg] > 0) {
-                            baki[dg]--;
-                            dipilih.push(nxt);
-                            setDipilih.add(nxt);
-
+                            baki[dg]--; dipilih.push(nxt); setDipilih.add(nxt);
                             const barisanBaru = new Set(barisan);
                             barisanBaru.delete(nxt);
-                            (jiranMap.get(nxt) || []).forEach(nb => {
-                                if (nb > root && !setDipilih.has(nb)) barisanBaru.add(nb);
-                            });
-
+                            (jiranMap.get(nxt) || []).forEach(nb => { if (nb > root && !setDipilih.has(nb)) barisanBaru.add(nb); });
                             cari(tinggal - 1, barisanBaru);
-
-                            setDipilih.delete(nxt);
-                            dipilih.pop();
-                            baki[dg]++;
+                            setDipilih.delete(nxt); dipilih.pop(); baki[dg]++;
                         }
                     }
                 }
             };
-
             cari(L - 1, barisanMula);
         }
     }
-
-    return {
-        lulus: hasilIndeks.size > 0,
-        penuh4D: L === 4 && hasilIndeks.size > 0,
-        setIndeksPadan: hasilIndeks
-    };
+    return { lulus: hasilIndeks.size > 0, penuh4D: L === 4 && hasilIndeks.size > 0, setIndeksPadan: hasilIndeks };
 }
 
 function semakPadananBebasDalamCarta(strNombor, senaraiDigitSel) {
-    const perlu = {};
+    const perlu = {}, kira = {};
     for (const ch of strNombor) perlu[ch] = (perlu[ch] || 0) + 1;
-
-    const kira = {};
-    senaraiDigitSel.forEach(dList => {
-        dList.forEach(d => { kira[d] = (kira[d] || 0) + 1; });
-    });
+    senaraiDigitSel.forEach(dList => dList.forEach(d => { kira[d] = (kira[d] || 0) + 1; }));
 
     let jumlahPadan = 0;
     const setDigitPadan = new Set();
@@ -2491,67 +2133,37 @@ function semakPadananBebasDalamCarta(strNombor, senaraiDigitSel) {
 
     const setIndeksPadan = new Set();
     if (jumlahPadan === strNombor.length) {
-        senaraiDigitSel.forEach((dList, idx) => {
-            if (dList.some(d => setDigitPadan.has(d))) setIndeksPadan.add(idx);
-        });
+        senaraiDigitSel.forEach((dList, idx) => { if (dList.some(d => setDigitPadan.has(d))) setIndeksPadan.add(idx); });
     }
-
-    return {
-        lulus: jumlahPadan === strNombor.length,
-        penuh4D: strNombor.length === 4 && jumlahPadan === 4,
-        setIndeksPadan
-    };
+    return { lulus: jumlahPadan === strNombor.length, penuh4D: strNombor.length === 4 && jumlahPadan === 4, setIndeksPadan };
 }
 
 function semakPadananDalamCarta(strNombor, senaraiDigitSel, rows, cols) {
     if (modSorotanBerdekatan) {
-        // Lapis 1: Ketat 8-Arah (bersentuhan terus)
-        const ketat = cariSelBersambungDalamCarta(strNombor, senaraiDigitSel, rows, cols, {
-            maxDr: 1, maxDc: 1, maxSpanR: null
-        });
+        const ketat = cariSelBersambungDalamCarta(strNombor, senaraiDigitSel, rows, cols, { maxDr: 1, maxDc: 1, maxSpanR: null });
         if (ketat.lulus) return ketat;
-
-        // Lapis 2: Jalur 2-Baris Rapat (selang maks 1 petak melintang, wajib dalam 2 baris bersebelahan)
-        return cariSelBersambungDalamCarta(strNombor, senaraiDigitSel, rows, cols, {
-            maxDr: 1, maxDc: 2, maxSpanR: 1
-        });
+        return cariSelBersambungDalamCarta(strNombor, senaraiDigitSel, rows, cols, { maxDr: 1, maxDc: 2, maxSpanR: 1 });
     }
     return semakPadananBebasDalamCarta(strNombor, senaraiDigitSel);
 }
 
-// Lambang kekuatan 3D berdasarkan padanan Carta Tarikh (MDB) & jumlah carta
 function tentukanLambangCarta(imbas) {
-    if (!imbas || imbas.bilCarta === 0) {
-        return { simbol: "✕", label: "Tiada dalam carta", tier: 0, bg: "#f1f5f9", border: "#cbd5e1" };
-    }
-    if (imbas.adaMdb && imbas.bilCarta >= 2) {
-        return {
-            simbol: "🎯",
-            label: `MDB${imbas.adaMdbAsal ? "✓" : "*"} + ${imbas.bilCarta - 1} carta lain`,
-            tier: 4, bg: "#dcfce7", border: "#16a34a"
-        };
-    }
-    if (imbas.bilCarta >= 3) {
-        return { simbol: "🔥", label: `${imbas.bilCarta} carta`, tier: 3, bg: "#ffedd5", border: "#ea580c" };
-    }
-    if (imbas.bilCarta === 2) {
-        return { simbol: "💥", label: "2 carta", tier: 2, bg: "#fef9c3", border: "#ca8a04" };
-    }
+    if (!imbas || imbas.bilCarta === 0) return { simbol: "✕", label: "Tiada dalam carta", tier: 0, bg: "#f1f5f9", border: "#cbd5e1" };
+    if (imbas.adaMdb && imbas.bilCarta >= 2) return { simbol: "🎯", label: `MDB${imbas.adaMdbAsal ? "✓" : "*"} + ${imbas.bilCarta - 1} carta lain`, tier: 4, bg: "#dcfce7", border: "#16a34a" };
+    if (imbas.bilCarta >= 3) return { simbol: "🔥", label: `${imbas.bilCarta} carta`, tier: 3, bg: "#ffedd5", border: "#ea580c" };
+    if (imbas.bilCarta === 2) return { simbol: "💥", label: "2 carta", tier: 2, bg: "#fef9c3", border: "#ca8a04" };
     return { simbol: "🌟", label: "1 carta", tier: 1, bg: "#e0f2fe", border: "#0284c7" };
 }
 
 function imbasNomborDalamSemuaCarta(norm3) {
-    let adaMdbAsal = false;
-    let adaMdbShadow = false;
+    let adaMdbAsal = false, adaMdbShadow = false, jumlahCartaAktif = 0;
     const cartaPadan = [];
-    let jumlahCartaAktif = 0;
 
     SENARAI_CARTA_IMBAS.forEach(c => {
         const el = document.getElementById(c.id);
         if (!el) return;
         const kad = el.closest(".matrix-card");
         if (kad && kad.classList.contains("hidden")) return;
-
         const selList = Array.from(el.querySelectorAll(".cell"));
         if (selList.length === 0) return;
         jumlahCartaAktif++;
@@ -2561,42 +2173,26 @@ function imbasNomborDalamSemuaCarta(norm3) {
 
         let paksiAsal = "", paksiBayang = "", idxPaksi = -1;
         const digitAsal = selList.map((cell, idx) => {
-            const isPusatMdb = c.isMdb && cell.dataset.isPaksiMdb === "1";
-            if (isPusatMdb) {
-                paksiAsal = cell.dataset.paksiAsal;
-                paksiBayang = cell.dataset.paksiBayang;
-                idxPaksi = idx;
+            if (c.isMdb && cell.dataset.isPaksiMdb === "1") {
+                paksiAsal = cell.dataset.paksiAsal; paksiBayang = cell.dataset.paksiBayang; idxPaksi = idx;
                 return [paksiAsal];
             }
             return [cell.dataset.digit];
         });
 
         const lulusAsal = semakPadananDalamCarta(norm3, digitAsal, rows, cols).lulus;
-
         if (c.isMdb) {
-            if (lulusAsal) {
-                adaMdbAsal = true;
-                cartaPadan.push("MDB");
-            } else if (idxPaksi !== -1 && paksiBayang && norm3.includes(paksiBayang) && !norm3.includes(paksiAsal)) {
+            if (lulusAsal) { adaMdbAsal = true; cartaPadan.push("MDB"); }
+            else if (idxPaksi !== -1 && paksiBayang && norm3.includes(paksiBayang) && !norm3.includes(paksiAsal)) {
                 const digitShadow = digitAsal.map((arr, idx) => (idx === idxPaksi ? [paksiBayang] : arr));
-                if (semakPadananDalamCarta(norm3, digitShadow, rows, cols).lulus) {
-                    adaMdbShadow = true;
-                    cartaPadan.push("MDB*");
-                }
+                if (semakPadananDalamCarta(norm3, digitShadow, rows, cols).lulus) { adaMdbShadow = true; cartaPadan.push("MDB*"); }
             }
         } else if (lulusAsal) {
             cartaPadan.push(c.nama);
         }
     });
 
-    const hasil = {
-        adaMdbAsal,
-        adaMdbShadow,
-        adaMdb: adaMdbAsal || adaMdbShadow,
-        cartaPadan,
-        bilCarta: cartaPadan.length,
-        jumlahCartaAktif
-    };
+    const hasil = { adaMdbAsal, adaMdbShadow, adaMdb: adaMdbAsal || adaMdbShadow, cartaPadan, bilCarta: cartaPadan.length, jumlahCartaAktif };
     hasil.badge = tentukanLambangCarta(hasil);
     return hasil;
 }
@@ -2608,25 +2204,20 @@ function kemasKiniSorotanCarta() {
     if (selPaksiMdb) {
         paksiAsalStr = selPaksiMdb.dataset.paksiAsal;
         paksiBayangStr = selPaksiMdb.dataset.paksiBayang;
-
         let adaUjiAsal = false, adaUjiBayang = false;
         nyalaanAktif.forEach((_, strNum) => {
             if (strNum.includes(paksiAsalStr)) adaUjiAsal = true;
             else if (strNum.includes(paksiBayangStr)) adaUjiBayang = true;
         });
-
         if (nyalaanAktif.size === 0 || !adaUjiBayang) {
-            selPaksiMdb.dataset.digit = paksiAsalStr;
-            selPaksiMdb.textContent = paksiAsalStr;
-            selPaksiMdb.style.border = "";
+            selPaksiMdb.dataset.digit = paksiAsalStr; selPaksiMdb.textContent = paksiAsalStr; selPaksiMdb.style.border = "";
         } else if (adaUjiBayang && !adaUjiAsal) {
             selPaksiMdb.dataset.digit = paksiBayangStr;
             selPaksiMdb.innerHTML = `${paksiBayangStr}<span style="font-size:0.62rem;vertical-align:super;">*</span>`;
             selPaksiMdb.style.border = "2px dashed #111827";
         } else {
             modPaksiDual = true;
-            selPaksiMdb.dataset.digit = paksiAsalStr;
-            selPaksiMdb.textContent = `${paksiAsalStr}/${paksiBayangStr}`;
+            selPaksiMdb.dataset.digit = paksiAsalStr; selPaksiMdb.textContent = `${paksiAsalStr}/${paksiBayangStr}`;
             selPaksiMdb.style.border = "2px dashed #111827";
         }
     }
@@ -2638,18 +2229,14 @@ function kemasKiniSorotanCarta() {
     semuaKad.forEach(kad => {
         const selKad = Array.from(kad.querySelectorAll(".cell"));
         if (selKad.length === 0) return;
-
         const gridBox = selKad[0].parentElement;
         const cols = parseInt(gridBox?.dataset?.cols, 10) || (selKad.length === 16 || selKad.length === 12 ? 4 : 3);
         const rows = Math.ceil(selKad.length / cols);
         const kadTerpapar = !kad.classList.contains("hidden");
 
-        const senaraiDigitSel = selKad.map(cell => {
-            if (cell.dataset.isPaksiMdb === "1" && modPaksiDual) {
-                return [cell.dataset.digit, paksiBayangStr];
-            }
-            return [cell.dataset.digit];
-        });
+        const senaraiDigitSel = selKad.map(cell =>
+            (cell.dataset.isPaksiMdb === "1" && modPaksiDual) ? [cell.dataset.digit, paksiBayangStr] : [cell.dataset.digit]
+        );
 
         const nyalaanLayak = [];
         nyalaanAktif.forEach((warna, strNum) => {
@@ -2666,31 +2253,23 @@ function kemasKiniSorotanCarta() {
 
         selKad.forEach((cell, idx) => {
             const warnaPadan = [];
-            nyalaanLayak.forEach(({ warna, setIndeksPadan }) => {
-                if (setIndeksPadan.has(idx)) warnaPadan.push(warna);
-            });
-
+            nyalaanLayak.forEach(({ warna, setIndeksPadan }) => { if (setIndeksPadan.has(idx)) warnaPadan.push(warna); });
             cell.classList.remove("hl");
             cell.style.background = "";
-
             if (warnaPadan.length === 1) {
                 cell.classList.add("hl");
                 cell.style.background = warnaPadan[0];
             } else if (warnaPadan.length > 1) {
                 cell.classList.add("hl");
                 const langkah = 100 / warnaPadan.length;
-                const jalur = warnaPadan.map((w, i) => `${w} ${i * langkah}%, ${w} ${(i + 1) * langkah}%`).join(", ");
-                cell.style.background = `repeating-linear-gradient(135deg, ${jalur})`;
+                cell.style.background = `repeating-linear-gradient(135deg, ${warnaPadan.map((w, i) => `${w} ${i * langkah}%, ${w} ${(i + 1) * langkah}%`).join(", ")})`;
             }
         });
     });
 
-    document.querySelectorAll("[data-chip3d]").forEach(chip => {
-        chip.classList.toggle("active", nyalaanAktif.has(chip.dataset.chip3d));
-    });
+    document.querySelectorAll("[data-chip3d]").forEach(chip => chip.classList.toggle("active", nyalaanAktif.has(chip.dataset.chip3d)));
     document.querySelectorAll("[data-chip4d]").forEach(chip => {
-        const num4 = chip.dataset.chip4d;
-        const aktif = nyalaanAktif.has(num4);
+        const num4 = chip.dataset.chip4d, aktif = nyalaanAktif.has(num4);
         chip.classList.toggle("active", aktif);
         chip.style.background = aktif ? nyalaanAktif.get(num4) : "";
     });
@@ -2732,13 +2311,11 @@ function togolWarnaNombor(strNum, warna) {
 function kemasKiniLambangSemuaCip3D() {
     document.querySelectorAll("[data-chip3d]").forEach(span => {
         const norm3 = span.dataset.chip3d;
-        const imbas = imbasNomborDalamSemuaCarta(norm3);
-        const badge = imbas.badge;
+        const imbas = imbasNomborDalamSemuaCarta(norm3), badge = imbas.badge;
         const teksNom = span.dataset.teksNom || norm3;
         const ikonDraw7 = span.dataset.draw7 === "1" ? " ⚡" : "";
-        const notaAsas = span.dataset.notaAsas || "";
         span.textContent = `${badge.simbol} ${teksNom}${ikonDraw7} · ${imbas.bilCarta}/${imbas.jumlahCartaAktif}`;
-        span.title = `${badge.simbol} ${badge.label} [${imbas.cartaPadan.join(", ") || "Tiada"}] | ${notaAsas}`;
+        span.title = `${badge.simbol} ${badge.label} [${imbas.cartaPadan.join(", ") || "Tiada"}] | ${span.dataset.notaAsas || ""}`;
     });
 }
 
@@ -2747,9 +2324,7 @@ function binaCip3D(containerId, senarai, offsetWarna = 0) {
     el.innerHTML = "";
     senarai.forEach((item, idx) => {
         const warna = PALET_WARNA[(idx + offsetWarna) % PALET_WARNA.length];
-        const imbas = imbasNomborDalamSemuaCarta(item.nombor);
-        const badge = imbas.badge;
-
+        const imbas = imbasNomborDalamSemuaCarta(item.nombor), badge = imbas.badge;
         const span = document.createElement("span");
         span.className = "chip";
         span.dataset.chip3d = item.nombor;
@@ -2769,23 +2344,20 @@ function binaCip3D(containerId, senarai, offsetWarna = 0) {
         span.dataset.notaAsas = notaHover;
         span.textContent = `${badge.simbol} ${teksNom}${item.padanDrawTindihan ? " ⚡" : ""} · ${imbas.bilCarta}/${imbas.jumlahCartaAktif}`;
         span.title = `${badge.simbol} ${badge.label} [${imbas.cartaPadan.join(", ") || "Tiada"}] | ${notaHover}`;
-
         span.addEventListener("click", () => togolWarnaNombor(item.nombor, warna));
         el.appendChild(span);
     });
 }
 
 // =============================================================================
-// PANEL KOTAK 2D MANUAL -> 3D TAMBAHAN (🎯🔥💥🌟 · AUTO BUANG · CANTUMAN ⚡×TERAS)
+// PANEL KOTAK 2D MANUAL -> 3D TAMBAHAN (🎯🔥💥🌟 · AUTO BUANG · KONSENSUS 2D)
 // =============================================================================
 function tambahPairKeKotakManual(pairStr) {
     const inputEl = document.getElementById("kotak2DManual");
     if (!inputEl || !pairStr) return;
-    const sedia = inputEl.value
-        .split(/[^0-9]+/)
-        .filter(s => s.length === 2 && s[0] !== s[1])
-        .map(s => s.split('').sort().join(''));
+    const sedia = inputEl.value.split(/[^0-9]+/).filter(s => s.length === 2 && s[0] !== s[1]).map(s => s.split('').sort().join(''));
     const baru = pairStr.split('').sort().join('');
+    if (baru.length !== 2 || baru[0] === baru[1]) return;
     if (!sedia.includes(baru)) sedia.push(baru);
     inputEl.value = sedia.join(", ");
     if (sedia.length >= 2) jana3DDariKotak2D();
@@ -2795,50 +2367,44 @@ function binaAuto2DSeimbang(maxPairs = 8, maxPerDigit = 2) {
     if (!keputusanSemasa) return [];
     const d7Tindihan = keputusanSemasa.drawMinus7 ? keputusanSemasa.drawMinus7.pairTindihan : [];
     const d7Teras = keputusanSemasa.drawMinus7 ? keputusanSemasa.drawMinus7.pairTeras : [];
+    const kons2D = keputusanSemasa.konsensus2D ? keputusanSemasa.konsensus2D.konsensus : [];
+    const setEkor = new Set(keputusanSemasa.konsensus2D ? keputusanSemasa.konsensus2D.ekorSemalam : []);
+    const setKeutamaan = new Set([...d7Tindihan, ...kons2D]);
     const top2D = keputusanSemasa.hasil2D.map(x => x.nombor);
 
-    const sumber = [];
-    const sudah = new Set();
-    const masuk = (list) => {
+    const sumber = [], sudah = new Set();
+    const masuk = (list, elakEkor = false) => {
         list.forEach(p => {
             if (!p || p.length !== 2 || p[0] === p[1]) return;
             const norm = p.split('').sort().join('');
+            if (elakEkor && setEkor.has(norm) && !setKeutamaan.has(norm)) return;
             if (!sudah.has(norm)) { sudah.add(norm); sumber.push(norm); }
         });
     };
 
-    masuk(d7Tindihan);
+    masuk(d7Tindihan, false);
+    masuk(kons2D, false);
     const maxLen = Math.max(top2D.length, d7Teras.length);
     for (let i = 0; i < maxLen; i++) {
-        if (i < d7Teras.length) masuk([d7Teras[i]]);
-        if (i < top2D.length) masuk([top2D[i]]);
+        if (i < d7Teras.length) masuk([d7Teras[i]], true);
+        if (i < top2D.length) masuk([top2D[i]], true);
     }
+    masuk([...d7Teras, ...top2D], false);
 
-    const terpilih = [];
-    const kira = Array(10).fill(0);
+    const terpilih = [], kira = Array(10).fill(0);
     for (const p of sumber) {
         if (terpilih.length >= maxPairs) break;
         const a = Number(p[0]), b = Number(p[1]);
-        if (kira[a] < maxPerDigit && kira[b] < maxPerDigit) {
-            terpilih.push(p);
-            kira[a]++;
-            kira[b]++;
-        }
+        if (kira[a] < maxPerDigit && kira[b] < maxPerDigit) { terpilih.push(p); kira[a]++; kira[b]++; }
     }
     return terpilih;
 }
 
 function tapis3DManualSeimbang(senarai, hadBil = 10, maksPerDigit = 3) {
-    const hasil = [];
-    const kira = Array(10).fill(0);
-    const baki = [...senarai];
-
+    const hasil = [], kira = Array(10).fill(0), baki = [...senarai];
     while (hasil.length < hadBil && baki.length > 0) {
-        const idxLayak = baki.findIndex(it =>
-            it.nombor.split('').every(ch => kira[Number(ch)] < maksPerDigit)
-        );
-        const pilihIdx = idxLayak !== -1 ? idxLayak : 0;
-        const item = baki.splice(pilihIdx, 1)[0];
+        const idxLayak = baki.findIndex(it => it.nombor.split('').every(ch => kira[Number(ch)] < maksPerDigit));
+        const item = baki.splice(idxLayak !== -1 ? idxLayak : 0, 1)[0];
         hasil.push(item);
         item.nombor.split('').forEach(ch => { kira[Number(ch)]++; });
     }
@@ -2846,16 +2412,7 @@ function tapis3DManualSeimbang(senarai, hadBil = 10, maksPerDigit = 3) {
 }
 
 function kiraCantumanDraw7F4D() {
-    if (!keputusanSemasa || !keputusanSemasa.drawMinus7) return [];
-    const { pairTindihan, pairTeras } = keputusanSemasa.drawMinus7;
-    const setF4D = new Set();
-    pairTindihan.forEach(a => {
-        pairTeras.forEach(b => {
-            const gab = new Set([...a, ...b]);
-            if (gab.size === 4) setF4D.add([...gab].sort().join(''));
-        });
-    });
-    return Array.from(setF4D).sort();
+    return (keputusanSemasa && keputusanSemasa.drawMinus7) ? (keputusanSemasa.drawMinus7.cantumanF4D || []) : [];
 }
 
 function autoBuang3DManual() {
@@ -2863,7 +2420,6 @@ function autoBuang3DManual() {
         alert("Tiada senarai 3D manual untuk ditapis. Klik Isi Auto Seimbang atau Rumus 3D dahulu.");
         return;
     }
-
     const modEl = document.getElementById("modAutoBuang");
     const mod = modEl ? modEl.value : "1";
     let bilDibuang = 0;
@@ -2872,12 +2428,10 @@ function autoBuang3DManual() {
         if (setDigugurManual.has(item.nombor)) return;
         const im = imbasNomborDalamSemuaCarta(item.nombor);
         let patutBuang = false;
-
         if (mod === "0") patutBuang = im.bilCarta === 0;
         else if (mod === "1") patutBuang = im.bilCarta <= 1;
         else if (mod === "2") patutBuang = im.bilCarta <= 2;
         else if (mod === "nomdb") patutBuang = !(im.adaMdb && im.bilCarta >= 2);
-
         if (patutBuang) {
             setDigugurManual.add(item.nombor);
             setDitandaManual.delete(item.nombor);
@@ -2891,7 +2445,6 @@ function autoBuang3DManual() {
     statusAutoBuangManual = bilDibuang > 0
         ? `✓ Auto Buang (${labelMod}): ${bilDibuang} set digugurkan · baki ${baki} set aktif (tekan Pulih Gugur untuk batal).`
         : `Auto Buang (${labelMod}): Tiada set lemah ditemui untuk dibuang (baki ${baki} set aktif).`;
-
     kemasKiniSorotanCarta();
     renderPanel3DManual();
 }
@@ -2899,27 +2452,18 @@ function autoBuang3DManual() {
 function jana3DDariKotak2D() {
     const inputEl = document.getElementById("kotak2DManual");
     if (!inputEl) return;
-
     const pairUnik = [...new Set(
-        inputEl.value
-            .split(/[^0-9]+/)
-            .filter(s => s.length === 2 && s[0] !== s[1])
-            .map(s => s.split('').sort().join(''))
+        inputEl.value.split(/[^0-9]+/).filter(s => s.length === 2 && s[0] !== s[1]).map(s => s.split('').sort().join(''))
     )];
-
-    if (pairUnik.length < 2) {
-        alert("Sila masukkan sekurang-kurangnya 2 pasangan 2D (contoh: 47, 56, 36).");
-        return;
-    }
+    if (pairUnik.length < 2) { alert("Sila masukkan sekurang-kurangnya 2 pasangan 2D (contoh: 46, 35, 36, 56)."); return; }
 
     const setPair = new Set(pairUnik);
     const digitUnik = [...new Set(pairUnik.flatMap(p => p.split('')))].sort();
     const setD7 = new Set(keputusanSemasa?.drawMinus7?.pairTindihan || []);
     const setD7Teras = new Set(keputusanSemasa?.drawMinus7?.pairTeras || []);
+    const setKons = new Set(keputusanSemasa?.konsensus2D?.konsensus || []);
     const paksiStr = keputusanSemasa ? String(keputusanSemasa.matriksTarikh.pusat) : "";
-    const eBayangStr = keputusanSemasa?.matriksTarikh?.pelengkapPlus5?.length
-        ? String(keputusanSemasa.matriksTarikh.pelengkapPlus5[0])
-        : "";
+    const eBayangStr = keputusanSemasa?.matriksTarikh?.pelengkapPlus5?.length ? String(keputusanSemasa.matriksTarikh.pelengkapPlus5[0]) : "";
 
     const calon = [];
     for (let i = 0; i < digitUnik.length; i++) {
@@ -2933,21 +2477,15 @@ function jana3DDariKotak2D() {
                 const norm3 = a + b + c;
                 const padanD7 = [p1, p2, p3].some(p => setD7.has(p));
                 const padanD7Teras = [p1, p2, p3].some(p => setD7Teras.has(p));
+                const padanKons = [p1, p2, p3].some(p => setKons.has(p));
                 const imbas = imbasNomborDalamSemuaCarta(norm3);
                 const skor = (bilPair === 3 ? 30 : 15) +
                     (imbas.adaMdbAsal ? 12 : (imbas.adaMdbShadow ? 9 : 0)) +
-                    (imbas.bilCarta * 4) +
-                    (padanD7 ? 8 : 0) +
-                    (padanD7Teras ? 3 : 0);
+                    (imbas.bilCarta * 4) + (padanD7 ? 8 : 0) + (padanD7Teras ? 3 : 0) + (padanKons ? 4 : 0);
 
                 calon.push({
-                    nombor: norm3,
-                    shadowPaksi: enjin.janaShadowPaksi(norm3, paksiStr, eBayangStr),
-                    bilPair,
-                    padanD7,
-                    padanD7Teras,
-                    imbas,
-                    skor
+                    nombor: norm3, shadowPaksi: enjin.janaShadowPaksi(norm3, paksiStr, eBayangStr),
+                    bilPair, padanD7, padanD7Teras, padanKons, imbas, skor
                 });
             }
         }
@@ -2965,28 +2503,19 @@ function renderCantumanF4DManual() {
     const bekas = document.getElementById("barCantumanF4D");
     if (!bekas) return;
     const senarai = kiraCantumanDraw7F4D();
-    if (senarai.length === 0) {
-        bekas.innerHTML = "";
-        return;
-    }
+    if (senarai.length === 0) { bekas.innerHTML = ""; return; }
 
     bekas.innerHTML = `<span style="font-size:0.8rem;font-weight:700;color:#475569;margin-right:6px;">Cantuman F4D (⚡×Teras):</span>`;
     senarai.forEach((norm4, idx) => {
-        const warna = PALET_WARNA[(idx + 2) % PALET_WARNA.length];
-        const aktif = nyalaanAktif.has(norm4);
+        const warna = PALET_WARNA[(idx + 2) % PALET_WARNA.length], aktif = nyalaanAktif.has(norm4);
         const btn = document.createElement("span");
         btn.dataset.chip4d = norm4;
         btn.style.cssText =
             `display:inline-flex;align-items:center;margin:2px 4px 2px 0;padding:3px 9px;border-radius:999px;font-size:0.82rem;font-weight:700;cursor:pointer;user-select:none;` +
-            (aktif
-                ? `background:${warna};color:#fff;border:2px solid #111827;`
-                : `background:#fef3c7;color:#92400e;border:1px solid #f59e0b;`);
+            (aktif ? `background:${warna};color:#fff;border:2px solid #111827;` : `background:#fef3c7;color:#92400e;border:1px solid #f59e0b;`);
         btn.textContent = `${norm4} ⚡`;
         btn.title = "Klik untuk nyalakan petak berdekatan 4D ini dalam semua carta";
-        btn.addEventListener("click", () => {
-            togolWarnaNombor(norm4, warna);
-            renderCantumanF4DManual();
-        });
+        btn.addEventListener("click", () => { togolWarnaNombor(norm4, warna); renderCantumanF4DManual(); });
         bekas.appendChild(btn);
     });
 }
@@ -2998,42 +2527,31 @@ function renderPanel3DManual() {
     if (!bekasCip || !laporanEl) return;
 
     renderCantumanF4DManual();
-
-    if (btnFokus) {
-        btnFokus.textContent = modFokusTop10Manual ? "Fokus: Top 10 Seimbang" : "Fokus: Papar Semua";
-    }
+    if (btnFokus) btnFokus.textContent = modFokusTop10Manual ? "Fokus: Top 10 Seimbang" : "Fokus: Papar Semua";
 
     bekasCip.innerHTML = "";
     const semuaAktif = senaraiCalon3DManual
         .filter(x => !setDigugurManual.has(x.nombor))
-        .map(x => {
-            x.imbas = imbasNomborDalamSemuaCarta(x.nombor);
-            return x;
-        })
+        .map(x => { x.imbas = imbasNomborDalamSemuaCarta(x.nombor); return x; })
         .sort((a, b) => (b.imbas.badge.tier - a.imbas.badge.tier) || (b.skor - a.skor));
-
     const aktifList = modFokusTop10Manual ? tapis3DManualSeimbang(semuaAktif, 10, 3) : semuaAktif;
 
     if (aktifList.length === 0) {
-        const notaKosong = statusAutoBuangManual
+        bekasCip.innerHTML = statusAutoBuangManual
             ? `<div style="font-size:0.84rem;color:#b45309;font-weight:600;">${statusAutoBuangManual}</div>`
-            : `<span style="font-size:0.84rem;color:#64748b;">Klik <strong>Isi Auto Seimbang</strong> (atau klik pair di Draw -7) lalu tekan <strong>Rumus 3D</strong>.</span>`;
-        bekasCip.innerHTML = notaKosong;
+            : `<span style="font-size:0.84rem;color:#64748b;">Klik <strong>Isi Auto Seimbang</strong> (atau klik pair di Draw -7 / Konsensus 2D) lalu tekan <strong>Rumus 3D</strong>.</span>`;
         laporanEl.innerHTML = "";
         return;
     }
 
     aktifList.forEach((item, idx) => {
-        const badge = item.imbas.badge;
-        const ditanda = setDitandaManual.has(item.nombor);
+        const badge = item.imbas.badge, ditanda = setDitandaManual.has(item.nombor);
         const warna = PALET_WARNA[idx % PALET_WARNA.length];
 
         const bungkus = document.createElement("span");
         bungkus.style.cssText =
             `display:inline-flex;align-items:center;gap:4px;margin:3px;padding:4px 8px;border-radius:999px;font-size:0.84rem;font-weight:600;cursor:pointer;user-select:none;` +
-            (ditanda
-                ? `background:${warna};color:#fff;border:2px solid #111827;`
-                : `background:${badge.bg};color:#0f172a;border:1px solid ${badge.border};`);
+            (ditanda ? `background:${warna};color:#fff;border:2px solid #111827;` : `background:${badge.bg};color:#0f172a;border:1px solid ${badge.border};`);
 
         const labelUtama = document.createElement("span");
         const ikonJenis = item.bilPair === 3 ? "△" : "⟁";
@@ -3043,13 +2561,8 @@ function renderPanel3DManual() {
         labelUtama.title = `${badge.simbol} ${badge.label} | Carta padan: ${item.imbas.cartaPadan.join(", ") || "Tiada"}`;
 
         labelUtama.addEventListener("click", () => {
-            if (setDitandaManual.has(item.nombor)) {
-                setDitandaManual.delete(item.nombor);
-                nyalaanAktif.delete(item.nombor);
-            } else {
-                setDitandaManual.add(item.nombor);
-                nyalaanAktif.set(item.nombor, warna);
-            }
+            if (setDitandaManual.has(item.nombor)) { setDitandaManual.delete(item.nombor); nyalaanAktif.delete(item.nombor); }
+            else { setDitandaManual.add(item.nombor); nyalaanAktif.set(item.nombor, warna); }
             kemasKiniSorotanCarta();
             renderPanel3DManual();
         });
@@ -3058,8 +2571,7 @@ function renderPanel3DManual() {
         btnBuang.type = "button";
         btnBuang.textContent = "✕";
         btnBuang.title = "Gugurkan / buang 3D ini";
-        btnBuang.style.cssText =
-            "margin-left:3px;border:none;background:rgba(0,0,0,0.16);color:inherit;border-radius:50%;width:18px;height:18px;line-height:16px;font-size:0.72rem;cursor:pointer;padding:0;";
+        btnBuang.style.cssText = "margin-left:3px;border:none;background:rgba(0,0,0,0.16);color:inherit;border-radius:50%;width:18px;height:18px;line-height:16px;font-size:0.72rem;cursor:pointer;padding:0;";
         btnBuang.addEventListener("click", (e) => {
             e.stopPropagation();
             setDigugurManual.add(item.nombor);
@@ -3077,21 +2589,16 @@ function renderPanel3DManual() {
     const notaAutoBuang = statusAutoBuangManual
         ? `<div style="margin-bottom:5px;padding:4px 8px;background:#fef3c7;color:#92400e;border-radius:5px;font-weight:600;font-size:0.81rem;">${statusAutoBuangManual}</div>`
         : "";
-
     const senaraiDitanda = aktifList.filter(x => setDitandaManual.has(x.nombor));
     if (senaraiDitanda.length === 0) {
-        const notaJumlah = modFokusTop10Manual && semuaAktif.length > aktifList.length
-            ? ` (papar Top ${aktifList.length}/${semuaAktif.length} anti-ulang digit)`
-            : "";
+        const notaJumlah = modFokusTop10Manual && semuaAktif.length > aktifList.length ? ` (papar Top ${aktifList.length}/${semuaAktif.length} anti-ulang digit)` : "";
         laporanEl.innerHTML = `${notaAutoBuang}<div style="font-size:0.83rem;color:#475569;">Klik mana-mana cip 3D di atas untuk <strong>tanda &amp; nyalakan petak berdekatan</strong> dalam semua carta${notaJumlah}.</div>`;
     } else {
         const baris = senaraiDitanda.map(item => {
             const im = item.imbas;
-            const statusMdb = im.adaMdbAsal
-                ? `<strong style="color:#15803d;">MDB Asal ✓</strong>`
+            const statusMdb = im.adaMdbAsal ? `<strong style="color:#15803d;">MDB Asal ✓</strong>`
                 : (im.adaMdbShadow ? `<strong style="color:#b45309;">MDB Tukar Paksi* ✓</strong>` : `<strong style="color:#dc2626;">Tiada dalam MDB</strong>`);
-            const senaraiStr = im.cartaPadan.length ? im.cartaPadan.join(", ") : "Tiada carta berdekatan 3/3";
-            return `<div style="padding:3px 0;border-bottom:1px dashed #e2e8f0;"><strong>${im.badge.simbol} ${item.nombor}</strong>${item.shadowPaksi ? ` (${item.shadowPaksi})` : ""} &rarr; ${statusMdb} &nbsp;|&nbsp; Carta (${im.bilCarta}/${im.jumlahCartaAktif}): <strong>${senaraiStr}</strong></div>`;
+            return `<div style="padding:3px 0;border-bottom:1px dashed #e2e8f0;"><strong>${im.badge.simbol} ${item.nombor}</strong>${item.shadowPaksi ? ` (${item.shadowPaksi})` : ""} &rarr; ${statusMdb} &nbsp;|&nbsp; Carta (${im.bilCarta}/${im.jumlahCartaAktif}): <strong>${im.cartaPadan.join(", ") || "Tiada carta berdekatan 3/3"}</strong></div>`;
         }).join("");
         laporanEl.innerHTML = `${notaAutoBuang}<div style="font-weight:700;margin-bottom:4px;color:#0f172a;">Semakan 3D Ditanda (${senaraiDitanda.length} dipilih):</div>${baris}`;
     }
@@ -3105,16 +2612,16 @@ function binaPanel2DKe3D() {
     const panel = document.createElement("div");
     panel.id = "panel2DKe3DManual";
     panel.style.cssText = "margin:14px 0;padding:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;";
-
     panel.innerHTML = `
         <div style="font-weight:700;margin-bottom:6px;color:#0f172a;">
-            Kotak 2D Manual &rarr; 3D Tambahan (🎯🔥💥🌟 · Auto Buang · Cantuman ⚡×Teras)
+            Kotak 2D Manual &rarr; 3D Tambahan (🎯🔥💥🌟 · Auto Buang · Konsensus 2D · ⚡×Teras)
         </div>
-        <textarea id="kotak2DManual" rows="2" placeholder="Tampal senarai 2D di sini atau klik pair Draw -7 di atas (cth: 47, 56, 36, 35)..."
+        <textarea id="kotak2DManual" rows="2" placeholder="Tampal senarai 2D di sini atau klik pair Draw -7 / Konsensus 2D di atas (cth: 46, 35, 36, 56)..."
             style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #94a3b8;border-radius:6px;font-family:monospace;font-size:0.9rem;"></textarea>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center;">
             <button type="button" id="btnIsiAuto2D" style="padding:6px 10px;background:#0284c7;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Isi Auto Seimbang (8 Pair)</button>
             <button type="button" id="btnTambahTerasD7" style="padding:6px 10px;background:#d97706;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">+ Teras Draw -7</button>
+            <button type="button" id="btnTambahKonsensus2D" style="padding:6px 10px;background:#0d9488;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">+ Konsensus 2D</button>
             <button type="button" id="btnRumus3DManual" style="padding:6px 12px;background:#16a34a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Rumus 3D</button>
             <button type="button" id="btnTogolFokus3D" style="padding:6px 10px;background:#7c3aed;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Fokus: Top 10 Seimbang</button>
             <select id="modAutoBuang" title="Pilih syarat Auto Buang 3D manual" style="padding:5px 8px;border:1px solid #dc2626;border-radius:6px;font-size:0.82rem;font-weight:600;color:#991b1b;background:#fef2f2;">
@@ -3141,37 +2648,37 @@ function binaPanel2DKe3D() {
 
     document.getElementById("btnIsiAuto2D").addEventListener("click", () => {
         if (!keputusanSemasa) { alert("Klik Jana terlebih dahulu."); return; }
-        const seimbang = binaAuto2DSeimbang(8, 2);
-        document.getElementById("kotak2DManual").value = seimbang.join(", ");
+        document.getElementById("kotak2DManual").value = binaAuto2DSeimbang(8, 2).join(", ");
         jana3DDariKotak2D();
     });
 
     document.getElementById("btnTambahTerasD7").addEventListener("click", () => {
         if (!keputusanSemasa?.drawMinus7) { alert("Klik Jana terlebih dahulu (pastikan Formula Draw -7 aktif)."); return; }
         const d7 = keputusanSemasa.drawMinus7;
-        const sedia = document.getElementById("kotak2DManual").value
-            .split(/[^0-9]+/)
-            .filter(s => s.length === 2 && s[0] !== s[1])
-            .map(s => s.split('').sort().join(''));
-        const gab = [...new Set([...sedia, ...d7.pairTindihan, ...d7.pairTeras])];
+        const sedia = document.getElementById("kotak2DManual").value.split(/[^0-9]+/).filter(s => s.length === 2 && s[0] !== s[1]).map(s => s.split('').sort().join(''));
+        const gab = [...new Set([...sedia, ...[...d7.pairTindihan, ...d7.pairTeras].filter(p => p[0] !== p[1])])];
+        document.getElementById("kotak2DManual").value = gab.join(", ");
+        if (gab.length >= 2) jana3DDariKotak2D();
+    });
+
+    document.getElementById("btnTambahKonsensus2D").addEventListener("click", () => {
+        if (!keputusanSemasa?.konsensus2D) { alert("Klik Jana terlebih dahulu."); return; }
+        const k2d = keputusanSemasa.konsensus2D;
+        const sumber = k2d.konsensus.length >= 2 ? k2d.konsensus : k2d.semuaCalon.slice(0, 6);
+        const sedia = document.getElementById("kotak2DManual").value.split(/[^0-9]+/).filter(s => s.length === 2 && s[0] !== s[1]).map(s => s.split('').sort().join(''));
+        const gab = [...new Set([...sedia, ...sumber.filter(p => p[0] !== p[1])])];
         document.getElementById("kotak2DManual").value = gab.join(", ");
         if (gab.length >= 2) jana3DDariKotak2D();
     });
 
     document.getElementById("btnRumus3DManual").addEventListener("click", jana3DDariKotak2D);
     document.getElementById("btnAutoBuang3D").addEventListener("click", autoBuang3DManual);
-
-    document.getElementById("btnTogolFokus3D").addEventListener("click", () => {
-        modFokusTop10Manual = !modFokusTop10Manual;
-        renderPanel3DManual();
-    });
+    document.getElementById("btnTogolFokus3D").addEventListener("click", () => { modFokusTop10Manual = !modFokusTop10Manual; renderPanel3DManual(); });
 
     document.getElementById("btnNyalakanDitanda").addEventListener("click", () => {
         if (setDitandaManual.size === 0) { alert("Sila klik/tanda sekurang-kurangnya satu 3D dahulu."); return; }
         nyalaanAktif.clear();
-        Array.from(setDitandaManual).forEach((num, idx) => {
-            nyalaanAktif.set(num, PALET_WARNA[idx % PALET_WARNA.length]);
-        });
+        Array.from(setDitandaManual).forEach((num, idx) => nyalaanAktif.set(num, PALET_WARNA[idx % PALET_WARNA.length]));
         kemasKiniSorotanCarta();
     });
 
@@ -3201,11 +2708,9 @@ function jalankanAutoAudit() {
         { label: "2nd Prize", val: document.getElementById("audit2nd").value.replace(/\D/g, ""), warna: "#2563eb" },
         { label: "3rd Prize", val: document.getElementById("audit3rd").value.replace(/\D/g, ""), warna: "#16a34a" }
     ].filter(x => x.val.length === 4);
-
     if (entri.length === 0) { alert("Masukkan sekurang-kurangnya satu nombor Podium 4 digit untuk disemak."); return; }
 
-    const res = keputusanSemasa;
-    const box = document.getElementById("hasilAuditBox");
+    const res = keputusanSemasa, box = document.getElementById("hasilAuditBox");
     box.innerHTML = "";
     nyalaanAktif.clear();
     setDitandaManual.clear();
@@ -3224,11 +2729,12 @@ function jalankanAutoAudit() {
     const setSolid3D = new Set(res.hasil3DNormal.map(x => x.norm));
     const setSolid3DShadow = new Set(res.hasil3DNormal.map(x => x.shadowPaksi).filter(Boolean));
     const set2D = new Set(res.hasil2D.map(x => x.nombor));
+    const setD7Cross = new Set(res.drawMinus7?.cantumanF4D || []);
+    const setKons2D = new Set(res.konsensus2D?.konsensus || []);
 
     entri.forEach(({ label, val, warna }) => {
         nyalaanAktif.set(val, warna);
-        const norm4 = val.split('').sort().join('');
-        const lencana = [];
+        const norm4 = val.split('').sort().join(''), lencana = [];
 
         const hit4D = res.hasil4D.find(x => x.nombor === norm4);
         if (hit4D) {
@@ -3236,36 +2742,30 @@ function jalankanAutoAudit() {
             lencana.push(`<span class="audit-badge ab-4d">${hit4D.tegak === val ? `4D TEGAK #${rank}!` : `4D iBox #${rank}`}</span>`);
         } else {
             const hit4DShadow = res.hasil4D.find(x => x.shadowPaksi === norm4);
-            if (hit4DShadow) {
-                const rank = res.hasil4D.indexOf(hit4DShadow) + 1;
-                lencana.push(`<span class="audit-badge ab-4d">4D SHADOW #${rank} (${hit4DShadow.nombor})</span>`);
-            }
+            if (hit4DShadow) lencana.push(`<span class="audit-badge ab-4d">4D SHADOW #${res.hasil4D.indexOf(hit4DShadow) + 1} (${hit4DShadow.nombor})</span>`);
         }
+        if (setD7Cross.has(norm4)) lencana.push(`<span class="audit-badge ab-4d" style="background:#d97706;">⚡×Teras</span>`);
 
         const hitTwin = res.hasil4DKembar.find(x => x.nombor === norm4);
-        if (hitTwin) {
-            const rank = res.hasil4DKembar.indexOf(hitTwin) + 1;
-            lencana.push(`<span class="audit-badge ab-twin">${hitTwin.tegak === val ? `KEMBAR TEGAK #${rank}!` : `4D KEMBAR #${rank}`}</span>`);
-        }
+        if (hitTwin) lencana.push(`<span class="audit-badge ab-twin">${hitTwin.tegak === val ? `KEMBAR TEGAK #${res.hasil4DKembar.indexOf(hitTwin) + 1}!` : `4D KEMBAR #${res.hasil4DKembar.indexOf(hitTwin) + 1}`}</span>`);
 
         const sub3 = ekstrakSub3(val);
-        const hitHot = sub3.filter(s => setHot3D.has(s));
-        const hitHotShadow = sub3.filter(s => !setHot3D.has(s) && setHot3DShadow.has(s));
-        const hitSolid = sub3.filter(s => setSolid3D.has(s));
-        const hitSolidShadow = sub3.filter(s => !setSolid3D.has(s) && setSolid3DShadow.has(s));
+        const hitHot = sub3.filter(s => setHot3D.has(s)), hitHotShadow = sub3.filter(s => !setHot3D.has(s) && setHot3DShadow.has(s));
+        const hitSolid = sub3.filter(s => setSolid3D.has(s)), hitSolidShadow = sub3.filter(s => !setSolid3D.has(s) && setSolid3DShadow.has(s));
         if (hitHot.length) lencana.push(`<span class="audit-badge ab-3d">HOT 3D: ${hitHot.join(", ")}</span>`);
         if (hitHotShadow.length) lencana.push(`<span class="audit-badge ab-3d">HOT 3D (SHADOW): ${hitHotShadow.join(", ")}</span>`);
         if (hitSolid.length) lencana.push(`<span class="audit-badge ab-3d" style="background:#b45309;">SOLID 3D: ${hitSolid.join(", ")}</span>`);
         if (hitSolidShadow.length) lencana.push(`<span class="audit-badge ab-3d" style="background:#b45309;">SOLID 3D (SHADOW): ${hitSolidShadow.join(", ")}</span>`);
 
-        const dUnik = [...new Set(val.split(''))].sort();
-        const hit2D = [];
-        for (let i = 0; i < dUnik.length; i++) {
-            for (let j = i + 1; j < dUnik.length; j++) {
-                const p = dUnik[i] + dUnik[j];
-                if (set2D.has(p)) hit2D.push(p);
+        const hit2D = [], hitKons = [];
+        for (let i = 0; i < 4; i++) {
+            for (let j = i + 1; j < 4; j++) {
+                const p = [val[i], val[j]].sort().join('');
+                if (set2D.has(p) && !hit2D.includes(p)) hit2D.push(p);
+                if (setKons2D.has(p) && !hitKons.includes(p)) hitKons.push(p);
             }
         }
+        if (hitKons.length) lencana.push(`<span class="audit-badge ab-2d" style="background:#0d9488;">KONS 2D: ${hitKons.join(", ")}</span>`);
         if (hit2D.length) lencana.push(`<span class="audit-badge ab-2d">2D: ${hit2D.join(", ")}</span>`);
         if (lencana.length === 0) lencana.push(`<span class="audit-badge ab-miss">Tiada dalam Top Senarai</span>`);
 
@@ -3283,14 +2783,12 @@ function jalankanAutoAudit() {
 function jalankanAutoBacktestSemua() {
     const rec = simpanan.dataOperator[operatorSemasa];
     if (!rec || !rec.rekodTarikh) { alert("Tiada rekod tarikh untuk diuji."); return; }
-
     const semuaTarikh = Object.keys(rec.rekodTarikh).sort((a, b) => a.localeCompare(b));
     if (semuaTarikh.length < 2) { alert("Perlukan sekurang-kurangnya 2 hari rekod podium untuk Auto-Backtest."); return; }
 
     const box = document.getElementById("hasilAuditBox");
-    box.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">Laporan Auto-Backtest v4.3.4 (${semuaTarikh.length - 1} Cabutan Podium):</div>`;
-
-    const stat = { hari: 0, hit4D: 0, hit3D: 0, hit2D: 0, hot3D: 0, solid3D: 0, shadow: 0, g9T1: 0, g9T2: 0, d7Cross: 0 };
+    box.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">Laporan Auto-Backtest v4.3.5 (${semuaTarikh.length - 1} Cabutan Podium):</div>`;
+    const stat = { hari: 0, hit4D: 0, hit3D: 0, hit2D: 0, hot3D: 0, solid3D: 0, shadow: 0, g9T1: 0, g9T2: 0, d7Cross: 0, kons2D: 0 };
 
     const ekstrakSub3 = (str4) => {
         const arr = str4.split(''), set = new Set();
@@ -3300,20 +2798,16 @@ function jalankanAutoBacktestSemua() {
         }
         return Array.from(set);
     };
-
     const bolehBentukGrid = (numStr, grid) => {
-        const kira = {};
+        const kira = {}, perlu = {};
         grid.flat().map(String).forEach(ch => { kira[ch] = (kira[ch] || 0) + 1; });
-        const perlu = {};
         for (const ch of numStr) perlu[ch] = (perlu[ch] || 0) + 1;
         return Object.entries(perlu).every(([d, k]) => (kira[d] || 0) >= k);
     };
 
     for (let idx = 1; idx < semuaTarikh.length; idx++) {
-        const tKey = semuaTarikh[idx];
-        const podiumHariIni = rec.rekodTarikh[tKey] || [];
+        const tKey = semuaTarikh[idx], podiumHariIni = rec.rekodTarikh[tKey] || [];
         if (podiumHariIni.length === 0) continue;
-
         const sejarahSebelum = [];
         for (let j = idx - 1; j >= 0; j--) sejarahSebelum.push(...(rec.rekodTarikh[semuaTarikh[j]] || []));
         if (sejarahSebelum.length === 0) continue;
@@ -3322,8 +2816,7 @@ function jalankanAutoBacktestSemua() {
             operatorMode: operatorSemasa,
             mirrorMode: document.getElementById("mirrorMode").value,
             noInduk: sejarahSebelum[0],
-            drawDate: tKey,
-            drawNoRaw: "",
+            drawDate: tKey, drawNoRaw: "",
             historyRaw: sejarahSebelum.slice(1).join("\n"),
             heatPairsRaw: rec.heatPairs || "",
             enableCermin: document.getElementById("enableCermin").checked,
@@ -3333,23 +2826,16 @@ function jalankanAutoBacktestSemua() {
         });
 
         stat.hari++;
-        let kena4D = [], kena3D = [], kena2D = [];
+        let kena4D = [], kenaCross = [], kena3D = [], kena2D = [], kenaKons = [];
         const set2D = new Set(res.hasil2D.map(x => x.nombor));
-        const setD7Cross = new Set();
-        if (res.drawMinus7) {
-            res.drawMinus7.pairTindihan.forEach(a => {
-                res.drawMinus7.pairTeras.forEach(b => {
-                    const g = new Set([...a, ...b]);
-                    if (g.size === 4) setD7Cross.add([...g].sort().join(''));
-                });
-            });
-        }
+        const setD7Cross = new Set(res.drawMinus7?.cantumanF4D || []);
+        const setKons2D = new Set(res.konsensus2D?.konsensus || []);
 
         podiumHariIni.forEach(num => {
             const norm4 = num.split('').sort().join('');
             if (res.gridPlus9T1 && bolehBentukGrid(num, res.gridPlus9T1.grid)) stat.g9T1++;
             if (res.gridPlus9T2 && bolehBentukGrid(num, res.gridPlus9T2.grid)) stat.g9T2++;
-            if (setD7Cross.has(norm4)) stat.d7Cross++;
+            if (setD7Cross.has(norm4)) { stat.d7Cross++; kenaCross.push(num); }
 
             const f4 = res.hasil4D.find(x => x.nombor === norm4);
             const f4Sh = res.hasil4D.find(x => x.shadowPaksi === norm4);
@@ -3369,12 +2855,15 @@ function jalankanAutoBacktestSemua() {
                 else if (s3Sh) { kena3D.push(`${s3}[Solid-Sh]`); stat.solid3D++; stat.shadow++; }
             });
 
-            const dUnik = [...new Set(num.split(''))].sort();
-            for (let a = 0; a < dUnik.length; a++) {
-                for (let b = a + 1; b < dUnik.length; b++) {
-                    if (set2D.has(dUnik[a] + dUnik[b])) kena2D.push(dUnik[a] + dUnik[b]);
+            let podKenaKons = false;
+            for (let a = 0; a < 4; a++) {
+                for (let b = a + 1; b < 4; b++) {
+                    const p = [num[a], num[b]].sort().join('');
+                    if (set2D.has(p)) kena2D.push(p);
+                    if (setKons2D.has(p)) { kenaKons.push(p); podKenaKons = true; }
                 }
             }
+            if (podKenaKons) stat.kons2D++;
         });
 
         if (kena4D.length) stat.hit4D++;
@@ -3384,10 +2873,13 @@ function jalankanAutoBacktestSemua() {
         const row = document.createElement("div");
         row.className = "audit-item";
         row.style.fontSize = "0.85rem";
+        const crossLuarTop = kenaCross.filter(n => !kena4D.includes(n));
         row.innerHTML =
             `<strong>${tKey}</strong> (${podiumHariIni.join(", ")}) &rarr; ` +
             (kena4D.length ? `<span class="audit-badge ab-4d">4D: ${[...new Set(kena4D)].join(", ")}</span> ` : "") +
+            (crossLuarTop.length ? `<span class="audit-badge ab-4d" style="background:#d97706;">⚡×Teras: ${[...new Set(crossLuarTop)].join(", ")}</span> ` : "") +
             (kena3D.length ? `<span class="audit-badge ab-3d">3D: ${[...new Set(kena3D)].join(", ")}</span> ` : "") +
+            (kenaKons.length ? `<span class="audit-badge ab-2d" style="background:#0d9488;">Kons: ${[...new Set(kenaKons)].join(", ")}</span> ` : "") +
             (kena2D.length ? `<span class="audit-badge ab-2d">2D: ${[...new Set(kena2D)].slice(0, 4).join(", ")}</span>` : `<span class="audit-badge ab-miss">Kosong</span>`);
         box.appendChild(row);
     }
@@ -3395,12 +2887,10 @@ function jalankanAutoBacktestSemua() {
     const ringkas = document.createElement("div");
     ringkas.style.cssText = "margin-top:8px;padding:8px;background:#fef3c7;border-radius:6px;font-size:0.85rem;";
     ringkas.innerHTML =
-        `<strong>Rumusan v4.3.4 (${stat.hari} Cabutan Podium):</strong> ` +
-        `4D Tembus: <strong>${stat.hit4D}/${stat.hari}</strong> | ` +
-        `3D Tembus: <strong>${stat.hit3D}/${stat.hari}</strong> | ` +
-        `2D Tembus: <strong>${stat.hit2D}/${stat.hari}</strong><br>` +
+        `<strong>Rumusan v4.3.5 (${stat.hari} Cabutan Podium):</strong> ` +
+        `4D Tembus: <strong>${stat.hit4D}/${stat.hari}</strong> | 3D Tembus: <strong>${stat.hit3D}/${stat.hari}</strong> | 2D Tembus: <strong>${stat.hit2D}/${stat.hari}</strong><br>` +
         `<strong>Pecahan 3D:</strong> Hot 3D: <strong>${stat.hot3D}</strong> · Solid 3D: <strong>${stat.solid3D}</strong> · Shadow Paksi (E*): <strong>${stat.shadow}</strong><br>` +
-        `<strong>Log Modul (Podium):</strong> Grid +9 T-1: <strong>${stat.g9T1}</strong> · Grid +9 T-2: <strong>${stat.g9T2}</strong> · Cantuman ⚡×Teras: <strong>${stat.d7Cross}</strong>`;
+        `<strong>Log Modul (Podium):</strong> Grid +9 T-1: <strong>${stat.g9T1}</strong> · Grid +9 T-2: <strong>${stat.g9T2}</strong> · Cantuman ⚡×Teras: <strong>${stat.d7Cross}</strong> · Konsensus 2D: <strong>${stat.kons2D}</strong>`;
     box.appendChild(ringkas);
     box.classList.remove("hidden");
 }
@@ -3414,13 +2904,9 @@ function selarasStatusDropdownCermin() {
 
 function janaKeputusan() {
     const noIndukVal = document.getElementById("noInduk").value.trim();
-    if (!/^\d{4}$/.test(noIndukVal)) {
-        alert("Sila masukkan Nombor Induk 4 digit yang sah (contoh: 3836).");
-        return;
-    }
+    if (!/^\d{4}$/.test(noIndukVal)) { alert("Sila masukkan Nombor Induk 4 digit yang sah (contoh: 3836)."); return; }
 
     simpanBorangKeMemori(operatorSemasa);
-
     const res = enjin.jana({
         operatorMode: document.getElementById("operatorMode").value,
         mirrorMode: document.getElementById("mirrorMode").value,
@@ -3447,7 +2933,6 @@ function janaKeputusan() {
     renderMatriks(res.m3x3Teras, "gridTeras");
     document.getElementById("subTeras").textContent = `${res.jawa.label} (${res.jawa.totalNeptu}) | ${res.bazi.nama} (${res.bazi.elemen})`;
 
-    // Carta 3 memaparkan Grid +9 (-1) 3×4 (Togol T-2 / T-1)
     renderCartaGridPlus9();
 
     renderMatriks(res.matriksTarikh.grid, "gridTarikh");
@@ -3475,10 +2960,8 @@ function janaKeputusan() {
         if (cardNotaBayangan) cardNotaBayangan.classList.add("hidden");
     }
 
-    const dd = String(res.tarikhObj.getDate()).padStart(2, '0');
-    const mm = String(res.tarikhObj.getMonth() + 1).padStart(2, '0');
-    const p1 = res.paksi1D;
-    const warnaMod = res.modHari.isSoloGD ? "#15803d" : "#1d4ed8";
+    const dd = String(res.tarikhObj.getDate()).padStart(2, '0'), mm = String(res.tarikhObj.getMonth() + 1).padStart(2, '0');
+    const p1 = res.paksi1D, warnaMod = res.modHari.isSoloGD ? "#15803d" : "#1d4ed8";
 
     document.getElementById("infoKalendar").innerHTML =
         `<strong>Tarikh (${dd}/${mm}/${res.tarikhObj.getFullYear()}):</strong> ${res.jawa.label} (Neptu ${res.jawa.totalNeptu}) | BaZi: ${res.bazi.nama} - ${res.bazi.elemen} [${res.bazi.digit.join(", ")}]` +
@@ -3494,17 +2977,36 @@ function janaKeputusan() {
     }
 
     const infoDraw7 = document.getElementById("infoDraw7");
-    if (res.drawMinus7) {
-        const d7 = res.drawMinus7;
-        const binaCipD7 = (list, isTindihan) => list.map(p =>
-            `<button type="button" data-d7pair="${p}" title="Klik untuk masukkan ${p} ke Kotak 2D Manual" style="margin:1px 3px;padding:1px 7px;border-radius:999px;font-size:0.8rem;font-weight:700;cursor:pointer;border:1px solid ${isTindihan ? "#d97706" : "#94a3b8"};background:${isTindihan ? "#fef3c7" : "#f1f5f9"};color:${isTindihan ? "#92400e" : "#1e293b"};">${p}${isTindihan ? "⚡" : ""}</button>`
-        ).join("");
-        infoDraw7.innerHTML =
-            `<strong>Formula Draw -7 (${d7.drawStr}):</strong> |d-7| = <strong>${d7.barisDigit}</strong> &nbsp;|&nbsp; Draw-7 = <strong>${d7.barisTolak}</strong> &nbsp;|&nbsp; <strong>Pair Tindihan (⚡):</strong> ${d7.pairTindihan.length ? binaCipD7(d7.pairTindihan, true) : "-"}` +
-            `<br><span style="font-size:0.84rem;">Pair Teras Sokongan (klik masuk kotak 2D): ${d7.pairTeras.length ? binaCipD7(d7.pairTeras, false) : "-"}</span>`;
-        infoDraw7.querySelectorAll("[data-d7pair]").forEach(btn => {
-            btn.addEventListener("click", () => tambahPairKeKotakManual(btn.dataset.d7pair));
-        });
+    if (res.drawMinus7 || (res.konsensus2D && res.konsensus2D.konsensus.length)) {
+        const binaCipKlik = (list, gaya = "teras") => list.map(p => {
+            const isT = gaya === "tindihan", isK = gaya === "konsensus";
+            const border = isT ? "#d97706" : (isK ? "#0d9488" : "#94a3b8");
+            const bg = isT ? "#fef3c7" : (isK ? "#ccfbf1" : "#f1f5f9");
+            const col = isT ? "#92400e" : (isK ? "#115e59" : "#1e293b");
+            const ikon = isT ? "⚡" : (isK ? "🔥" : "");
+            return `<button type="button" data-d7pair="${p}" title="Klik untuk masukkan ${p} ke Kotak 2D Manual" style="margin:1px 3px;padding:1px 7px;border-radius:999px;font-size:0.8rem;font-weight:700;cursor:pointer;border:1px solid ${border};background:${bg};color:${col};">${p}${ikon}</button>`;
+        }).join("");
+
+        let htmlD7 = "";
+        if (res.drawMinus7) {
+            const d7 = res.drawMinus7;
+            const dFmt = `${d7.barisDigit[0]}[<span style="opacity:0.55;">${d7.pengukurTengah}</span>]${d7.barisDigit[3]}`;
+            htmlD7 +=
+                `<strong>Formula Draw -7 (${d7.drawStr}):</strong> |d-7| = <strong>${dFmt}</strong> &nbsp;|&nbsp; Draw-7 = <strong>${d7.barisTolak}</strong> &nbsp;|&nbsp; <strong>Pair Luar (⚡):</strong> ${binaCipKlik(d7.pairTindihan, "tindihan")}` +
+                `<br><span style="font-size:0.84rem;">2D Teras Bersih (tanpa pengukur ${d7.pengukurTengah}): ${d7.pairTeras.length ? binaCipKlik(d7.pairTeras, "teras") : "-"}</span>`;
+        }
+        if (res.konsensus2D && (res.konsensus2D.konsensus.length || res.konsensus2D.lompat1.length)) {
+            const k2 = res.konsensus2D;
+            const cipKons = k2.konsensus.length ? binaCipKlik(k2.konsensus, "konsensus") : `<span style="color:#64748b;">Tiada ≥2 undi</span>`;
+            const ekorNota = k2.ekorSemalam.length ? ` &nbsp;|&nbsp; <span style="color:#64748b;">Elak Ekor Semalam: ${k2.ekorSemalam.join(", ")}</span>` : "";
+            htmlD7 +=
+                `<div style="margin-top:5px;padding-top:5px;border-top:1px dashed #cbd5e1;font-size:0.83rem;">` +
+                `<strong>Konsensus 2D (4 Formula Hasil):</strong> ${cipKons}${ekorNota}` +
+                `<br><span style="font-size:0.78rem;color:#475569;">Dominan: [${k2.top3Dominan.join(", ")}] · Silang-X: [${k2.silangX.join(", ")}] · Lompat-1: [${k2.lompat1.join(", ")}] · Beza P1-P2: [${k2.bezaP1P2.join(", ")}]</span>` +
+                `</div>`;
+        }
+        infoDraw7.innerHTML = htmlD7;
+        infoDraw7.querySelectorAll("[data-d7pair]").forEach(btn => btn.addEventListener("click", () => tambahPairKeKotakManual(btn.dataset.d7pair)));
         infoDraw7.classList.remove("hidden");
     } else {
         infoDraw7.classList.add("hidden");
@@ -3530,7 +3032,7 @@ function janaKeputusan() {
         `<strong>Kunci Tarikh Utama:</strong> ${res.kunciUtama.join(", ")} &nbsp;|&nbsp; <strong>Sekunder:</strong> ${res.kunciSekunder.join(", ")}` +
         ` &nbsp;|&nbsp; <strong>Simbol:</strong> (xxx) = Shadow Paksi MDB, ⚡ = Draw -7, ❖ = Kotak MDB, ↻ = Ulang Aktif MDB, ▣ = Carta 4&times;4, ◎ = Bayangan, ★ = Carta &plusmn;7, ⑨ = Grid +9 (-1) &nbsp;|&nbsp; <strong>Lambang 3D:</strong> 🎯 MDB+lain · 🔥 3+ carta · 💥 2 carta · 🌟 1 carta`;
 
-    document.getElementById("notaHot3D").textContent = `*Hot 3D v4.3.4 (4 Set · Lambang 🎯🔥💥🌟 · Sorotan 2-Lapis · Kunci 1 Slot Draw -7 ⚡)`;
+    document.getElementById("notaHot3D").textContent = `*Hot 3D v4.3.5 (4 Set · Lambang 🎯🔥💥🌟 · Sorotan 2-Lapis · Kunci 1 Slot Draw -7 ⚡)`;
 
     binaCip3D("hlHotChips", res.hasil3DHot, 0);
     binaCip3D("hlSolidChips", res.hasil3DNormal, 6);
@@ -3542,21 +3044,25 @@ function janaKeputusan() {
     res.hasil2D.forEach(item => {
         const s = document.createElement("span");
         s.className = item.isDrawTindihan ? "chip badge-2d draw-pair" : "chip badge-2d";
-        s.title = `Skor: ${item.skor}${item.isDrawTindihan ? " | Pair Draw -7" : ""} | Klik untuk masukkan ke Kotak 2D Manual`;
+        let tip = `Skor: ${item.skor}`;
+        if (item.isDrawTindihan) tip += " | Pair Luar Draw -7 ⚡";
+        if (item.isKonsensus) tip += " | Konsensus 2D (≥2 formula) 🔥";
+        if (item.isEkorSemalam) tip += " | Ekor Semalam";
+        s.title = `${tip} | Klik untuk masukkan ke Kotak 2D Manual`;
         s.style.cursor = "pointer";
-        s.textContent = item.isDrawTindihan ? `${item.nombor} ⚡` : item.nombor;
+        s.textContent = `${item.nombor}${item.isDrawTindihan ? " ⚡" : ""}${item.isKonsensus ? " 🔥" : ""}`;
         s.addEventListener("click", () => tambahPairKeKotakManual(item.nombor));
         list2D.appendChild(s);
     });
 
     const list4D = document.getElementById("list4D");
     list4D.innerHTML = "";
-    document.getElementById("nota4D").textContent = `*Full Set 4D v4.3.4 (5 Set: 2 Zon 1 + 2 Zon 2 + 1 Solid · Anti-Monopoli ≤3x/Digit · Grid +9 ⑨) — Disusun Tegak`;
+    document.getElementById("nota4D").textContent = `*Full Set 4D v4.3.5 (5 Set: 2 Zon 1 + 2 Zon 2 + 1 Solid · Anti-Monopoli ≤3x/Digit · ⚡×Teras · Grid +9 ⑨) — Disusun Tegak`;
 
     res.hasil4D.forEach((item, idx) => {
         const warna4D = PALET_WARNA[idx % PALET_WARNA.length];
         const s = document.createElement("span");
-        s.className = item.padanDrawTindihan ? "chip badge-4d draw-4d" : "chip badge-4d";
+        s.className = (item.padanDrawTindihan || item.padanCantumanDraw7) ? "chip badge-4d draw-4d" : "chip badge-4d";
         s.dataset.chip4d = item.nombor;
 
         let notaHover = `Skor: ${item.skor} | ${item.isZon2 ? "Zon 2: Silang MDB×C±7" : "Zon 1: Paksi/MDB"} | Jumlah: ${item.jumlahDigit}`;
@@ -3565,14 +3071,10 @@ function janaKeputusan() {
         if (item.tagAnjakan?.length) notaHover += ` | Anjakan/Bayang: ${item.tagAnjakan.join(", ")}`;
         if (item.catatanStruktur?.length) notaHover += ` | Nota Struktur: ${item.catatanStruktur.join(", ")}`;
         if (item.tegak) notaHover += ` | Cadangan Tegak: ${item.tegak}`;
-        if (item.dariKotakTarikh) notaHover += " | Kotak 2×2 MDB";
-        if (item.isUlangRekod) notaHover += " | Ulang Aktif MDB (↻)";
-        if (item.dariKotak4x4) notaHover += " | Kotak 4×4 Matrix";
-        if (item.padanDrawTindihan) notaHover += " | Draw -7 ⚡";
         s.title = notaHover;
 
         let simbol = "";
-        if (item.padanDrawTindihan) simbol += "⚡";
+        if (item.padanDrawTindihan || item.padanCantumanDraw7) simbol += "⚡";
         if (item.dariKotakTarikh) simbol += "❖";
         if (item.isUlangRekod) simbol += "↻";
         if (item.adaBayanganDalaman) simbol += "◎";
@@ -3583,7 +3085,6 @@ function janaKeputusan() {
         s.innerHTML = item.tegak
             ? `<span>${teksUtama}${simbol ? " " + simbol : ""}</span><span class="tegak-tag">➔ ${item.tegak}</span>`
             : `${teksUtama}${simbol ? " " + simbol : ""}`;
-
         s.addEventListener("click", () => togolWarnaNombor(item.nombor, warna4D));
         list4D.appendChild(s);
     });
@@ -3605,7 +3106,6 @@ function janaKeputusan() {
         s.innerHTML = item.tegak
             ? `<span>${item.nombor}${simbol ? " " + simbol : ""}</span><span class="tegak-tag">➔ ${item.tegak}</span>`
             : `${item.nombor}${simbol ? " " + simbol : ""}`;
-
         s.addEventListener("click", () => togolWarnaNombor(item.nombor, warnaTwin));
         listKembar.appendChild(s);
     });
@@ -3613,7 +3113,6 @@ function janaKeputusan() {
     if (res.hasil3DHot.length > 0) nyalaanAktif.set(res.hasil3DHot[0].nombor, PALET_WARNA[0]);
     kemasKiniSorotanCarta();
     document.getElementById("outputArea").classList.remove("hidden");
-
     renderCantumanF4DManual();
     if (senaraiCalon3DManual.length > 0) renderPanel3DManual();
 }
@@ -3628,13 +3127,11 @@ function salinSenarai(jenis, btnEl) {
     if (!keputusanSemasa) return;
     const fmt = (x) => (x.shadowPaksi ? `${x.nombor} (${x.shadowPaksi})` : x.nombor);
     let teks = "";
-
     if (jenis === "hot3d") teks = keputusanSemasa.hasil3DHot.map(fmt).join(", ");
     else if (jenis === "2d") teks = keputusanSemasa.hasil2D.map(x => x.nombor).join(", ");
     else if (jenis === "solid3d") teks = keputusanSemasa.hasil3DNormal.map(fmt).join(", ");
     else if (jenis === "4d") teks = keputusanSemasa.hasil4D.map(x => `${fmt(x)}${x.tegak ? ` [${x.tegak}]` : ""}`).join(", ");
     else if (jenis === "kembar4d") teks = keputusanSemasa.hasil4DKembar.map(x => (x.tegak ? `${x.nombor} (${x.tegak})` : x.nombor)).join(", ");
-
     if (!teks) return;
     navigator.clipboard.writeText(teks).then(() => {
         const asal = btnEl.textContent;
@@ -3735,20 +3232,10 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById(id).addEventListener("input", () => simpanBorangKeMemori(operatorSemasa));
     });
 
-    document.getElementById("mirrorMode").addEventListener("change", () => {
-        simpanBorangKeMemori(operatorSemasa);
-        kemasKiniLangsungJikaAktif();
-    });
-    document.getElementById("enableCermin").addEventListener("change", () => {
-        selarasStatusDropdownCermin();
-        simpanBorangKeMemori(operatorSemasa);
-        kemasKiniLangsungJikaAktif();
-    });
+    document.getElementById("mirrorMode").addEventListener("change", () => { simpanBorangKeMemori(operatorSemasa); kemasKiniLangsungJikaAktif(); });
+    document.getElementById("enableCermin").addEventListener("change", () => { selarasStatusDropdownCermin(); simpanBorangKeMemori(operatorSemasa); kemasKiniLangsungJikaAktif(); });
     ["enableCartaPlusMinus7", "enableDrawMinus7", "enableHeatTegak"].forEach(id => {
-        document.getElementById(id).addEventListener("change", () => {
-            simpanBorangKeMemori(operatorSemasa);
-            kemasKiniLangsungJikaAktif();
-        });
+        document.getElementById(id).addEventListener("change", () => { simpanBorangKeMemori(operatorSemasa); kemasKiniLangsungJikaAktif(); });
     });
 
     document.getElementById("btnPaparSemuaHot").addEventListener("click", () => {
@@ -3769,15 +3256,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("btnNyalakan").addEventListener("click", () => {
         const val = document.getElementById("uji3DInput").value.replace(/\D/g, "");
-        if (val.length !== 3 && val.length !== 4) {
-            alert("Sila masukkan tepat 3 digit atau 4 digit untuk diuji.");
-            return;
-        }
+        if (val.length !== 3 && val.length !== 4) { alert("Sila masukkan tepat 3 digit atau 4 digit untuk diuji."); return; }
         nyalaanAktif.set(val, "#dc2626");
         kemasKiniSorotanCarta();
     });
 
-    document.querySelectorAll(".btn-copy").forEach(btn => {
-        btn.addEventListener("click", () => salinSenarai(btn.dataset.copy, btn));
-    });
+    document.querySelectorAll(".btn-copy").forEach(btn => btn.addEventListener("click", () => salinSenarai(btn.dataset.copy, btn)));
 });
