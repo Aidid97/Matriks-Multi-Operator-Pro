@@ -3239,3 +3239,198 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.querySelectorAll(".btn-copy").forEach(btn => btn.addEventListener("click", () => salinSenarai(btn.dataset.copy, btn)));
 });
+// === UJIAN BANDING 4 MOD: ASAL vs SUNTINGAN 1 vs SUNTINGAN 2&3 vs SEMUA ===
+(function () {
+    function binaVarianSusun3D() {
+        const srcMentah = enjin.susun3D.toString();
+        const sudahEdit = /if\s*\(\s*dalamMDB\s*\)\s*skor\s*\+=\s*isSolo\s*\?\s*3\.5\s*:\s*2\.5\s*;/.test(srcMentah);
+
+        const keBaru = (s) => s
+            .replace(
+                /const\s+lulusLaluanHot\s*=\s*\(\s*dalamMDB\s*\|\|\s*isZon2\s*\|\|\s*padanDrawTindihan\s*\|\|\s*\(\s*penuhDalamMDB\s*&&\s*\(\s*dalam4x4\s*\|\|\s*dalamTeras\s*\|\|\s*dalamNota\s*\)\s*\)\s*\)/,
+                "const lulusLaluanHot = (dalamMDB || penuhDalamMDB || isZon2 || padanDrawTindihan)"
+            )
+            .replace(/dalamMDB\s*\|\|\s*dalam4x4\s*\|\|\s*dalamTeras/, "dalamMDB || penuhDalamMDB || dalam4x4 || dalamTeras")
+            .replace(/if\s*\(\s*dalamMDB\s*\)\s*skor\s*\+=\s*isSolo\s*\?\s*9\.5\s*:\s*6\.0\s*;/, "if (dalamMDB) skor += isSolo ? 3.5 : 2.5;")
+            .replace(/if\s*\(\s*penuhDalamMDB\s*\)\s*skor\s*\+=\s*isSolo\s*\?\s*7\.0\s*:\s*4\.2\s*;/, "if (penuhDalamMDB) skor += isSolo ? 10.0 : 7.0;")
+            .replace(
+                /setDigitUnik3D\.forEach\(c\s*=>\s*daftarCalon\(c,\s*1\.5\)\);/,
+                "setDigitUnik3D.forEach(c => daftarCalon(c, 1.5)); this.janaKombinasi([...setDigitMDB], 3).forEach(komb => daftarCalon(komb.join(''), 2.0));"
+            );
+
+        const keAsal = (s) => s
+            .replace(
+                /const\s+lulusLaluanHot\s*=\s*\(\s*dalamMDB\s*\|\|\s*penuhDalamMDB\s*\|\|\s*isZon2\s*\|\|\s*padanDrawTindihan\s*\)/,
+                "const lulusLaluanHot = (dalamMDB || isZon2 || padanDrawTindihan || (penuhDalamMDB && (dalam4x4 || dalamTeras || dalamNota)))"
+            )
+            .replace(/dalamMDB\s*\|\|\s*penuhDalamMDB\s*\|\|\s*dalam4x4\s*\|\|\s*dalamTeras/, "dalamMDB || dalam4x4 || dalamTeras")
+            .replace(/if\s*\(\s*dalamMDB\s*\)\s*skor\s*\+=\s*isSolo\s*\?\s*3\.5\s*:\s*2\.5\s*;/, "if (dalamMDB) skor += isSolo ? 9.5 : 6.0;")
+            .replace(/if\s*\(\s*penuhDalamMDB\s*\)\s*skor\s*\+=\s*isSolo\s*\?\s*10\.0\s*:\s*7\.0\s*;/, "if (penuhDalamMDB) skor += isSolo ? 7.0 : 4.2;")
+            .replace(/this\.janaKombinasi\(\[\.\.\.setDigitMDB\],\s*3\)\.forEach\(komb\s*=>\s*daftarCalon\(komb\.join\(''\),\s*2\.0\)\);/, "");
+
+        const srcAsal = sudahEdit ? keAsal(srcMentah) : srcMentah;
+        const srcBaru = sudahEdit ? srcMentah : keBaru(srcMentah);
+        if (srcAsal === srcBaru) {
+            alert("Baris susun3D() tidak sepadan dengan versi v4.3.5-GD — semak suntingan anda.");
+            return null;
+        }
+        return {
+            asal: new Function("return function " + srcAsal)(),
+            baru: new Function("return function " + srcBaru)()
+        };
+    }
+
+    function jalankanSatuMod(kekalPusat0, fnSusun3D) {
+        const rec = dapatkanRekodGD();
+        const semuaTarikh = Object.keys(rec.rekodTarikh || {}).sort((a, b) => a.localeCompare(b));
+        const mdbSimpan = enjin.binaMatriksTarikh;
+        const s3Simpan = enjin.susun3D;
+
+        const ekstrakSub3 = (str4) => {
+            const arr = str4.split(''), set = new Set();
+            for (let i = 0; i < 4; i++) {
+                const sub = arr.filter((_, idx) => idx !== i);
+                if (new Set(sub).size === 3) set.add(sub.sort().join(''));
+            }
+            return Array.from(set);
+        };
+
+        const stat = { hari: 0, hit4D: 0, hit3D: 0, hit2D: 0, hot3D: 0, solid3D: 0, shadow: 0, log3D: {} };
+        try {
+            enjin.binaMatriksTarikh = function (tObj) {
+                const d = tObj.getDate(), m = tObj.getMonth() + 1, yy = tObj.getFullYear() % 100;
+                let pusat = (d + m + yy) % 10;
+                if (!kekalPusat0 && pusat === 0) pusat = 5;
+                const grid = [[7, 2, 1], [4, 0, 6], [9, 8, 3]].map(row => row.map(off => (pusat + off) % 10));
+                const hadir = new Set(grid.flat()), pelengkapPlus5 = [];
+                for (let i = 0; i <= 9; i++) { if (!hadir.has(i)) pelengkapPlus5.push(i); }
+                return { grid, pusat, pelengkapPlus5 };
+            };
+            enjin.susun3D = fnSusun3D;
+
+            for (let idx = 1; idx < semuaTarikh.length; idx++) {
+                const tKey = semuaTarikh[idx], podium = rec.rekodTarikh[tKey] || [];
+                if (!podium.length) continue;
+                const sejarah = [];
+                for (let j = idx - 1; j >= 0; j--) sejarah.push(...(rec.rekodTarikh[semuaTarikh[j]] || []));
+                if (!sejarah.length) continue;
+
+                const res = enjin.jana({
+                    mirrorMode: document.getElementById("mirrorMode").value,
+                    noInduk: sejarah[0],
+                    drawDate: tKey, drawNoRaw: "",
+                    historyRaw: sejarah.slice(1).join("\n"),
+                    heatPairsRaw: rec.heatPairs || "",
+                    enableCermin: document.getElementById("enableCermin").checked,
+                    enableCartaPlusMinus7: document.getElementById("enableCartaPlusMinus7").checked,
+                    enableDrawMinus7: document.getElementById("enableDrawMinus7").checked,
+                    enableHeatTegak: document.getElementById("enableHeatTegak").checked
+                });
+
+                stat.hari++;
+                let ada4 = false, ada3 = [], ada2 = false;
+                const set2D = new Set(res.hasil2D.map(x => x.nombor));
+
+                podium.forEach(num => {
+                    const norm4 = num.split('').sort().join('');
+                    const f4 = res.hasil4D.find(x => x.nombor === norm4);
+                    const f4Sh = res.hasil4D.find(x => x.shadowPaksi === norm4);
+                    const fTwin = res.hasil4DKembar.find(x => x.nombor === norm4);
+                    if (f4 || fTwin) ada4 = true;
+                    else if (f4Sh) { ada4 = true; stat.shadow++; }
+
+                    ekstrakSub3(num).forEach(s3 => {
+                        if (res.hasil3DHot.some(x => x.norm === s3)) { ada3.push(`${s3}[H]`); stat.hot3D++; }
+                        else if (res.hasil3DHot.some(x => x.shadowPaksi === s3)) { ada3.push(`${s3}[H*]`); stat.hot3D++; stat.shadow++; }
+                        else if (res.hasil3DNormal.some(x => x.norm === s3)) { ada3.push(`${s3}[S]`); stat.solid3D++; }
+                        else if (res.hasil3DNormal.some(x => x.shadowPaksi === s3)) { ada3.push(`${s3}[S*]`); stat.solid3D++; stat.shadow++; }
+                    });
+
+                    for (let a = 0; a < 4; a++) {
+                        for (let b = a + 1; b < 4; b++) {
+                            if (set2D.has([num[a], num[b]].sort().join(''))) ada2 = true;
+                        }
+                    }
+                });
+
+                if (ada4) stat.hit4D++;
+                if (ada3.length) stat.hit3D++;
+                if (ada2) stat.hit2D++;
+                stat.log3D[tKey] = [...new Set(ada3)].join(", ") || "-";
+            }
+        } finally {
+            enjin.binaMatriksTarikh = mdbSimpan;
+            enjin.susun3D = s3Simpan;
+        }
+        return stat;
+    }
+
+    function ujiBanding4Mod() {
+        const varian = binaVarianSusun3D();
+        if (!varian) return;
+        const senarai = [
+            { label: "Asal (0→5, Rapat)", st: jalankanSatuMod(false, varian.asal) },
+            { label: "Sunt 1 Sahaja (0=0)", st: jalankanSatuMod(true, varian.asal) },
+            { label: "Sunt 2+3 Sahaja (84)", st: jalankanSatuMod(false, varian.baru) },
+            { label: "Sunt 1+2+3 (Semua)", st: jalankanSatuMod(true, varian.baru) }
+        ];
+
+        const box = document.getElementById("hasilAuditBox");
+        const barisRingkas = senarai.map(x =>
+            `<tr>
+                <td style="padding:5px 8px;border:1px solid #cbd5e1;"><strong>${x.label}</strong></td>
+                <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;">${x.st.hit4D}/${x.st.hari}</td>
+                <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;"><strong>${x.st.hit3D}/${x.st.hari}</strong></td>
+                <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;">${x.st.hit2D}/${x.st.hari}</td>
+                <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;">H:${x.st.hot3D} · S:${x.st.solid3D} · Sh:${x.st.shadow}</td>
+            </tr>`
+        ).join("");
+
+        const tarikhSemua = Object.keys(senarai[0].st.log3D).sort();
+        const barisBeza = tarikhSemua
+            .filter(t => new Set(senarai.map(x => x.st.log3D[t])).size > 1)
+            .map(t => `<tr>
+                <td style="padding:4px 6px;border:1px solid #e2e8f0;"><strong>${t}</strong></td>
+                ${senarai.map(x => `<td style="padding:4px 6px;border:1px solid #e2e8f0;font-size:0.8rem;">${x.st.log3D[t]}</td>`).join("")}
+            </tr>`).join("");
+
+        box.innerHTML =
+            `<div style="font-weight:700;margin-bottom:6px;">Bandingan 4 Mod Auto-Backtest (GD Lotto):</div>
+             <table style="width:100%;border-collapse:collapse;font-size:0.84rem;background:#fff;">
+                <thead><tr style="background:#f1f5f9;">
+                    <th style="padding:5px 8px;border:1px solid #cbd5e1;text-align:left;">Mod</th>
+                    <th style="padding:5px 8px;border:1px solid #cbd5e1;">4D</th>
+                    <th style="padding:5px 8px;border:1px solid #cbd5e1;">3D</th>
+                    <th style="padding:5px 8px;border:1px solid #cbd5e1;">2D</th>
+                    <th style="padding:5px 8px;border:1px solid #cbd5e1;">Pecahan 3D</th>
+                </tr></thead>
+                <tbody>${barisRingkas}</tbody>
+             </table>` +
+            (barisBeza
+                ? `<div style="font-weight:700;margin:8px 0 4px;">Tarikh Yang Berbeza (3D):</div>
+                   <table style="width:100%;border-collapse:collapse;font-size:0.8rem;background:#fff;">
+                     <thead><tr style="background:#fef3c7;">
+                       <th style="padding:4px 6px;border:1px solid #e2e8f0;">Tarikh</th>
+                       ${senarai.map(x => `<th style="padding:4px 6px;border:1px solid #e2e8f0;">${x.label.split(" (")[0]}</th>`).join("")}
+                     </tr></thead>
+                     <tbody>${barisBeza}</tbody>
+                   </table>`
+                : `<div style="margin-top:6px;font-size:0.82rem;color:#475569;">Tiada perbezaan hit 3D antara keempat-empat mod.</div>`);
+        box.classList.remove("hidden");
+    }
+
+    function pasangButang() {
+        const anchor = document.getElementById("btnBacktestSemua") || document.getElementById("btnSemakAudit");
+        if (!anchor || document.getElementById("btnUjiBanding4Mod")) return;
+        const btn = document.createElement("button");
+        btn.id = "btnUjiBanding4Mod";
+        btn.type = "button";
+        btn.textContent = "Uji Banding 4 Mod";
+        btn.style.cssText = "margin-left:6px;padding:8px 12px;background:#0f766e;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;";
+        btn.addEventListener("click", ujiBanding4Mod);
+        anchor.insertAdjacentElement("afterend", btn);
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pasangButang);
+    else pasangButang();
+})();
