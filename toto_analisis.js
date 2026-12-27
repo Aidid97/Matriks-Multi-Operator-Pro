@@ -1,4 +1,4 @@
-class EnjinDwiCartaToto {
+class EnjinDwiCartaGD {
     constructor() {
         this.MIRROR_MAPS = {
             INDEX_PLUS5: {
@@ -193,7 +193,7 @@ class EnjinDwiCartaToto {
         return new Date(s.getFullYear(), s.getMonth(), s.getDate(), 12, 0, 0);
     }
 
-    // === KALENDAR, KUNCI TARIKH & MOD HARI ===
+    // === KALENDAR, KUNCI TARIKH & MOD HARI GD LOTTO ===
     kiraNoCabutanGD(tarikhObj) {
         const refUtc = Date.UTC(2026, 11, 12);
         const curUtc = Date.UTC(tarikhObj.getFullYear(), tarikhObj.getMonth(), tarikhObj.getDate());
@@ -201,17 +201,17 @@ class EnjinDwiCartaToto {
         return `${3652 + diffHari}/20`;
     }
 
-    tentukanModHari(tarikhObj, operatorMode = "GDLOTTO") {
+    tentukanModHari(tarikhObj) {
         const hariIdx = tarikhObj.getDay();
-        const isSoloGD = operatorMode === "GDLOTTO" && [1, 2, 4, 5].includes(hariIdx);
+        const isSoloGD = [1, 2, 4, 5].includes(hariIdx);
         return {
             hariIdx,
             namaHari: this.HARI_JAWA[hariIdx].nama,
             isSoloGD,
             label: isSoloGD
-                ? "SINGLE MODE GD (v4.3.5 · Draw -7 Bersih · Konsensus 2D · 🎯🔥💥🌟)"
-                : "MOD MULTI-OPERATOR (v4.3.5 · Draw -7 Bersih · Konsensus 2D · 🎯🔥💥🌟)",
-            ringkas: isSoloGD ? "Single Mode GD" : "Multi-Op"
+                ? "GD LOTTO · SINGLE MODE (v4.3.5-GD · Draw -7 Bersih · Konsensus 2D · 🎯🔥💥🌟)"
+                : "GD LOTTO · HARI CABUTAN PENUH (v4.3.5-GD · Draw -7 Bersih · Konsensus 2D · 🎯🔥💥🌟)",
+            ringkas: isSoloGD ? "Single Mode GD" : "Cabutan Penuh GD"
         };
     }
 
@@ -345,7 +345,6 @@ class EnjinDwiCartaToto {
         };
     }
 
-    // v4.3.5: Pengukur tengah (11/12) dikecualikan daripada 2D; Pair Luar ⚡ + 2D Teras Draw-7 (termasuk kembar seperti 33)
     kiraFormulaDrawMinus7(drawNoRaw) {
         if (!drawNoRaw) return null;
         const digits = drawNoRaw.toString().trim().split('/')[0].replace(/\D/g, '');
@@ -369,7 +368,6 @@ class EnjinDwiCartaToto {
             });
         });
 
-        // Semua pasangan 2D daripada baris Draw - 7 sahaja (termasuk kembar jika wujud)
         const setPairTolak = new Set();
         for (let i = 0; i < 4; i++) {
             for (let j = i + 1; j < 4; j++) {
@@ -379,7 +377,6 @@ class EnjinDwiCartaToto {
         const pairTindihan = [pairLuar];
         const pairTeras = Array.from(setPairTolak).filter(p => p !== pairLuar).sort();
 
-        // Cantuman 4D terpisah (Pair Luar ⚡ × Pair Teras tanpa bertindih digit)
         const setCantum = new Set();
         pairTindihan.forEach(a => {
             const setA = new Set(a.split(''));
@@ -403,7 +400,6 @@ class EnjinDwiCartaToto {
         };
     }
 
-    // v4.3.5: Konsensus 2D berasaskan 4 Formula Hasil Harian Podium
     kiraKonsensus2D(podiumT1 = [], podiumT2 = []) {
         const pT1 = (podiumT1 || []).filter(s => /^\d{4}$/.test(s)).slice(0, 3);
         const pT2 = (podiumT2 || []).filter(s => /^\d{4}$/.test(s)).slice(0, 3);
@@ -419,15 +415,12 @@ class EnjinDwiCartaToto {
             return res;
         };
 
-        // Kiraan kekerapan digit dalam Podium T-1
         const kiraT1 = {};
         pT1.join('').split('').forEach(ch => { kiraT1[ch] = (kiraT1[ch] || 0) + 1; });
         const susunT1 = Object.entries(kiraT1).sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]));
 
-        // 1. Top 3 Dominan Semalam
         const top3Dominan = pairUnikDariDigit(susunT1.slice(0, 3).map(x => x[0]));
 
-        // 2. Silang-X Podium
         const silangMentah = [];
         if (pT1.length >= 3) {
             const [p1, p2, p3] = pT1;
@@ -438,7 +431,6 @@ class EnjinDwiCartaToto {
         }
         const silangX = [...new Set(silangMentah.map(x => x.split('').sort().join('')))].sort();
 
-        // 3. Dominan (Top 2 T-1) × Lompat-1 (Ada di T-2, Hilang di T-1)
         const setT1 = new Set(pT1.join('').split(''));
         const top2Dom = susunT1.slice(0, 2).map(x => x[0]);
         let kolamSkip = [];
@@ -454,14 +446,12 @@ class EnjinDwiCartaToto {
         }));
         const lompat1 = Array.from(setLompat).sort();
 
-        // 4. Beza Penuh |Pod 1 - Pod 2|
         let bezaP1P2 = [];
         if (pT1.length >= 2) {
             const diffStr = String(Math.abs(parseInt(pT1[0], 10) - parseInt(pT1[1], 10))).padStart(4, '0');
             bezaP1P2 = pairUnikDariDigit(diffStr.split(''));
         }
 
-        // Undian konsensus (≥2 formula)
         const undi = {};
         [top3Dominan, silangX, lompat1, bezaP1P2].forEach(senarai => {
             new Set(senarai).forEach(p => { undi[p] = (undi[p] || 0) + 1; });
@@ -469,8 +459,6 @@ class EnjinDwiCartaToto {
         const entriUndi = Object.entries(undi).sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]));
         const konsensus = entriUndi.filter(x => x[1] >= 2).map(x => x[0]);
         const semuaCalon = entriUndi.map(x => x[0]);
-
-        // Penapis Negatif: 2D Ekor Penuh Semalam
         const ekorSemalam = [...new Set(pT1.map(p => p.slice(2).split('').sort().join('')))].sort();
 
         return { top3Dominan, silangX, lompat1, bezaP1P2, konsensus, ekorSemalam, semuaCalon };
@@ -713,17 +701,15 @@ class EnjinDwiCartaToto {
         return peta;
     }
 
-    binaMatriksKedudukan(noInduk, historyArr, operatorMode) {
-        const base = operatorMode === "GDLOTTO"
-            ? this.PROFIL_KEDUDUKAN_GD.map(r => [...r])
-            : Array.from({ length: 4 }, () => Array(10).fill(115));
+    binaMatriksKedudukan(noInduk, historyArr) {
+        const base = this.PROFIL_KEDUDUKAN_GD.map(r => [...r]);
         [noInduk, ...historyArr].filter(Boolean).slice(0, 60).forEach(num => {
             num.split('').forEach((ch, pos) => { if (pos < 4) base[pos][Number(ch)] += 4; });
         });
         return base;
     }
 
-    susunTegak4D(norm4D, matriksKedudukan, heatPairsMap, operatorMode) {
+    susunTegak4D(norm4D, matriksKedudukan, heatPairsMap) {
         const arr = norm4D.split(''), permSet = new Set();
         const janaPerm = (current, baki) => {
             if (baki.length === 0) { permSet.add(current); return; }
@@ -742,7 +728,7 @@ class EnjinDwiCartaToto {
                     const freq = heatPairsMap.get(p);
                     skor += Math.max(1.5, (freq - 34.5) * 0.45);
                     if (freq >= 40) hitList.push(`${p}(${freq})`);
-                } else if (operatorMode === "GDLOTTO" && this.PAIR_SEJUK_GD.has(p)) {
+                } else if (this.PAIR_SEJUK_GD.has(p)) {
                     skor -= 2.2;
                 }
                 if ((Number(p[0]) % 2) !== (Number(p[1]) % 2)) skor += 0.6;
@@ -1202,7 +1188,7 @@ class EnjinDwiCartaToto {
     }
 
     susun4D(
-        operatorMode, tarikhObj, hasil3DHot, hasil3DNormal, hasil2D,
+        hasil3DHot, hasil3DNormal, hasil2D,
         missing, streakHilang, lockDominan, kunciUtama, kunciSekunder, jawa, bazi, m4x4,
         kotak4x4, m3x3Teras, m3x3Bayangan, matriksTarikh, kotakTarikh, cartaDigitUnik, paksi1D, modHari,
         cartaNota = null, enableCermin = true, drawMinus7 = null,
@@ -1240,18 +1226,9 @@ class EnjinDwiCartaToto {
             (h3.dalamMDB ? 1 : 0) + (h3.dalam4x4 ? 1 : 0) +
             ((h3.jenisBayangCermin || h3.dalamBayang3x3 || h3.dalamNotaBayang) ? 1 : 0) + (h3.dalamNota ? 1 : 0);
 
-        const hari = tarikhObj.getDay();
-        const semakNisbahToto = (str4) => {
-            let ganjil = 0;
-            str4.split('').forEach(ch => { if (Number(ch) % 2 !== 0) ganjil++; });
-            return hari === 6 ? (ganjil === 2 || ganjil === 3) : (ganjil >= 1 && ganjil <= 3);
-        };
-
         const daftar4D = (str4, bonusAsal = 0, jenisPengikatD = "") => {
             if (!str4 || str4.length !== 4) return;
             const norm = str4.split('').sort().join('');
-            if (operatorMode === "TOTO" && !semakNisbahToto(norm)) return;
-
             const digitArr = norm.split(''), digitUnik = new Set(digitArr);
             if (digitUnik.size < 4) return;
 
@@ -1352,7 +1329,6 @@ class EnjinDwiCartaToto {
 
             if (paksi1D && digitUnik.has(String(paksi1D.paksi)) && paksi1D.digitRakanAktif.some(r => digitUnik.has(String(r)))) skor += 1.8;
 
-            // Tiada else-if: calon yang bawa kedua-dua ⚡ & Pair Teras dapat bonus penuh
             if (padanDrawTindihan) skor += 5.5;
             if (padanDrawTeras) skor += 2.5;
             if (isUlangRekod && !dariKotakTarikh) skor -= 3.5;
@@ -1412,7 +1388,7 @@ class EnjinDwiCartaToto {
         let senaraiCalon = Array.from(peta4D.values()).sort((a, b) => b.skor - a.skor).slice(0, 120);
         if (enableHeatTegak && matriksKedudukan) {
             senaraiCalon = senaraiCalon.map(item => {
-                const infoTegak = this.susunTegak4D(item.nombor, matriksKedudukan, heatPairsMap || new Map(), operatorMode);
+                const infoTegak = this.susunTegak4D(item.nombor, matriksKedudukan, heatPairsMap || new Map());
                 const bonusHeat = Math.min(infoTegak.pairPanasPadan.length * 2.0, 4.0);
                 const isO9Tegak = konteksAnjakan.o9.tegakSet.has(infoTegak.tegak);
                 const tagBaru = isO9Tegak ? [...item.tagAnjakan.filter(t => t !== "O+9"), "O+9T"] : item.tagAnjakan;
@@ -1431,7 +1407,7 @@ class EnjinDwiCartaToto {
     }
 
     susun4DKembar(
-        operatorMode, hasil3DHot, hasil3DNormal, missing, streakHilang, lockDominan,
+        hasil3DHot, hasil3DNormal, missing, streakHilang, lockDominan,
         kunciUtama, bazi, m4x4, matriksTarikh, m3x3Teras, m3x3Bayangan, cartaNota,
         enableCermin, drawMinus7, enableHeatTegak, matriksKedudukan, heatPairsMap,
         hasil2D = [], senaraiPodium = []
@@ -1560,7 +1536,7 @@ class EnjinDwiCartaToto {
             const topList = list.sort((a, b) => b.skor - a.skor).slice(0, 24);
             if (!enableHeatTegak || !matriksKedudukan) return topList;
             return topList.map(item => {
-                const infoTegak = this.susunTegak4D(item.nombor, matriksKedudukan, heatPairsMap || new Map(), operatorMode);
+                const infoTegak = this.susunTegak4D(item.nombor, matriksKedudukan, heatPairsMap || new Map());
                 const bonusHeat = Math.min(infoTegak.pairPanasPadan.length * 2.0, 4.0);
                 const isO9Tegak = konteksAnjakan.o9.tegakSet.has(infoTegak.tegak);
                 return {
@@ -1591,20 +1567,20 @@ class EnjinDwiCartaToto {
     }
 
     jana({
-        operatorMode = "GDLOTTO", mirrorMode = "INDEX_PLUS5", noInduk = "3836",
+        mirrorMode = "INDEX_PLUS5", noInduk = "2870",
         drawDate = "", drawNoRaw = "", historyRaw = "", heatPairsRaw = "",
         enableCermin = true, enableCartaPlusMinus7 = true, enableDrawMinus7 = true, enableHeatTegak = true
     }) {
         const bersihInduk = (noInduk || "").replace(/\D/g, "").padStart(4, "0").slice(0, 4);
         const tarikhObj = this.parseTarikh(drawDate);
-        const modHari = this.tentukanModHari(tarikhObj, operatorMode);
+        const modHari = this.tentukanModHari(tarikhObj);
         const historyArr = this.ekstrakSejarah(historyRaw);
         const infoCermin = this.dapatkanInfoCermin(mirrorMode);
         const indukBayangan = enableCermin ? this.cerminkanString(bersihInduk, mirrorMode) : null;
 
-        const drawEfektif = (operatorMode === "GDLOTTO" && !drawNoRaw.trim()) ? this.kiraNoCabutanGD(tarikhObj) : drawNoRaw;
+        const drawEfektif = (drawNoRaw && drawNoRaw.trim()) ? drawNoRaw.trim() : this.kiraNoCabutanGD(tarikhObj);
         const heatPairsMap = enableHeatTegak ? this.parseHeatPairs(heatPairsRaw) : new Map();
-        const matriksKedudukan = enableHeatTegak ? this.binaMatriksKedudukan(bersihInduk, historyArr, operatorMode) : null;
+        const matriksKedudukan = enableHeatTegak ? this.binaMatriksKedudukan(bersihInduk, historyArr) : null;
 
         const jawa = this.dapatkanKalendarJawa(tarikhObj);
         const bazi = this.dapatkanElemenBazi(tarikhObj);
@@ -1652,13 +1628,13 @@ class EnjinDwiCartaToto {
             kunciUtama, kunciSekunder, paksi1D, modHari, enableCermin, mirrorMode, drawMinus7, heatPairsMap, indukBayangan
         );
         const hasil4D = this.susun4D(
-            operatorMode, tarikhObj, hasil3DHot, hasil3DNormal, hasil2D,
+            hasil3DHot, hasil3DNormal, hasil2D,
             missing, streakHilang, lockDominan, kunciUtama, kunciSekunder, jawa, bazi, m4x4,
             kotak4x4, m3x3Teras, m3x3Bayangan, matriksTarikh, kotakTarikh, cartaDigitUnik, paksi1D, modHari,
             cartaNota, enableCermin, drawMinus7, mirrorMode, indukBayangan, enableHeatTegak, matriksKedudukan, heatPairsMap, setRekodSudahKeluar, senaraiPodium
         );
         const hasil4DKembar = this.susun4DKembar(
-            operatorMode, hasil3DHot, hasil3DNormal, missing, streakHilang, lockDominan,
+            hasil3DHot, hasil3DNormal, missing, streakHilang, lockDominan,
             kunciUtama, bazi, m4x4, matriksTarikh, m3x3Teras, m3x3Bayangan, cartaNota,
             enableCermin, drawMinus7, enableHeatTegak, matriksKedudukan, heatPairsMap, hasil2D, senaraiPodium
         );
@@ -1668,7 +1644,7 @@ class EnjinDwiCartaToto {
         const pod4DTeks = pod4DItem ? `${fmtShadow(pod4DItem)}${pod4DItem.tegak ? ` [Tegak: ${pod4DItem.tegak}]` : ""}` : "-";
 
         return {
-            operatorMode, mirrorMode, infoCermin, indukBayangan, tarikhObj, modHari, paksi1D,
+            operatorMode: "GDLOTTO", mirrorMode, infoCermin, indukBayangan, tarikhObj, modHari, paksi1D,
             noInduk: bersihInduk, senaraiPodium, enableCermin, enableCartaPlusMinus7,
             enableDrawMinus7, enableHeatTegak, drawMinus7, konsensus2D, jawa, bazi, kunciUtama, kunciSekunder,
             missing, streakHilang, tekananTinggi, lockDominan, info4x4, m4x4, m3x3Teras, m3x3Bayangan,
@@ -1685,9 +1661,9 @@ class EnjinDwiCartaToto {
 }
 
 // =============================================================================
-// PENGURUS KEADAAN, SIMPANAN KEKAL & ANTARA MUKA (UI)
+// PENGURUS KEADAAN, SIMPANAN KEKAL & ANTARA MUKA (FOKUS GD LOTTO SAHAJA)
 // =============================================================================
-const enjin = new EnjinDwiCartaToto();
+const enjin = new EnjinDwiCartaGD();
 const STORAGE_KEY = "enjin_dwi_carta_simpanan_v3";
 
 const DATA_LALAI = {
@@ -1699,11 +1675,13 @@ const DATA_LALAI = {
     enableHeatTegak: true,
     dataOperator: {
         GDLOTTO: {
-            noInduk: "3836",
+            noInduk: "2870",
             drawNo: "",
-            history: "6745\n9655\n5551\n5787\n0506\n1498\n7137\n2493\n1395\n6493\n1899\n9359\n5326\n5927\n0740\n7157\n4692\n0194\n2834\n4030\n0953\n2587\n5370\n5983\n0855\n0686\n4667\n4765\n9746",
+            history: "7334\n8550\n9052\n6413\n8106\n3836\n6745\n9655\n5551\n5787\n0506\n1498\n7137\n2493\n1395\n6493\n1899\n9359\n5326\n5927\n0740\n7157\n4692\n0194\n2834\n4030\n0953\n2587\n5370\n5983\n0855\n0686\n4667\n4765\n9746",
             heatPairs: "18:54, 33:49, 83:43, 46:40, 03:40, 05:40, 23:39, 89:39, 07:38, 69:37, 16:36, 61:36, 13:45, 17:44, 11:44",
             rekodTarikh: {
+                "2026-12-27": ["2870", "7334", "8550"],
+                "2026-12-21": ["9052", "6413", "8106"],
                 "2026-12-20": ["3836", "6745", "9655"],
                 "2026-12-19": ["5551", "5787", "0506"],
                 "2026-12-18": ["1498", "7137", "2493"],
@@ -1716,14 +1694,6 @@ const DATA_LALAI = {
                 "2026-12-11": ["4667", "4765", "9746"]
             },
             sejarahAsas: []
-        },
-        TOTO: {
-            noInduk: "0198",
-            drawNo: "6226/26",
-            history: "3890\n0031\n7859\n8309\n1743\n7256\n9675\n0997",
-            heatPairs: "",
-            rekodTarikh: {},
-            sejarahAsas: ["0198", "3890", "0031", "7859", "8309", "1743", "7256", "9675", "0997"]
         }
     }
 };
@@ -1743,7 +1713,6 @@ const SENARAI_CARTA_IMBAS = [
 ];
 
 let simpanan = muatSimpanan();
-let operatorSemasa = simpanan.operatorAktif || "GDLOTTO";
 let keputusanSemasa = null;
 let nyalaanAktif = new Map();
 let modGridPlus9 = "T2";
@@ -1761,15 +1730,13 @@ function formatTarikhISO(tarikhObj) {
     return `${tarikhObj.getFullYear()}-${String(tarikhObj.getMonth() + 1).padStart(2, '0')}-${String(tarikhObj.getDate()).padStart(2, '0')}`;
 }
 
-function selarasRekodTarikhOperator(opData, lalaiData) {
+function selarasRekodTarikhGD(opData, lalaiData) {
     const hasil = { ...salinObj(lalaiData), ...(opData || {}) };
     if (!hasil.rekodTarikh || typeof hasil.rekodTarikh !== "object") {
         hasil.rekodTarikh = salinObj(lalaiData.rekodTarikh || {});
     } else if (lalaiData.rekodTarikh) {
         for (const [k, v] of Object.entries(lalaiData.rekodTarikh)) {
-            if (!hasil.rekodTarikh[k] || k === "2026-12-17" || k === "2026-12-18" || k === "2026-12-19" || k === "2026-12-20") {
-                hasil.rekodTarikh[k] = [...v];
-            }
+            if (!hasil.rekodTarikh[k]) hasil.rekodTarikh[k] = [...v];
         }
     }
     const semuaTersimpan = [
@@ -1789,13 +1756,20 @@ function muatSimpanan() {
         if (!mentah) return salinObj(DATA_LALAI);
         const parsed = JSON.parse(mentah);
         return {
-            ...salinObj(DATA_LALAI), ...parsed,
+            ...salinObj(DATA_LALAI),
+            ...parsed,
+            operatorAktif: "GDLOTTO",
             dataOperator: {
-                GDLOTTO: selarasRekodTarikhOperator(parsed.dataOperator?.GDLOTTO, DATA_LALAI.dataOperator.GDLOTTO),
-                TOTO: selarasRekodTarikhOperator(parsed.dataOperator?.TOTO, DATA_LALAI.dataOperator.TOTO)
+                GDLOTTO: selarasRekodTarikhGD(parsed.dataOperator?.GDLOTTO, DATA_LALAI.dataOperator.GDLOTTO)
             }
         };
     } catch (e) { return salinObj(DATA_LALAI); }
+}
+
+function dapatkanRekodGD() {
+    if (!simpanan.dataOperator) simpanan.dataOperator = {};
+    if (!simpanan.dataOperator.GDLOTTO) simpanan.dataOperator.GDLOTTO = salinObj(DATA_LALAI.dataOperator.GDLOTTO);
+    return simpanan.dataOperator.GDLOTTO;
 }
 
 function tulisSimpanan(notaRingkas = null) {
@@ -1812,27 +1786,24 @@ function kemasKiniBadgeSimpanan(notaRingkas = null) {
     const el = document.getElementById("statusSimpan");
     if (!el) return;
     const bil = enjin.ekstrakSejarah(document.getElementById("historyInput").value).length;
-    const labelOp = operatorSemasa === "GDLOTTO" ? "GD" : "Toto";
-    el.textContent = notaRingkas ? `${notaRingkas} (${labelOp}: ${bil} rekod)` : `Tersimpan Kekal · ${labelOp}: ${bil} rekod sejarah`;
+    el.textContent = notaRingkas ? `${notaRingkas} (GD: ${bil} rekod)` : `Tersimpan Kekal · GD Lotto: ${bil} rekod sejarah`;
 }
 
-function simpanBorangKeMemori(opTarget = operatorSemasa, nota = null, kemasKiniAsas = false) {
-    const rec = simpanan.dataOperator[opTarget];
-    if (rec) {
-        rec.noInduk = document.getElementById("noInduk").value.trim();
-        rec.drawNo = document.getElementById("drawNoInput").value.trim();
-        rec.history = document.getElementById("historyInput").value;
-        rec.heatPairs = document.getElementById("heatPairsInput").value.trim();
-        if (kemasKiniAsas) {
-            const setBertarikh = new Set(Object.values(rec.rekodTarikh || {}).flat());
-            const semasaList = [
-                ...(rec.noInduk ? [rec.noInduk.replace(/\D/g, "")] : []),
-                ...enjin.ekstrakSejarah(rec.history)
-            ].filter(s => s.length === 4);
-            rec.sejarahAsas = semasaList.filter(n => !setBertarikh.has(n));
-        }
+function simpanBorangKeMemori(nota = null, kemasKiniAsas = false) {
+    const rec = dapatkanRekodGD();
+    rec.noInduk = document.getElementById("noInduk").value.trim();
+    rec.drawNo = document.getElementById("drawNoInput").value.trim();
+    rec.history = document.getElementById("historyInput").value;
+    rec.heatPairs = document.getElementById("heatPairsInput").value.trim();
+    if (kemasKiniAsas) {
+        const setBertarikh = new Set(Object.values(rec.rekodTarikh || {}).flat());
+        const semasaList = [
+            ...(rec.noInduk ? [rec.noInduk.replace(/\D/g, "")] : []),
+            ...enjin.ekstrakSejarah(rec.history)
+        ].filter(s => s.length === 4);
+        rec.sejarahAsas = semasaList.filter(n => !setBertarikh.has(n));
     }
-    simpanan.operatorAktif = document.getElementById("operatorMode").value;
+    simpanan.operatorAktif = "GDLOTTO";
     simpanan.mirrorMode = document.getElementById("mirrorMode").value;
     simpanan.enableCermin = document.getElementById("enableCermin").checked;
     simpanan.enableCartaPlusMinus7 = document.getElementById("enableCartaPlusMinus7").checked;
@@ -1841,9 +1812,9 @@ function simpanBorangKeMemori(opTarget = operatorSemasa, nota = null, kemasKiniA
     tulisSimpanan(nota);
 }
 
-function selarasSejarahIkutTarikh(opTarget = operatorSemasa) {
-    const rec = simpanan.dataOperator[opTarget];
-    if (!rec || !rec.rekodTarikh) return null;
+function selarasSejarahIkutTarikh() {
+    const rec = dapatkanRekodGD();
+    if (!rec.rekodTarikh) return null;
     const tarikhObj = enjin.parseTarikh(document.getElementById("drawDate").value);
     const isoDipilih = formatTarikhISO(tarikhObj);
     const semuaTarikh = Object.keys(rec.rekodTarikh).sort((a, b) => b.localeCompare(a));
@@ -1871,79 +1842,93 @@ function selarasSejarahIkutTarikh(opTarget = operatorSemasa) {
         : `Tarikh ${dd}/${mm}/${tarikhObj.getFullYear()}: Semua rekod podium dipulihkan`;
 }
 
-function muatOperatorKeBorang(op) {
-    operatorSemasa = op;
-    const rec = simpanan.dataOperator[op] || DATA_LALAI.dataOperator.GDLOTTO;
+function kunciAntaraMukaGD() {
+    const elOp = document.getElementById("operatorMode");
+    if (elOp) {
+        elOp.innerHTML = `<option value="GDLOTTO">Grand Dragon Lotto (Fokus GD Sahaja)</option>`;
+        elOp.value = "GDLOTTO";
+        elOp.disabled = true;
+        elOp.title = "Mod fokus GD Lotto sahaja aktif";
+    }
+    const labelDraw = document.getElementById("labelDrawNo");
+    if (labelDraw) labelDraw.textContent = "No. Cabutan GD Lotto (Auto Ikut Tarikh):";
+}
+
+function muatGDKeBorang() {
+    const rec = dapatkanRekodGD();
     document.getElementById("noInduk").value = rec.noInduk || "";
     document.getElementById("historyInput").value = rec.history || "";
     document.getElementById("heatPairsInput").value = rec.heatPairs || "";
-    const labelDraw = document.getElementById("labelDrawNo");
-    if (op === "GDLOTTO") {
-        if (labelDraw) labelDraw.textContent = "No. Cabutan GD (Auto Ikut Tarikh):";
-        kemasKiniAutoDrawGD();
-    } else {
-        if (labelDraw) labelDraw.textContent = "No. Cabutan Sports Toto (Simpanan Kekal):";
-        document.getElementById("drawNoInput").value = rec.drawNo || "";
-    }
-    kemasKiniBadgeSimpanan(selarasSejarahIkutTarikh(op));
+    kemasKiniAutoDrawGD();
+    kemasKiniBadgeSimpanan(selarasSejarahIkutTarikh());
 }
 
 function kemasKiniAutoDrawGD() {
-    if (document.getElementById("operatorMode").value !== "GDLOTTO") return;
     document.getElementById("drawNoInput").value = enjin.kiraNoCabutanGD(enjin.parseTarikh(document.getElementById("drawDate").value));
 }
 
-function tetapkanTarikhHariIni(elDate) {
+function tetapkanNilaiTarikh(elDate, tarikhObj) {
     if (!elDate) return;
-    const s = new Date();
-    const yyyy = s.getFullYear(), mm = String(s.getMonth() + 1).padStart(2, '0'), dd = String(s.getDate()).padStart(2, '0');
+    const yyyy = tarikhObj.getFullYear();
+    const mm = String(tarikhObj.getMonth() + 1).padStart(2, '0');
+    const dd = String(tarikhObj.getDate()).padStart(2, '0');
     elDate.value = elDate.type === 'date' ? `${yyyy}-${mm}-${dd}` : `${dd}/${mm}/${yyyy}`;
+}
+
+function tetapkanTarikhHariIni(elDate) {
+    tetapkanNilaiTarikh(elDate, new Date());
 }
 
 function rekodPodiumBaru() {
     const p1 = document.getElementById("baru1st").value.replace(/\D/g, "");
     const p2 = document.getElementById("baru2nd").value.replace(/\D/g, "");
     const p3 = document.getElementById("baru3rd").value.replace(/\D/g, "");
-    if (p1.length !== 4) { alert("Sila masukkan sekurang-kurangnya 1st Prize 4 digit (cth: 3836)."); return; }
+    if (p1.length !== 4) { alert("Sila masukkan sekurang-kurangnya 1st Prize 4 digit (cth: 2870)."); return; }
     if ((p2 && p2.length !== 4) || (p3 && p3.length !== 4)) { alert("2nd dan 3rd Prize mestilah tepat 4 digit jika diisi."); return; }
 
     const tarikhObj = enjin.parseTarikh(document.getElementById("drawDate").value);
     const isoTarikh = formatTarikhISO(tarikhObj);
-    const rec = simpanan.dataOperator[operatorSemasa];
+    const drawNoSemasa = enjin.kiraNoCabutanGD(tarikhObj);
+    const dd = String(tarikhObj.getDate()).padStart(2, '0');
+    const mm = String(tarikhObj.getMonth() + 1).padStart(2, '0');
+    const yyyy = tarikhObj.getFullYear();
+
+    if (!confirm(`Sahkan rekod podium GD Lotto [${p1}${p2 ? ", " + p2 : ""}${p3 ? ", " + p3 : ""}]?\n\nTarikh: ${dd}/${mm}/${yyyy}\nCabutan: ${drawNoSemasa}`)) {
+        return;
+    }
+
+    const rec = dapatkanRekodGD();
     const entriHariIni = [p1, ...(p2 ? [p2] : []), ...(p3 ? [p3] : [])];
 
-    if (rec) {
-        if (!rec.rekodTarikh || typeof rec.rekodTarikh !== "object") rec.rekodTarikh = {};
-        const entriLama = Array.isArray(rec.rekodTarikh[isoTarikh]) ? rec.rekodTarikh[isoTarikh] : [];
-        rec.rekodTarikh[isoTarikh] = entriHariIni;
-        const setBuang = new Set([...entriLama, ...entriHariIni]);
-        rec.sejarahAsas = (rec.sejarahAsas || []).filter(n => !setBuang.has(n));
-
-        const semuaTarikh = Object.keys(rec.rekodTarikh).sort((a, b) => b.localeCompare(a));
-        const gabungan = [];
-        semuaTarikh.forEach(tKey => { if (tKey <= isoTarikh) gabungan.push(...(rec.rekodTarikh[tKey] || [])); });
-        gabungan.push(...(rec.sejarahAsas || []));
-        if (gabungan.length > 0) {
-            document.getElementById("noInduk").value = gabungan[0];
-            document.getElementById("historyInput").value = gabungan.slice(1, 120).join("\n");
-        }
-    }
+    if (!rec.rekodTarikh || typeof rec.rekodTarikh !== "object") rec.rekodTarikh = {};
+    const entriLama = Array.isArray(rec.rekodTarikh[isoTarikh]) ? rec.rekodTarikh[isoTarikh] : [];
+    rec.rekodTarikh[isoTarikh] = entriHariIni;
+    const setBuang = new Set([...entriLama, ...entriHariIni]);
+    rec.sejarahAsas = (rec.sejarahAsas || []).filter(n => !setBuang.has(n));
 
     document.getElementById("baru1st").value = "";
     document.getElementById("baru2nd").value = "";
     document.getElementById("baru3rd").value = "";
-    const dd = String(tarikhObj.getDate()).padStart(2, '0'), mm = String(tarikhObj.getMonth() + 1).padStart(2, '0');
-    simpanBorangKeMemori(operatorSemasa, `✓ Podium ${dd}/${mm}/${tarikhObj.getFullYear()} direkod bersih`);
+
+    // Auto-anjak +1 hari ke cabutan GD esok supaya T-1, MDB, Jawa, BaZi & Draw -7 sentiasa selari
+    const tarikhEsok = new Date(tarikhObj.getFullYear(), tarikhObj.getMonth(), tarikhObj.getDate() + 1, 12, 0, 0);
+    tetapkanNilaiTarikh(document.getElementById("drawDate"), tarikhEsok);
+    kemasKiniAutoDrawGD();
+    selarasSejarahIkutTarikh();
+
+    const ddE = String(tarikhEsok.getDate()).padStart(2, '0');
+    const mmE = String(tarikhEsok.getMonth() + 1).padStart(2, '0');
+    simpanBorangKeMemori(`✓ Podium GD ${dd}/${mm}/${yyyy} direkod · Tarikh dianjak ke ${ddE}/${mmE}/${tarikhEsok.getFullYear()}`);
     kemasKiniLangsungJikaAktif();
 }
 
 function eksportSandaran() {
-    simpanBorangKeMemori(operatorSemasa);
+    simpanBorangKeMemori();
     const teks = JSON.stringify(simpanan);
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(teks).then(() => {
-            kemasKiniBadgeSimpanan("✓ Sandaran disalin");
-            alert("Sandaran penuh telah disalin ke clipboard.");
+            kemasKiniBadgeSimpanan("✓ Sandaran GD disalin");
+            alert("Sandaran penuh GD Lotto telah disalin ke clipboard.");
         }).catch(() => prompt("Salin teks sandaran di bawah:", teks));
     } else prompt("Salin teks sandaran di bawah:", teks);
 }
@@ -1953,23 +1938,23 @@ function importSandaran() {
     if (!mentah || !mentah.trim()) return;
     try {
         const parsed = JSON.parse(mentah.trim());
-        if (!parsed.dataOperator) throw new Error("Format tidak sah");
+        if (!parsed.dataOperator?.GDLOTTO) throw new Error("Format tidak sah");
         simpanan = {
-            ...salinObj(DATA_LALAI), ...parsed,
+            ...salinObj(DATA_LALAI),
+            ...parsed,
+            operatorAktif: "GDLOTTO",
             dataOperator: {
-                GDLOTTO: selarasRekodTarikhOperator(parsed.dataOperator.GDLOTTO, DATA_LALAI.dataOperator.GDLOTTO),
-                TOTO: selarasRekodTarikhOperator(parsed.dataOperator.TOTO, DATA_LALAI.dataOperator.TOTO)
+                GDLOTTO: selarasRekodTarikhGD(parsed.dataOperator.GDLOTTO, DATA_LALAI.dataOperator.GDLOTTO)
             }
         };
-        document.getElementById("operatorMode").value = simpanan.operatorAktif || "GDLOTTO";
         document.getElementById("mirrorMode").value = simpanan.mirrorMode || "INDEX_PLUS5";
         document.getElementById("enableCermin").checked = simpanan.enableCermin !== false;
         document.getElementById("enableCartaPlusMinus7").checked = simpanan.enableCartaPlusMinus7 !== false;
         document.getElementById("enableDrawMinus7").checked = simpanan.enableDrawMinus7 !== false;
         document.getElementById("enableHeatTegak").checked = simpanan.enableHeatTegak !== false;
         selarasStatusDropdownCermin();
-        muatOperatorKeBorang(document.getElementById("operatorMode").value);
-        tulisSimpanan("✓ Sandaran dipulihkan");
+        muatGDKeBorang();
+        tulisSimpanan("✓ Sandaran GD dipulihkan");
         kemasKiniLangsungJikaAktif();
     } catch (e) { alert("Teks sandaran tidak sah."); }
 }
@@ -2699,7 +2684,7 @@ function binaPanel2DKe3D() {
 }
 
 // =============================================================================
-// AUTO-AUDIT & AUTO-BACKTEST SEMUA TARIKH
+// AUTO-AUDIT & AUTO-BACKTEST SEMUA TARIKH (GD LOTTO)
 // =============================================================================
 function jalankanAutoAudit() {
     if (!keputusanSemasa) return;
@@ -2781,13 +2766,13 @@ function jalankanAutoAudit() {
 }
 
 function jalankanAutoBacktestSemua() {
-    const rec = simpanan.dataOperator[operatorSemasa];
-    if (!rec || !rec.rekodTarikh) { alert("Tiada rekod tarikh untuk diuji."); return; }
+    const rec = dapatkanRekodGD();
+    if (!rec.rekodTarikh) { alert("Tiada rekod tarikh GD Lotto untuk diuji."); return; }
     const semuaTarikh = Object.keys(rec.rekodTarikh).sort((a, b) => a.localeCompare(b));
     if (semuaTarikh.length < 2) { alert("Perlukan sekurang-kurangnya 2 hari rekod podium untuk Auto-Backtest."); return; }
 
     const box = document.getElementById("hasilAuditBox");
-    box.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">Laporan Auto-Backtest v4.3.5 (${semuaTarikh.length - 1} Cabutan Podium):</div>`;
+    box.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">Laporan Auto-Backtest GD Lotto v4.3.5-GD (${semuaTarikh.length - 1} Cabutan Podium):</div>`;
     const stat = { hari: 0, hit4D: 0, hit3D: 0, hit2D: 0, hot3D: 0, solid3D: 0, shadow: 0, g9T1: 0, g9T2: 0, d7Cross: 0, kons2D: 0 };
 
     const ekstrakSub3 = (str4) => {
@@ -2813,10 +2798,10 @@ function jalankanAutoBacktestSemua() {
         if (sejarahSebelum.length === 0) continue;
 
         const res = enjin.jana({
-            operatorMode: operatorSemasa,
             mirrorMode: document.getElementById("mirrorMode").value,
             noInduk: sejarahSebelum[0],
-            drawDate: tKey, drawNoRaw: "",
+            drawDate: tKey,
+            drawNoRaw: "",
             historyRaw: sejarahSebelum.slice(1).join("\n"),
             heatPairsRaw: rec.heatPairs || "",
             enableCermin: document.getElementById("enableCermin").checked,
@@ -2887,7 +2872,7 @@ function jalankanAutoBacktestSemua() {
     const ringkas = document.createElement("div");
     ringkas.style.cssText = "margin-top:8px;padding:8px;background:#fef3c7;border-radius:6px;font-size:0.85rem;";
     ringkas.innerHTML =
-        `<strong>Rumusan v4.3.5 (${stat.hari} Cabutan Podium):</strong> ` +
+        `<strong>Rumusan GD Lotto v4.3.5-GD (${stat.hari} Cabutan Podium):</strong> ` +
         `4D Tembus: <strong>${stat.hit4D}/${stat.hari}</strong> | 3D Tembus: <strong>${stat.hit3D}/${stat.hari}</strong> | 2D Tembus: <strong>${stat.hit2D}/${stat.hari}</strong><br>` +
         `<strong>Pecahan 3D:</strong> Hot 3D: <strong>${stat.hot3D}</strong> · Solid 3D: <strong>${stat.solid3D}</strong> · Shadow Paksi (E*): <strong>${stat.shadow}</strong><br>` +
         `<strong>Log Modul (Podium):</strong> Grid +9 T-1: <strong>${stat.g9T1}</strong> · Grid +9 T-2: <strong>${stat.g9T2}</strong> · Cantuman ⚡×Teras: <strong>${stat.d7Cross}</strong> · Konsensus 2D: <strong>${stat.kons2D}</strong>`;
@@ -2904,11 +2889,10 @@ function selarasStatusDropdownCermin() {
 
 function janaKeputusan() {
     const noIndukVal = document.getElementById("noInduk").value.trim();
-    if (!/^\d{4}$/.test(noIndukVal)) { alert("Sila masukkan Nombor Induk 4 digit yang sah (contoh: 3836)."); return; }
+    if (!/^\d{4}$/.test(noIndukVal)) { alert("Sila masukkan Nombor Induk 4 digit yang sah (contoh: 2870)."); return; }
 
-    simpanBorangKeMemori(operatorSemasa);
+    simpanBorangKeMemori();
     const res = enjin.jana({
-        operatorMode: document.getElementById("operatorMode").value,
         mirrorMode: document.getElementById("mirrorMode").value,
         noInduk: noIndukVal,
         drawDate: document.getElementById("drawDate").value,
@@ -2972,7 +2956,7 @@ function janaKeputusan() {
         const bahagianBayang = (res.enableCermin && res.indukBayangan)
             ? `<strong>Pembayang Aktif (${res.infoCermin.nama}):</strong> Induk ${res.noInduk} &rarr; <strong>${res.indukBayangan}</strong> &nbsp;|&nbsp; `
             : "";
-        infoCermin.innerHTML = `${bahagianBayang}<strong>Carta Digit Unik (4 Draw Berturut):</strong> ${res.cartaDigitUnik.empatDrawBerturut.map(x => `${x.drawNo}:${x.teks}`).join(" · ")}`;
+        infoCermin.innerHTML = `${bahagianBayang}<strong>Carta Digit Unik GD (4 Draw Berturut):</strong> ${res.cartaDigitUnik.empatDrawBerturut.map(x => `${x.drawNo}:${x.teks}`).join(" · ")}`;
         infoCermin.classList.remove("hidden");
     }
 
@@ -2992,7 +2976,7 @@ function janaKeputusan() {
             const d7 = res.drawMinus7;
             const dFmt = `${d7.barisDigit[0]}[<span style="opacity:0.55;">${d7.pengukurTengah}</span>]${d7.barisDigit[3]}`;
             htmlD7 +=
-                `<strong>Formula Draw -7 (${d7.drawStr}):</strong> |d-7| = <strong>${dFmt}</strong> &nbsp;|&nbsp; Draw-7 = <strong>${d7.barisTolak}</strong> &nbsp;|&nbsp; <strong>Pair Luar (⚡):</strong> ${binaCipKlik(d7.pairTindihan, "tindihan")}` +
+                `<strong>Formula Draw -7 GD (${d7.drawStr}):</strong> |d-7| = <strong>${dFmt}</strong> &nbsp;|&nbsp; Draw-7 = <strong>${d7.barisTolak}</strong> &nbsp;|&nbsp; <strong>Pair Luar (⚡):</strong> ${binaCipKlik(d7.pairTindihan, "tindihan")}` +
                 `<br><span style="font-size:0.84rem;">2D Teras Bersih (tanpa pengukur ${d7.pengukurTengah}): ${d7.pairTeras.length ? binaCipKlik(d7.pairTeras, "teras") : "-"}</span>`;
         }
         if (res.konsensus2D && (res.konsensus2D.konsensus.length || res.konsensus2D.lompat1.length)) {
@@ -3032,7 +3016,7 @@ function janaKeputusan() {
         `<strong>Kunci Tarikh Utama:</strong> ${res.kunciUtama.join(", ")} &nbsp;|&nbsp; <strong>Sekunder:</strong> ${res.kunciSekunder.join(", ")}` +
         ` &nbsp;|&nbsp; <strong>Simbol:</strong> (xxx) = Shadow Paksi MDB, ⚡ = Draw -7, ❖ = Kotak MDB, ↻ = Ulang Aktif MDB, ▣ = Carta 4&times;4, ◎ = Bayangan, ★ = Carta &plusmn;7, ⑨ = Grid +9 (-1) &nbsp;|&nbsp; <strong>Lambang 3D:</strong> 🎯 MDB+lain · 🔥 3+ carta · 💥 2 carta · 🌟 1 carta`;
 
-    document.getElementById("notaHot3D").textContent = `*Hot 3D v4.3.5 (4 Set · Lambang 🎯🔥💥🌟 · Sorotan 2-Lapis · Kunci 1 Slot Draw -7 ⚡)`;
+    document.getElementById("notaHot3D").textContent = `*Hot 3D v4.3.5-GD (4 Set · Lambang 🎯🔥💥🌟 · Sorotan 2-Lapis · Kunci 1 Slot Draw -7 ⚡)`;
 
     binaCip3D("hlHotChips", res.hasil3DHot, 0);
     binaCip3D("hlSolidChips", res.hasil3DNormal, 6);
@@ -3057,7 +3041,7 @@ function janaKeputusan() {
 
     const list4D = document.getElementById("list4D");
     list4D.innerHTML = "";
-    document.getElementById("nota4D").textContent = `*Full Set 4D v4.3.5 (5 Set: 2 Zon 1 + 2 Zon 2 + 1 Solid · Anti-Monopoli ≤3x/Digit · ⚡×Teras · Grid +9 ⑨) — Disusun Tegak`;
+    document.getElementById("nota4D").textContent = `*Full Set 4D v4.3.5-GD (5 Set: 2 Zon 1 + 2 Zon 2 + 1 Solid · Anti-Monopoli ≤3x/Digit · ⚡×Teras · Grid +9 ⑨) — Disusun Tegak`;
 
     res.hasil4D.forEach((item, idx) => {
         const warna4D = PALET_WARNA[idx % PALET_WARNA.length];
@@ -3141,8 +3125,8 @@ function salinSenarai(jenis, btnEl) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+    kunciAntaraMukaGD();
     tetapkanTarikhHariIni(document.getElementById("drawDate"));
-    document.getElementById("operatorMode").value = simpanan.operatorAktif || "GDLOTTO";
     document.getElementById("mirrorMode").value = simpanan.mirrorMode || "INDEX_PLUS5";
     document.getElementById("enableCermin").checked = simpanan.enableCermin !== false;
     document.getElementById("enableCartaPlusMinus7").checked = simpanan.enableCartaPlusMinus7 !== false;
@@ -3150,7 +3134,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("enableHeatTegak").checked = simpanan.enableHeatTegak !== false;
 
     selarasStatusDropdownCermin();
-    muatOperatorKeBorang(document.getElementById("operatorMode").value);
+    muatGDKeBorang();
     binaPanel2DKe3D();
 
     const btnSemak = document.getElementById("btnSemakAudit");
@@ -3197,45 +3181,37 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     document.getElementById("btnPadamSimpanan").addEventListener("click", () => {
-        if (!confirm("Padam semua rekod sejarah tersimpan dan pulihkan tetapan lalai?")) return;
+        if (!confirm("Padam semua rekod sejarah tersimpan dan pulihkan tetapan lalai GD Lotto?")) return;
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         simpanan = salinObj(DATA_LALAI);
         tetapkanTarikhHariIni(document.getElementById("drawDate"));
-        document.getElementById("operatorMode").value = "GDLOTTO";
         document.getElementById("mirrorMode").value = "INDEX_PLUS5";
         document.getElementById("enableCermin").checked = true;
         document.getElementById("enableCartaPlusMinus7").checked = true;
         document.getElementById("enableDrawMinus7").checked = true;
         document.getElementById("enableHeatTegak").checked = true;
         selarasStatusDropdownCermin();
-        muatOperatorKeBorang("GDLOTTO");
+        muatGDKeBorang();
         document.getElementById("outputArea").classList.add("hidden");
-    });
-
-    document.getElementById("operatorMode").addEventListener("change", (e) => {
-        simpanBorangKeMemori(operatorSemasa);
-        muatOperatorKeBorang(e.target.value);
-        simpanBorangKeMemori(e.target.value);
-        kemasKiniLangsungJikaAktif();
     });
 
     document.getElementById("drawDate").addEventListener("change", () => {
         kemasKiniAutoDrawGD();
-        simpanBorangKeMemori(operatorSemasa, selarasSejarahIkutTarikh(operatorSemasa));
+        simpanBorangKeMemori(selarasSejarahIkutTarikh());
         kemasKiniLangsungJikaAktif();
     });
 
     ["noInduk", "historyInput"].forEach(id => {
-        document.getElementById(id).addEventListener("input", () => simpanBorangKeMemori(operatorSemasa, null, true));
+        document.getElementById(id).addEventListener("input", () => simpanBorangKeMemori(null, true));
     });
     ["drawNoInput", "heatPairsInput"].forEach(id => {
-        document.getElementById(id).addEventListener("input", () => simpanBorangKeMemori(operatorSemasa));
+        document.getElementById(id).addEventListener("input", () => simpanBorangKeMemori());
     });
 
-    document.getElementById("mirrorMode").addEventListener("change", () => { simpanBorangKeMemori(operatorSemasa); kemasKiniLangsungJikaAktif(); });
-    document.getElementById("enableCermin").addEventListener("change", () => { selarasStatusDropdownCermin(); simpanBorangKeMemori(operatorSemasa); kemasKiniLangsungJikaAktif(); });
+    document.getElementById("mirrorMode").addEventListener("change", () => { simpanBorangKeMemori(); kemasKiniLangsungJikaAktif(); });
+    document.getElementById("enableCermin").addEventListener("change", () => { selarasStatusDropdownCermin(); simpanBorangKeMemori(); kemasKiniLangsungJikaAktif(); });
     ["enableCartaPlusMinus7", "enableDrawMinus7", "enableHeatTegak"].forEach(id => {
-        document.getElementById(id).addEventListener("change", () => { simpanBorangKeMemori(operatorSemasa); kemasKiniLangsungJikaAktif(); });
+        document.getElementById(id).addEventListener("change", () => { simpanBorangKeMemori(); kemasKiniLangsungJikaAktif(); });
     });
 
     document.getElementById("btnPaparSemuaHot").addEventListener("click", () => {
